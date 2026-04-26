@@ -1,0 +1,2009 @@
+{
+  "dyslexia": {
+    "method": "elevenlabs",
+    "words": [
+      {
+        "word": "Plants",
+        "start": 0,
+        "end": 0.534
+      },
+      {
+        "word": "make",
+        "start": 0.592,
+        "end": 0.755
+      },
+      {
+        "word": "their",
+        "start": 0.789,
+        "end": 0.952
+      },
+      {
+        "word": "own",
+        "start": 1.01,
+        "end": 1.219
+      },
+      {
+        "word": "food.",
+        "start": 1.335,
+        "end": 1.846
+      },
+      {
+        "word": "They",
+        "start": 1.962,
+        "end": 2.125
+      },
+      {
+        "word": "use",
+        "start": 2.194,
+        "end": 2.392
+      },
+      {
+        "word": "sunlight",
+        "start": 2.438,
+        "end": 2.949
+      },
+      {
+        "word": "to",
+        "start": 2.995,
+        "end": 3.065
+      },
+      {
+        "word": "do",
+        "start": 3.135,
+        "end": 3.251
+      },
+      {
+        "word": "this.",
+        "start": 3.32,
+        "end": 3.785
+      },
+      {
+        "word": "This",
+        "start": 4.226,
+        "end": 4.412
+      },
+      {
+        "word": "is",
+        "start": 4.47,
+        "end": 4.54
+      },
+      {
+        "word": "called",
+        "start": 4.586,
+        "end": 4.83
+      },
+      {
+        "word": "photosynthesis.",
+        "start": 4.876,
+        "end": 5.968
+      },
+      {
+        "word": "It",
+        "start": 6.211,
+        "end": 6.339
+      },
+      {
+        "word": "happens",
+        "start": 6.385,
+        "end": 6.734
+      },
+      {
+        "word": "in",
+        "start": 6.792,
+        "end": 6.873
+      },
+      {
+        "word": "plant",
+        "start": 6.931,
+        "end": 7.21
+      },
+      {
+        "word": "cells.",
+        "start": 7.256,
+        "end": 7.825
+      },
+      {
+        "word": "A",
+        "start": 7.999,
+        "end": 8.069
+      },
+      {
+        "word": "part",
+        "start": 8.15,
+        "end": 8.371
+      },
+      {
+        "word": "called",
+        "start": 8.417,
+        "end": 8.649
+      },
+      {
+        "word": "the",
+        "start": 8.673,
+        "end": 8.742
+      },
+      {
+        "word": "chloroplast",
+        "start": 8.789,
+        "end": 9.59
+      },
+      {
+        "word": "does",
+        "start": 9.683,
+        "end": 9.915
+      },
+      {
+        "word": "the",
+        "start": 9.961,
+        "end": 10.031
+      },
+      {
+        "word": "work.",
+        "start": 10.077,
+        "end": 10.519
+      },
+      {
+        "word": "Chlorophyll",
+        "start": 10.762,
+        "end": 11.389
+      },
+      {
+        "word": "is",
+        "start": 11.505,
+        "end": 11.633
+      },
+      {
+        "word": "the",
+        "start": 11.68,
+        "end": 11.749
+      },
+      {
+        "word": "green",
+        "start": 11.807,
+        "end": 12.063
+      },
+      {
+        "word": "color",
+        "start": 12.144,
+        "end": 12.469
+      },
+      {
+        "word": "inside",
+        "start": 12.562,
+        "end": 13.038
+      },
+      {
+        "word": "it.",
+        "start": 13.084,
+        "end": 13.351
+      },
+      {
+        "word": "Plants",
+        "start": 13.677,
+        "end": 14.025
+      },
+      {
+        "word": "take",
+        "start": 14.071,
+        "end": 14.269
+      },
+      {
+        "word": "in",
+        "start": 14.315,
+        "end": 14.385
+      },
+      {
+        "word": "water",
+        "start": 14.466,
+        "end": 14.826
+      },
+      {
+        "word": "and",
+        "start": 14.896,
+        "end": 15.023
+      },
+      {
+        "word": "carbon",
+        "start": 15.092,
+        "end": 15.406
+      },
+      {
+        "word": "dioxide.",
+        "start": 15.452,
+        "end": 16.3
+      },
+      {
+        "word": "They",
+        "start": 16.544,
+        "end": 16.695
+      },
+      {
+        "word": "use",
+        "start": 16.764,
+        "end": 16.938
+      },
+      {
+        "word": "light",
+        "start": 16.997,
+        "end": 17.298
+      },
+      {
+        "word": "to",
+        "start": 17.38,
+        "end": 17.484
+      },
+      {
+        "word": "turn",
+        "start": 17.542,
+        "end": 17.74
+      },
+      {
+        "word": "these",
+        "start": 17.786,
+        "end": 17.96
+      },
+      {
+        "word": "into",
+        "start": 17.995,
+        "end": 18.146
+      },
+      {
+        "word": "sugar.",
+        "start": 18.216,
+        "end": 18.703
+      },
+      {
+        "word": "They",
+        "start": 18.912,
+        "end": 19.063
+      },
+      {
+        "word": "also",
+        "start": 19.121,
+        "end": 19.365
+      },
+      {
+        "word": "make",
+        "start": 19.435,
+        "end": 19.609
+      },
+      {
+        "word": "oxygen",
+        "start": 19.655,
+        "end": 20.108
+      },
+      {
+        "word": "we",
+        "start": 20.154,
+        "end": 20.247
+      },
+      {
+        "word": "breathe.",
+        "start": 20.305,
+        "end": 21.037
+      }
+    ]
+  },
+  "adhd": {
+    "method": "elevenlabs",
+    "words": [
+      {
+        "word": "What",
+        "start": 0,
+        "end": 0.232
+      },
+      {
+        "word": "you",
+        "start": 0.29,
+        "end": 0.372
+      },
+      {
+        "word": "need",
+        "start": 0.441,
+        "end": 0.615
+      },
+      {
+        "word": "to",
+        "start": 0.65,
+        "end": 0.708
+      },
+      {
+        "word": "know.",
+        "start": 0.766,
+        "end": 1.161
+      },
+      {
+        "word": "Photosynthesis",
+        "start": 1.858,
+        "end": 2.705
+      },
+      {
+        "word": "is",
+        "start": 2.752,
+        "end": 2.833
+      },
+      {
+        "word": "how",
+        "start": 2.879,
+        "end": 3.007
+      },
+      {
+        "word": "plants",
+        "start": 3.088,
+        "end": 3.402
+      },
+      {
+        "word": "make",
+        "start": 3.46,
+        "end": 3.634
+      },
+      {
+        "word": "food",
+        "start": 3.68,
+        "end": 3.924
+      },
+      {
+        "word": "from",
+        "start": 3.971,
+        "end": 4.11
+      },
+      {
+        "word": "sunlight.",
+        "start": 4.191,
+        "end": 4.795
+      },
+      {
+        "word": "Plants",
+        "start": 5.492,
+        "end": 5.805
+      },
+      {
+        "word": "capture",
+        "start": 5.863,
+        "end": 6.211
+      },
+      {
+        "word": "sunlight",
+        "start": 6.246,
+        "end": 6.653
+      },
+      {
+        "word": "using",
+        "start": 6.722,
+        "end": 6.966
+      },
+      {
+        "word": "chlorophyll,",
+        "start": 7.036,
+        "end": 7.697
+      },
+      {
+        "word": "the",
+        "start": 7.767,
+        "end": 7.848
+      },
+      {
+        "word": "green",
+        "start": 7.906,
+        "end": 8.104
+      },
+      {
+        "word": "pigment.",
+        "start": 8.162,
+        "end": 8.673
+      },
+      {
+        "word": "They",
+        "start": 9.369,
+        "end": 9.555
+      },
+      {
+        "word": "combine",
+        "start": 9.613,
+        "end": 10.054
+      },
+      {
+        "word": "CO2",
+        "start": 10.112,
+        "end": 10.704
+      },
+      {
+        "word": "from",
+        "start": 10.786,
+        "end": 10.948
+      },
+      {
+        "word": "air",
+        "start": 11.029,
+        "end": 11.331
+      },
+      {
+        "word": "plus",
+        "start": 11.575,
+        "end": 11.831
+      },
+      {
+        "word": "water",
+        "start": 11.889,
+        "end": 12.144
+      },
+      {
+        "word": "from",
+        "start": 12.19,
+        "end": 12.318
+      },
+      {
+        "word": "soil.",
+        "start": 12.399,
+        "end": 12.922
+      },
+      {
+        "word": "Result:",
+        "start": 13.618,
+        "end": 14.245
+      },
+      {
+        "word": "glucose,",
+        "start": 14.42,
+        "end": 15.128
+      },
+      {
+        "word": "which",
+        "start": 15.244,
+        "end": 15.43
+      },
+      {
+        "word": "is",
+        "start": 15.464,
+        "end": 15.546
+      },
+      {
+        "word": "energy,",
+        "start": 15.615,
+        "end": 16.138
+      },
+      {
+        "word": "plus",
+        "start": 16.219,
+        "end": 16.475
+      },
+      {
+        "word": "oxygen,",
+        "start": 16.556,
+        "end": 17.218
+      },
+      {
+        "word": "which",
+        "start": 17.299,
+        "end": 17.485
+      },
+      {
+        "word": "is",
+        "start": 17.52,
+        "end": 17.578
+      },
+      {
+        "word": "what",
+        "start": 17.636,
+        "end": 17.763
+      },
+      {
+        "word": "we",
+        "start": 17.798,
+        "end": 17.879
+      },
+      {
+        "word": "breathe.",
+        "start": 17.949,
+        "end": 18.472
+      },
+      {
+        "word": "Think",
+        "start": 19.586,
+        "end": 19.795
+      },
+      {
+        "word": "of",
+        "start": 19.842,
+        "end": 19.888
+      },
+      {
+        "word": "it",
+        "start": 19.934,
+        "end": 19.992
+      },
+      {
+        "word": "like",
+        "start": 20.027,
+        "end": 20.167
+      },
+      {
+        "word": "a",
+        "start": 20.19,
+        "end": 20.213
+      },
+      {
+        "word": "recipe:",
+        "start": 20.283,
+        "end": 20.898
+      },
+      {
+        "word": "sunlight",
+        "start": 21.339,
+        "end": 21.757
+      },
+      {
+        "word": "plus",
+        "start": 21.804,
+        "end": 22.047
+      },
+      {
+        "word": "water",
+        "start": 22.117,
+        "end": 22.419
+      },
+      {
+        "word": "plus",
+        "start": 22.593,
+        "end": 22.849
+      },
+      {
+        "word": "CO2",
+        "start": 22.907,
+        "end": 23.359
+      },
+      {
+        "word": "equals",
+        "start": 23.452,
+        "end": 23.766
+      },
+      {
+        "word": "plant",
+        "start": 23.835,
+        "end": 24.137
+      },
+      {
+        "word": "food",
+        "start": 24.184,
+        "end": 24.439
+      },
+      {
+        "word": "plus",
+        "start": 24.648,
+        "end": 24.915
+      },
+      {
+        "word": "oxygen.",
+        "start": 24.973,
+        "end": 25.774
+      }
+    ]
+  },
+  "autism": {
+    "method": "elevenlabs",
+    "words": [
+      {
+        "word": "In",
+        "start": 0,
+        "end": 0.139
+      },
+      {
+        "word": "this",
+        "start": 0.174,
+        "end": 0.279
+      },
+      {
+        "word": "section,",
+        "start": 0.313,
+        "end": 0.615
+      },
+      {
+        "word": "you",
+        "start": 0.639,
+        "end": 0.708
+      },
+      {
+        "word": "will",
+        "start": 0.743,
+        "end": 0.848
+      },
+      {
+        "word": "learn",
+        "start": 0.882,
+        "end": 1.057
+      },
+      {
+        "word": "one",
+        "start": 1.138,
+        "end": 1.289
+      },
+      {
+        "word": "thing.",
+        "start": 1.324,
+        "end": 1.672
+      },
+      {
+        "word": "What",
+        "start": 2.183,
+        "end": 2.357
+      },
+      {
+        "word": "photosynthesis",
+        "start": 2.392,
+        "end": 3.111
+      },
+      {
+        "word": "is",
+        "start": 3.181,
+        "end": 3.402
+      },
+      {
+        "word": "and",
+        "start": 3.576,
+        "end": 3.843
+      },
+      {
+        "word": "how",
+        "start": 3.913,
+        "end": 4.017
+      },
+      {
+        "word": "it",
+        "start": 4.075,
+        "end": 4.145
+      },
+      {
+        "word": "works.",
+        "start": 4.191,
+        "end": 4.702
+      },
+      {
+        "word": "Photosynthesis",
+        "start": 5.399,
+        "end": 6.246
+      },
+      {
+        "word": "is",
+        "start": 6.316,
+        "end": 6.432
+      },
+      {
+        "word": "a",
+        "start": 6.478,
+        "end": 6.513
+      },
+      {
+        "word": "process.",
+        "start": 6.571,
+        "end": 7.303
+      },
+      {
+        "word": "It",
+        "start": 7.546,
+        "end": 7.663
+      },
+      {
+        "word": "is",
+        "start": 7.709,
+        "end": 7.779
+      },
+      {
+        "word": "not",
+        "start": 7.837,
+        "end": 7.964
+      },
+      {
+        "word": "a",
+        "start": 8.011,
+        "end": 8.034
+      },
+      {
+        "word": "choice",
+        "start": 8.104,
+        "end": 8.464
+      },
+      {
+        "word": "a",
+        "start": 8.499,
+        "end": 8.533
+      },
+      {
+        "word": "plant",
+        "start": 8.591,
+        "end": 8.824
+      },
+      {
+        "word": "makes.",
+        "start": 8.87,
+        "end": 9.334
+      },
+      {
+        "word": "It",
+        "start": 9.845,
+        "end": 9.973
+      },
+      {
+        "word": "is",
+        "start": 10.031,
+        "end": 10.112
+      },
+      {
+        "word": "a",
+        "start": 10.159,
+        "end": 10.194
+      },
+      {
+        "word": "chemical",
+        "start": 10.252,
+        "end": 10.635
+      },
+      {
+        "word": "reaction.",
+        "start": 10.693,
+        "end": 11.355
+      },
+      {
+        "word": "Here",
+        "start": 12.051,
+        "end": 12.307
+      },
+      {
+        "word": "are",
+        "start": 12.33,
+        "end": 12.434
+      },
+      {
+        "word": "the",
+        "start": 12.469,
+        "end": 12.55
+      },
+      {
+        "word": "exact",
+        "start": 12.608,
+        "end": 13.015
+      },
+      {
+        "word": "steps.",
+        "start": 13.073,
+        "end": 13.653
+      },
+      {
+        "word": "Step",
+        "start": 14.35,
+        "end": 14.617
+      },
+      {
+        "word": "one,",
+        "start": 14.698,
+        "end": 15.047
+      },
+      {
+        "word": "the",
+        "start": 15.372,
+        "end": 15.476
+      },
+      {
+        "word": "plant",
+        "start": 15.534,
+        "end": 15.813
+      },
+      {
+        "word": "takes",
+        "start": 15.848,
+        "end": 16.091
+      },
+      {
+        "word": "in",
+        "start": 16.138,
+        "end": 16.219
+      },
+      {
+        "word": "carbon",
+        "start": 16.336,
+        "end": 16.672
+      },
+      {
+        "word": "dioxide",
+        "start": 16.719,
+        "end": 17.241
+      },
+      {
+        "word": "from",
+        "start": 17.264,
+        "end": 17.38
+      },
+      {
+        "word": "the",
+        "start": 17.415,
+        "end": 17.485
+      },
+      {
+        "word": "air.",
+        "start": 17.531,
+        "end": 17.903
+      },
+      {
+        "word": "Step",
+        "start": 18.599,
+        "end": 18.855
+      },
+      {
+        "word": "two,",
+        "start": 18.913,
+        "end": 19.331
+      },
+      {
+        "word": "the",
+        "start": 19.54,
+        "end": 19.644
+      },
+      {
+        "word": "plant",
+        "start": 19.691,
+        "end": 19.935
+      },
+      {
+        "word": "absorbs",
+        "start": 19.969,
+        "end": 20.318
+      },
+      {
+        "word": "water",
+        "start": 20.376,
+        "end": 20.643
+      },
+      {
+        "word": "from",
+        "start": 20.689,
+        "end": 20.817
+      },
+      {
+        "word": "the",
+        "start": 20.863,
+        "end": 20.933
+      },
+      {
+        "word": "soil.",
+        "start": 20.991,
+        "end": 21.49
+      },
+      {
+        "word": "Step",
+        "start": 22.187,
+        "end": 22.431
+      },
+      {
+        "word": "three,",
+        "start": 22.489,
+        "end": 22.942
+      },
+      {
+        "word": "chlorophyll",
+        "start": 23.383,
+        "end": 23.928
+      },
+      {
+        "word": "in",
+        "start": 24.01,
+        "end": 24.079
+      },
+      {
+        "word": "the",
+        "start": 24.126,
+        "end": 24.195
+      },
+      {
+        "word": "chloroplast",
+        "start": 24.23,
+        "end": 24.846
+      },
+      {
+        "word": "captures",
+        "start": 24.915,
+        "end": 25.391
+      },
+      {
+        "word": "light",
+        "start": 25.507,
+        "end": 25.705
+      },
+      {
+        "word": "energy.",
+        "start": 25.763,
+        "end": 26.262
+      },
+      {
+        "word": "Step",
+        "start": 26.866,
+        "end": 27.11
+      },
+      {
+        "word": "four,",
+        "start": 27.179,
+        "end": 27.667
+      },
+      {
+        "word": "these",
+        "start": 27.992,
+        "end": 28.201
+      },
+      {
+        "word": "combine",
+        "start": 28.247,
+        "end": 28.665
+      },
+      {
+        "word": "to",
+        "start": 28.689,
+        "end": 28.747
+      },
+      {
+        "word": "produce",
+        "start": 28.793,
+        "end": 29.048
+      },
+      {
+        "word": "glucose",
+        "start": 29.083,
+        "end": 29.559
+      },
+      {
+        "word": "and",
+        "start": 29.606,
+        "end": 29.71
+      },
+      {
+        "word": "oxygen.",
+        "start": 29.78,
+        "end": 30.604
+      }
+    ]
+  },
+  "visual": {
+    "method": "elevenlabs",
+    "words": [
+      {
+        "word": "Section.",
+        "start": 0,
+        "end": 0.604
+      },
+      {
+        "word": "Photosynthesis.",
+        "start": 1.161,
+        "end": 2.31
+      },
+      {
+        "word": "How",
+        "start": 2.775,
+        "end": 2.937
+      },
+      {
+        "word": "Plants",
+        "start": 2.995,
+        "end": 3.367
+      },
+      {
+        "word": "Make",
+        "start": 3.425,
+        "end": 3.611
+      },
+      {
+        "word": "Food.",
+        "start": 3.669,
+        "end": 4.18
+      },
+      {
+        "word": "This",
+        "start": 4.586,
+        "end": 4.772
+      },
+      {
+        "word": "section",
+        "start": 4.818,
+        "end": 5.248
+      },
+      {
+        "word": "has",
+        "start": 5.468,
+        "end": 5.631
+      },
+      {
+        "word": "three",
+        "start": 5.7,
+        "end": 5.944
+      },
+      {
+        "word": "parts.",
+        "start": 6.002,
+        "end": 6.618
+      },
+      {
+        "word": "Part",
+        "start": 6.908,
+        "end": 7.163
+      },
+      {
+        "word": "one.",
+        "start": 7.233,
+        "end": 7.651
+      },
+      {
+        "word": "What",
+        "start": 7.999,
+        "end": 8.231
+      },
+      {
+        "word": "is",
+        "start": 8.301,
+        "end": 8.522
+      },
+      {
+        "word": "photosynthesis?",
+        "start": 8.58,
+        "end": 9.683
+      },
+      {
+        "word": "Photosynthesis",
+        "start": 10.228,
+        "end": 11.157
+      },
+      {
+        "word": "is",
+        "start": 11.238,
+        "end": 11.378
+      },
+      {
+        "word": "the",
+        "start": 11.424,
+        "end": 11.482
+      },
+      {
+        "word": "process",
+        "start": 11.529,
+        "end": 11.923
+      },
+      {
+        "word": "plants",
+        "start": 11.97,
+        "end": 12.295
+      },
+      {
+        "word": "use",
+        "start": 12.365,
+        "end": 12.806
+      },
+      {
+        "word": "to",
+        "start": 12.945,
+        "end": 13.05
+      },
+      {
+        "word": "convert",
+        "start": 13.108,
+        "end": 13.491
+      },
+      {
+        "word": "light",
+        "start": 13.56,
+        "end": 13.758
+      },
+      {
+        "word": "energy",
+        "start": 13.816,
+        "end": 14.234
+      },
+      {
+        "word": "into",
+        "start": 14.524,
+        "end": 14.745
+      },
+      {
+        "word": "chemical",
+        "start": 14.791,
+        "end": 15.139
+      },
+      {
+        "word": "energy",
+        "start": 15.221,
+        "end": 15.639
+      },
+      {
+        "word": "stored",
+        "start": 15.824,
+        "end": 16.277
+      },
+      {
+        "word": "as",
+        "start": 16.405,
+        "end": 16.579
+      },
+      {
+        "word": "glucose.",
+        "start": 16.649,
+        "end": 17.345
+      },
+      {
+        "word": "Part",
+        "start": 17.81,
+        "end": 18.088
+      },
+      {
+        "word": "two.",
+        "start": 18.135,
+        "end": 18.576
+      },
+      {
+        "word": "Where",
+        "start": 19.133,
+        "end": 19.354
+      },
+      {
+        "word": "does",
+        "start": 19.389,
+        "end": 19.505
+      },
+      {
+        "word": "it",
+        "start": 19.54,
+        "end": 19.598
+      },
+      {
+        "word": "happen?",
+        "start": 19.656,
+        "end": 20.085
+      },
+      {
+        "word": "It",
+        "start": 20.724,
+        "end": 20.852
+      },
+      {
+        "word": "happens",
+        "start": 20.898,
+        "end": 21.211
+      },
+      {
+        "word": "in",
+        "start": 21.27,
+        "end": 21.351
+      },
+      {
+        "word": "chloroplasts,",
+        "start": 21.444,
+        "end": 22.616
+      },
+      {
+        "word": "which",
+        "start": 22.825,
+        "end": 23.011
+      },
+      {
+        "word": "are",
+        "start": 23.046,
+        "end": 23.127
+      },
+      {
+        "word": "small",
+        "start": 23.162,
+        "end": 23.429
+      },
+      {
+        "word": "structures",
+        "start": 23.487,
+        "end": 23.963
+      },
+      {
+        "word": "inside",
+        "start": 24.044,
+        "end": 24.636
+      },
+      {
+        "word": "plant",
+        "start": 24.683,
+        "end": 24.996
+      },
+      {
+        "word": "cells.",
+        "start": 25.043,
+        "end": 25.646
+      },
+      {
+        "word": "They",
+        "start": 26.088,
+        "end": 26.25
+      },
+      {
+        "word": "contain",
+        "start": 26.297,
+        "end": 26.703
+      },
+      {
+        "word": "chlorophyll,",
+        "start": 26.796,
+        "end": 27.667
+      },
+      {
+        "word": "a",
+        "start": 27.945,
+        "end": 28.015
+      },
+      {
+        "word": "green",
+        "start": 28.108,
+        "end": 28.375
+      },
+      {
+        "word": "pigment",
+        "start": 28.456,
+        "end": 28.92
+      },
+      {
+        "word": "that",
+        "start": 29.164,
+        "end": 29.338
+      },
+      {
+        "word": "captures",
+        "start": 29.396,
+        "end": 29.803
+      },
+      {
+        "word": "light.",
+        "start": 29.873,
+        "end": 30.314
+      },
+      {
+        "word": "Part",
+        "start": 30.917,
+        "end": 31.196
+      },
+      {
+        "word": "three.",
+        "start": 31.242,
+        "end": 31.777
+      },
+      {
+        "word": "The",
+        "start": 32.218,
+        "end": 32.334
+      },
+      {
+        "word": "chemical",
+        "start": 32.38,
+        "end": 32.729
+      },
+      {
+        "word": "process.",
+        "start": 32.787,
+        "end": 33.564
+      },
+      {
+        "word": "Carbon",
+        "start": 33.948,
+        "end": 34.319
+      },
+      {
+        "word": "dioxide",
+        "start": 34.389,
+        "end": 35.085
+      },
+      {
+        "word": "plus",
+        "start": 35.12,
+        "end": 35.376
+      },
+      {
+        "word": "water",
+        "start": 35.434,
+        "end": 35.794
+      },
+      {
+        "word": "plus",
+        "start": 36.119,
+        "end": 36.362
+      },
+      {
+        "word": "light",
+        "start": 36.444,
+        "end": 36.664
+      },
+      {
+        "word": "energy",
+        "start": 36.722,
+        "end": 37.152
+      },
+      {
+        "word": "produces",
+        "start": 37.431,
+        "end": 37.953
+      },
+      {
+        "word": "glucose",
+        "start": 38.011,
+        "end": 38.638
+      },
+      {
+        "word": "plus",
+        "start": 38.789,
+        "end": 39.068
+      },
+      {
+        "word": "oxygen.",
+        "start": 39.137,
+        "end": 40.031
+      }
+    ]
+  },
+  "adhd_chunks": [
+    {
+      "method": "elevenlabs",
+      "words": [
+        {
+          "word": "What",
+          "start": 0,
+          "end": 0.255
+        },
+        {
+          "word": "you",
+          "start": 0.325,
+          "end": 0.418
+        },
+        {
+          "word": "need",
+          "start": 0.488,
+          "end": 0.673
+        },
+        {
+          "word": "to",
+          "start": 0.72,
+          "end": 0.789
+        },
+        {
+          "word": "know.",
+          "start": 0.848,
+          "end": 1.44
+        }
+      ]
+    },
+    {
+      "method": "elevenlabs",
+      "words": [
+        {
+          "word": "Photosynthesis",
+          "start": 0,
+          "end": 0.894
+        },
+        {
+          "word": "is",
+          "start": 0.952,
+          "end": 1.033
+        },
+        {
+          "word": "how",
+          "start": 1.091,
+          "end": 1.231
+        },
+        {
+          "word": "plants",
+          "start": 1.312,
+          "end": 1.625
+        },
+        {
+          "word": "make",
+          "start": 1.683,
+          "end": 1.858
+        },
+        {
+          "word": "food",
+          "start": 1.904,
+          "end": 2.136
+        },
+        {
+          "word": "from",
+          "start": 2.183,
+          "end": 2.334
+        },
+        {
+          "word": "sunlight.",
+          "start": 2.415,
+          "end": 3.03
+        },
+        {
+          "word": "Here",
+          "start": 3.843,
+          "end": 4.04
+        },
+        {
+          "word": "is",
+          "start": 4.075,
+          "end": 4.145
+        },
+        {
+          "word": "the",
+          "start": 4.191,
+          "end": 4.261
+        },
+        {
+          "word": "key.",
+          "start": 4.307,
+          "end": 4.876
+        }
+      ]
+    },
+    {
+      "method": "elevenlabs",
+      "words": [
+        {
+          "word": "Plants",
+          "start": 0,
+          "end": 0.372
+        },
+        {
+          "word": "capture",
+          "start": 0.43,
+          "end": 0.801
+        },
+        {
+          "word": "sunlight",
+          "start": 0.836,
+          "end": 1.254
+        },
+        {
+          "word": "using",
+          "start": 1.324,
+          "end": 1.567
+        },
+        {
+          "word": "chlorophyll,",
+          "start": 1.625,
+          "end": 2.345
+        },
+        {
+          "word": "the",
+          "start": 2.496,
+          "end": 2.589
+        },
+        {
+          "word": "green",
+          "start": 2.635,
+          "end": 2.856
+        },
+        {
+          "word": "pigment.",
+          "start": 2.914,
+          "end": 3.402
+        },
+        {
+          "word": "They",
+          "start": 4.098,
+          "end": 4.272
+        },
+        {
+          "word": "combine",
+          "start": 4.331,
+          "end": 4.783
+        },
+        {
+          "word": "CO2",
+          "start": 4.853,
+          "end": 5.399
+        },
+        {
+          "word": "from",
+          "start": 5.468,
+          "end": 5.608
+        },
+        {
+          "word": "air",
+          "start": 5.689,
+          "end": 5.944
+        },
+        {
+          "word": "plus",
+          "start": 6.118,
+          "end": 6.362
+        },
+        {
+          "word": "water",
+          "start": 6.432,
+          "end": 6.676
+        },
+        {
+          "word": "from",
+          "start": 6.722,
+          "end": 6.85
+        },
+        {
+          "word": "soil.",
+          "start": 6.92,
+          "end": 7.384
+        },
+        {
+          "word": "Result:",
+          "start": 8.081,
+          "end": 8.707
+        },
+        {
+          "word": "glucose,",
+          "start": 9.091,
+          "end": 9.799
+        },
+        {
+          "word": "which",
+          "start": 9.927,
+          "end": 10.112
+        },
+        {
+          "word": "is",
+          "start": 10.147,
+          "end": 10.217
+        },
+        {
+          "word": "energy,",
+          "start": 10.286,
+          "end": 10.82
+        },
+        {
+          "word": "plus",
+          "start": 10.937,
+          "end": 11.204
+        },
+        {
+          "word": "oxygen,",
+          "start": 11.273,
+          "end": 11.935
+        },
+        {
+          "word": "which",
+          "start": 12.063,
+          "end": 12.26
+        },
+        {
+          "word": "is",
+          "start": 12.295,
+          "end": 12.365
+        },
+        {
+          "word": "what",
+          "start": 12.423,
+          "end": 12.585
+        },
+        {
+          "word": "we",
+          "start": 12.632,
+          "end": 12.725
+        },
+        {
+          "word": "breathe.",
+          "start": 12.794,
+          "end": 13.514
+        }
+      ]
+    },
+    {
+      "method": "elevenlabs",
+      "words": [
+        {
+          "word": "Think",
+          "start": 0,
+          "end": 0.255
+        },
+        {
+          "word": "of",
+          "start": 0.29,
+          "end": 0.337
+        },
+        {
+          "word": "it",
+          "start": 0.383,
+          "end": 0.441
+        },
+        {
+          "word": "like",
+          "start": 0.476,
+          "end": 0.615
+        },
+        {
+          "word": "a",
+          "start": 0.65,
+          "end": 0.673
+        },
+        {
+          "word": "recipe:",
+          "start": 0.755,
+          "end": 1.37
+        },
+        {
+          "word": "sunlight",
+          "start": 1.811,
+          "end": 2.229
+        },
+        {
+          "word": "plus",
+          "start": 2.252,
+          "end": 2.461
+        },
+        {
+          "word": "water",
+          "start": 2.531,
+          "end": 2.844
+        },
+        {
+          "word": "plus",
+          "start": 3.17,
+          "end": 3.437
+        },
+        {
+          "word": "CO2",
+          "start": 3.506,
+          "end": 3.994
+        },
+        {
+          "word": "equals",
+          "start": 4.087,
+          "end": 4.423
+        },
+        {
+          "word": "plant",
+          "start": 4.481,
+          "end": 4.748
+        },
+        {
+          "word": "food",
+          "start": 4.783,
+          "end": 5.027
+        },
+        {
+          "word": "plus",
+          "start": 5.178,
+          "end": 5.445
+        },
+        {
+          "word": "oxygen.",
+          "start": 5.515,
+          "end": 6.409
+        }
+      ]
+    }
+  ],
+  "esl": {
+    "method": "elevenlabs",
+    "words": [
+      {
+        "word": "Plants",
+        "start": 0,
+        "end": 0.488
+      },
+      {
+        "word": "make",
+        "start": 0.557,
+        "end": 0.801
+      },
+      {
+        "word": "food",
+        "start": 0.848,
+        "end": 1.103
+      },
+      {
+        "word": "from",
+        "start": 1.173,
+        "end": 1.37
+      },
+      {
+        "word": "sunlight.",
+        "start": 1.486,
+        "end": 2.264
+      },
+      {
+        "word": "This",
+        "start": 2.543,
+        "end": 2.763
+      },
+      {
+        "word": "process",
+        "start": 2.833,
+        "end": 3.286
+      },
+      {
+        "word": "is",
+        "start": 3.332,
+        "end": 3.413
+      },
+      {
+        "word": "called",
+        "start": 3.483,
+        "end": 3.75
+      },
+      {
+        "word": "photosynthesis.",
+        "start": 3.82,
+        "end": 5.062
+      },
+      {
+        "word": "Photosynthesis",
+        "start": 5.341,
+        "end": 6.269
+      },
+      {
+        "word": "happens",
+        "start": 6.339,
+        "end": 6.734
+      },
+      {
+        "word": "inside",
+        "start": 6.827,
+        "end": 7.43
+      },
+      {
+        "word": "the",
+        "start": 7.465,
+        "end": 7.535
+      },
+      {
+        "word": "plant",
+        "start": 7.581,
+        "end": 7.883
+      },
+      {
+        "word": "cell.",
+        "start": 7.918,
+        "end": 8.336
+      },
+      {
+        "word": "A",
+        "start": 8.661,
+        "end": 8.742
+      },
+      {
+        "word": "small",
+        "start": 8.824,
+        "end": 9.056
+      },
+      {
+        "word": "part",
+        "start": 9.102,
+        "end": 9.334
+      },
+      {
+        "word": "called",
+        "start": 9.392,
+        "end": 9.671
+      },
+      {
+        "word": "the",
+        "start": 9.741,
+        "end": 9.834
+      },
+      {
+        "word": "chloroplast",
+        "start": 9.915,
+        "end": 10.751
+      },
+      {
+        "word": "does",
+        "start": 10.832,
+        "end": 11.053
+      },
+      {
+        "word": "this",
+        "start": 11.099,
+        "end": 11.262
+      },
+      {
+        "word": "work.",
+        "start": 11.331,
+        "end": 11.796
+      },
+      {
+        "word": "The",
+        "start": 12.121,
+        "end": 12.225
+      },
+      {
+        "word": "plant",
+        "start": 12.26,
+        "end": 12.516
+      },
+      {
+        "word": "needs",
+        "start": 12.562,
+        "end": 12.806
+      },
+      {
+        "word": "three",
+        "start": 12.864,
+        "end": 13.142
+      },
+      {
+        "word": "things.",
+        "start": 13.177,
+        "end": 13.711
+      },
+      {
+        "word": "Carbon",
+        "start": 13.804,
+        "end": 14.199
+      },
+      {
+        "word": "dioxide,",
+        "start": 14.257,
+        "end": 15.035
+      },
+      {
+        "word": "a",
+        "start": 15.105,
+        "end": 15.186
+      },
+      {
+        "word": "gas",
+        "start": 15.267,
+        "end": 15.499
+      },
+      {
+        "word": "in",
+        "start": 15.557,
+        "end": 15.627
+      },
+      {
+        "word": "the",
+        "start": 15.662,
+        "end": 15.743
+      },
+      {
+        "word": "air.",
+        "start": 15.813,
+        "end": 16.196
+      },
+      {
+        "word": "Water,",
+        "start": 16.44,
+        "end": 16.997
+      },
+      {
+        "word": "from",
+        "start": 17.032,
+        "end": 17.217
+      },
+      {
+        "word": "the",
+        "start": 17.264,
+        "end": 17.334
+      },
+      {
+        "word": "soil.",
+        "start": 17.403,
+        "end": 17.902
+      },
+      {
+        "word": "And",
+        "start": 18.228,
+        "end": 18.483
+      },
+      {
+        "word": "sunlight,",
+        "start": 18.553,
+        "end": 19.145
+      },
+      {
+        "word": "energy",
+        "start": 19.261,
+        "end": 19.679
+      },
+      {
+        "word": "from",
+        "start": 19.737,
+        "end": 19.911
+      },
+      {
+        "word": "the",
+        "start": 19.957,
+        "end": 20.027
+      },
+      {
+        "word": "sun.",
+        "start": 20.097,
+        "end": 20.55
+      },
+      {
+        "word": "The",
+        "start": 20.933,
+        "end": 21.049
+      },
+      {
+        "word": "plant",
+        "start": 21.095,
+        "end": 21.351
+      },
+      {
+        "word": "makes",
+        "start": 21.397,
+        "end": 21.652
+      },
+      {
+        "word": "two",
+        "start": 21.722,
+        "end": 21.931
+      },
+      {
+        "word": "things.",
+        "start": 22.012,
+        "end": 22.512
+      },
+      {
+        "word": "Glucose,",
+        "start": 22.628,
+        "end": 23.348
+      },
+      {
+        "word": "a",
+        "start": 23.429,
+        "end": 23.51
+      },
+      {
+        "word": "sugar",
+        "start": 23.603,
+        "end": 23.893
+      },
+      {
+        "word": "the",
+        "start": 23.963,
+        "end": 24.033
+      },
+      {
+        "word": "plant",
+        "start": 24.067,
+        "end": 24.323
+      },
+      {
+        "word": "uses",
+        "start": 24.392,
+        "end": 24.729
+      },
+      {
+        "word": "for",
+        "start": 24.799,
+        "end": 24.915
+      },
+      {
+        "word": "energy.",
+        "start": 24.996,
+        "end": 25.611
+      },
+      {
+        "word": "And",
+        "start": 25.89,
+        "end": 26.134
+      },
+      {
+        "word": "oxygen,",
+        "start": 26.25,
+        "end": 26.958
+      },
+      {
+        "word": "the",
+        "start": 27.074,
+        "end": 27.19
+      },
+      {
+        "word": "gas",
+        "start": 27.283,
+        "end": 27.597
+      },
+      {
+        "word": "that",
+        "start": 27.655,
+        "end": 27.806
+      },
+      {
+        "word": "humans",
+        "start": 27.875,
+        "end": 28.328
+      },
+      {
+        "word": "breathe.",
+        "start": 28.398,
+        "end": 28.978
+      }
+    ]
+  }
+}

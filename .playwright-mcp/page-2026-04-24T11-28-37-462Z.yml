@@ -1,0 +1,46 @@
+- generic [ref=e2]:
+  - link "Skip to main content" [ref=e3] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [ref=e93]:
+    - generic [ref=e95]:
+      - button "← Back" [ref=e96] [cursor=pointer]
+      - generic [ref=e97]:
+        - button "Decrease font size" [ref=e98] [cursor=pointer]: A-
+        - button "Increase font size" [ref=e99] [cursor=pointer]: A+
+    - generic [ref=e100]:
+      - heading "The Water Cycle" [level=1] [ref=e101]
+      - generic [ref=e102]: Grade 3 · 3 minutes
+      - generic [ref=e103]:
+        - heading "Overview of the Water Cycle" [level=2] [ref=e104]
+        - generic [ref=e105]: Earth's water is always moving. It moves in a big circle. This is called the water cycle. The cycle has no start or end. Water just keeps moving around.
+        - generic [ref=e106]:
+          - paragraph [ref=e107]: Key Terms
+          - paragraph [ref=e108]:
+            - strong [ref=e109]: "water cycle:"
+            - text: "wa-ter cy-cle: the path water takes as it moves around Earth."
+      - generic [ref=e110]:
+        - heading "Key Stages" [level=2] [ref=e111]
+        - generic [ref=e112]: First, the sun heats water on Earth. The water turns into a gas. This gas is called water vapor. This stage is called evaporation. Next, the water vapor rises and gets cold. It turns back into tiny water drops. These drops form clouds. This stage is called condensation. Then, the clouds get too heavy. The water falls back to the ground. This can be rain, snow, or hail. This stage is called precipitation. Finally, the water gathers on land. It flows into rivers, lakes, and oceans. This stage is called collection. The cycle starts all over again.
+        - generic [ref=e113]:
+          - paragraph [ref=e114]: Key Terms
+          - paragraph [ref=e115]:
+            - strong [ref=e116]: "evaporation:"
+            - text: "e-vap-o-ra-tion: when the sun heats water and it turns into a gas."
+          - paragraph [ref=e117]:
+            - strong [ref=e118]: "condensation:"
+            - text: "con-den-sa-tion: when water gas cools and turns into tiny drops to form clouds."
+          - paragraph [ref=e119]:
+            - strong [ref=e120]: "precipitation:"
+            - text: "pre-cip-i-ta-tion: water that falls from clouds, like rain or snow."
+          - paragraph [ref=e121]:
+            - strong [ref=e122]: "collection:"
+            - text: "col-lec-tion: when water gathers in rivers, lakes, and oceans."
+      - generic [ref=e123]:
+        - heading "Human Impact on the Water Cycle" [level=2] [ref=e124]
+        - generic [ref=e125]: People can change the water cycle. Our actions can cause problems. We use a lot of fresh water. Using too much can dry up rivers. This hurts plants and animals. We also create pollution. Pollution can make water dirty. Dirty water is not safe for us to drink. It also harms life in the water.
+        - generic [ref=e126]:
+          - paragraph [ref=e127]: Key Terms
+          - paragraph [ref=e128]:
+            - strong [ref=e129]: "pollution:"
+            - text: "pol-lu-tion: harmful things that make water, air, or land dirty."
+      - button "Mark as Complete" [ref=e131] [cursor=pointer]

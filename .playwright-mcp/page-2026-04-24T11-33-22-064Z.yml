@@ -1,0 +1,46 @@
+- generic [ref=e3]:
+  - navigation [ref=e4]:
+    - generic [ref=e6]:
+      - generic [ref=e7]:
+        - link "LearnBridge" [ref=e8] [cursor=pointer]:
+          - /url: /
+        - generic [ref=e9]:
+          - link "Dashboard" [ref=e10] [cursor=pointer]:
+            - /url: /
+          - link "Classes" [ref=e11] [cursor=pointer]:
+            - /url: /classes
+          - link "Audit" [ref=e12] [cursor=pointer]:
+            - /url: /audit
+          - link "Ethics" [ref=e13] [cursor=pointer]:
+            - /url: /ethics
+      - generic [ref=e14]:
+        - generic [ref=e15]: Sarah Johnson
+        - generic [ref=e16]: TEACHER
+        - button "Sign Out" [ref=e17] [cursor=pointer]
+  - main [ref=e18]:
+    - generic [ref=e117]:
+      - generic [ref=e118]:
+        - generic [ref=e119]:
+          - link "← Back to Class" [ref=e120] [cursor=pointer]:
+            - /url: /classes/04381397-b26c-4061-9d8d-6b658b3631aa
+          - heading "Lessons" [level=2] [ref=e121]
+        - button "+ New Lesson" [ref=e122] [cursor=pointer]
+      - generic [ref=e123]:
+        - generic [ref=e124]:
+          - generic [ref=e125]:
+            - link "The Water Cycle" [ref=e126] [cursor=pointer]:
+              - /url: /lessons/baf9e972-4fa9-4f96-be6d-52d8d4796c06
+            - generic [ref=e127]:
+              - generic [ref=e128]: EXTRACTED
+              - generic [ref=e129]: 4/24/2026
+              - generic [ref=e130]: 0 adaptations
+          - button "Delete" [ref=e131] [cursor=pointer]
+        - generic [ref=e132]:
+          - generic [ref=e133]:
+            - link "Photosynthesis" [ref=e134] [cursor=pointer]:
+              - /url: /lessons/7360a583-1332-4c49-8f89-5b83a4e5cfe9
+            - generic [ref=e135]:
+              - generic [ref=e136]: EXTRACTED
+              - generic [ref=e137]: 4/24/2026
+              - generic [ref=e138]: 0 adaptations
+          - button "Delete" [ref=e139] [cursor=pointer]

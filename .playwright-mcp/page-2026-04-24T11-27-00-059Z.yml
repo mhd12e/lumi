@@ -1,0 +1,16 @@
+- generic [ref=e353]:
+  - generic [ref=e354]:
+    - heading "LearnBridge" [level=1] [ref=e355]
+    - paragraph [ref=e356]: Teacher Portal
+  - generic [ref=e357]:
+    - generic [ref=e358]:
+      - generic [ref=e359]: Email
+      - textbox "teacher@school.edu" [ref=e360]
+    - generic [ref=e361]:
+      - generic [ref=e362]: Password
+      - textbox "Enter your password" [ref=e363]
+    - button "Sign In" [ref=e364] [cursor=pointer]
+  - paragraph [ref=e365]:
+    - text: Don't have an account?
+    - link "Register" [ref=e366] [cursor=pointer]:
+      - /url: /register

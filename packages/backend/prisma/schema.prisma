@@ -1,0 +1,220 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ─────────────────────────────────────────────
+
+enum UserRole {
+  TEACHER
+  ADMIN
+}
+
+enum ProfileType {
+  DYSLEXIA
+  ADHD
+  AUTISM
+  ESL
+  VISUAL
+  HEARING
+}
+
+enum LessonStatus {
+  UPLOADED
+  EXTRACTING
+  EXTRACTED
+  ADAPTING
+  ADAPTED
+  DISTRIBUTED
+}
+
+enum AdaptationStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  APPROVED
+  DISTRIBUTED
+}
+
+enum EngagementEventType {
+  VIEW
+  COMPLETE
+  CHECKPOINT_ANSWER
+  FEEDBACK
+}
+
+// ─── Models ────────────────────────────────────────────
+
+model School {
+  id        String   @id @default(uuid())
+  name      String
+  code      String   @unique
+  country   String   @default("")
+  createdAt DateTime @default(now())
+
+  users    User[]
+  students Student[]
+  classes  Class[]
+}
+
+model User {
+  id           String   @id @default(uuid())
+  schoolId     String
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(TEACHER)
+  name         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  school  School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  classes Class[]
+  lessons Lesson[]
+
+  @@index([schoolId])
+}
+
+model Class {
+  id        String   @id @default(uuid())
+  schoolId  String
+  teacherId String
+  name      String
+  grade     String
+  subject   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  school   School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  teacher  User           @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  students ClassStudent[]
+  lessons  Lesson[]
+
+  @@index([schoolId])
+  @@index([teacherId])
+}
+
+model Student {
+  id          String   @id @default(uuid())
+  schoolId    String
+  studentCode String   @unique
+  pin         String
+  firstName   String
+  lastName    String
+  l1Language  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  school      School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  classes     ClassStudent[]
+  profiles    StudentProfile[]
+  adaptations Adaptation[]
+  events      EngagementEvent[]
+
+  @@index([schoolId])
+}
+
+model ClassStudent {
+  studentId String
+  classId   String
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  class   Class   @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@id([studentId, classId])
+  @@index([classId])
+  @@index([studentId])
+}
+
+model LearnerProfile {
+  id     String      @id @default(uuid())
+  type   ProfileType @unique
+  config Json        @default("{}")
+
+  students StudentProfile[]
+}
+
+model StudentProfile {
+  studentId String
+  profileId String
+  overrides Json   @default("{}")
+
+  student Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  profile LearnerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@id([studentId, profileId])
+}
+
+model Lesson {
+  id               String       @id @default(uuid())
+  classId          String
+  teacherId        String
+  title            String
+  originalFileUrl  String?
+  extractedContent Json?
+  status           LessonStatus @default(UPLOADED)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  class       Class        @relation(fields: [classId], references: [id], onDelete: Cascade)
+  teacher     User         @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  adaptations Adaptation[]
+
+  @@index([classId])
+  @@index([teacherId])
+}
+
+model Adaptation {
+  id              String           @id @default(uuid())
+  lessonId        String
+  profileType     ProfileType
+  studentId       String?
+  adaptedContent  Json?
+  audioUrl        String?
+  audioAlignment  Json?
+  status          AdaptationStatus @default(PENDING)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  approvedAt      DateTime?
+  approvedBy      String?
+
+  lesson  Lesson            @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  student Student?          @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  events  EngagementEvent[]
+
+  @@index([lessonId])
+  @@index([studentId])
+}
+
+model EngagementEvent {
+  id           String              @id @default(uuid())
+  adaptationId String
+  studentId    String
+  eventType    EngagementEventType
+  payload      Json                @default("{}")
+  createdAt    DateTime            @default(now())
+
+  adaptation Adaptation @relation(fields: [adaptationId], references: [id], onDelete: Cascade)
+  student    Student    @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([adaptationId])
+  @@index([studentId])
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  actorId      String?
+  action       String
+  resourceType String
+  resourceId   String?
+  payload      Json     @default("{}")
+  createdAt    DateTime @default(now())
+
+  @@index([actorId])
+  @@index([action])
+  @@index([createdAt])
+}

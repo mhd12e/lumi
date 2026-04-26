@@ -1,0 +1,90 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - navigation [ref=e5]:
+      - heading "LearnBridge" [level=1] [ref=e6]
+      - generic [ref=e7]:
+        - link "Student Login" [ref=e8] [cursor=pointer]:
+          - /url: http://localhost:5174/login
+        - link "Teacher Login" [ref=e9] [cursor=pointer]:
+          - /url: /login
+    - generic [ref=e10]:
+      - heading "Every lesson, adapted for every learner" [level=2] [ref=e11]:
+        - text: Every lesson, adapted for
+        - text: every learner
+      - paragraph [ref=e12]: LearnBridge automatically adapts lesson materials for students with dyslexia, ADHD, autism, ESL needs, visual impairments, and hearing impairments.
+      - generic [ref=e13]:
+        - link "Get Started" [ref=e14] [cursor=pointer]:
+          - /url: /register
+        - link "Learn More" [ref=e15] [cursor=pointer]:
+          - /url: "#features"
+  - generic [ref=e17]:
+    - heading "How It Works" [level=3] [ref=e18]
+    - generic [ref=e19]:
+      - generic [ref=e20]:
+        - generic [ref=e22]: "1"
+        - heading "Upload" [level=4] [ref=e23]
+        - paragraph [ref=e24]: Teachers upload any lesson material — PDF, Word, or plain text. Our system extracts and structures the content automatically.
+      - generic [ref=e25]:
+        - generic [ref=e27]: "2"
+        - heading "Adapt" [level=4] [ref=e28]
+        - paragraph [ref=e29]: AI generates adapted versions for each learner profile — simplified language, chunked content, visual-first layouts, audio narration, and more.
+      - generic [ref=e30]:
+        - generic [ref=e32]: "3"
+        - heading "Deliver" [level=4] [ref=e33]
+        - paragraph [ref=e34]: Students receive lessons rendered specifically for their needs — on any device, even offline, with progress tracking built in.
+  - generic [ref=e36]:
+    - heading "6 Learner Profiles" [level=3] [ref=e37]
+    - paragraph [ref=e38]: Each profile applies research-backed adaptations to make content accessible and engaging.
+    - generic [ref=e39]:
+      - generic [ref=e40]:
+        - generic [ref=e41]: Dyslexia
+        - paragraph [ref=e42]: OpenDyslexic font, short sentences, syllable breaks, audio with word highlighting
+      - generic [ref=e43]:
+        - generic [ref=e44]: ADHD
+        - paragraph [ref=e45]: Chunked content, progress bars, checkpoint questions, focus timers
+      - generic [ref=e46]:
+        - generic [ref=e47]: Autism
+        - paragraph [ref=e48]: Literal language, idiom flagging, predictable structure, lesson previews
+      - generic [ref=e49]:
+        - generic [ref=e50]: ESL / EAL
+        - paragraph [ref=e51]: Simplified grammar, bilingual glossary, word translation, L1 audio
+      - generic [ref=e52]:
+        - generic [ref=e53]: Visual Impairment
+        - paragraph [ref=e54]: High contrast, large text, screen reader optimized, full audio narration
+      - generic [ref=e55]:
+        - generic [ref=e56]: Hearing Impairment
+        - paragraph [ref=e57]: Visual-first layout, captions, icon glossary, sign language references
+  - generic [ref=e59]:
+    - heading "Built with Ethics First" [level=3] [ref=e60]
+    - generic [ref=e61]:
+      - generic [ref=e62]:
+        - heading "Human-in-the-Loop" [level=4] [ref=e63]
+        - paragraph [ref=e64]: Every AI adaptation requires teacher review and approval before reaching students.
+      - generic [ref=e65]:
+        - heading "Full Audit Trail" [level=4] [ref=e66]
+        - paragraph [ref=e67]: Every prompt, response, and action is logged for transparency and bias review.
+      - generic [ref=e68]:
+        - heading "Data Privacy" [level=4] [ref=e69]
+        - paragraph [ref=e70]: GDPR/FERPA compliant. Student data export and deletion available on demand.
+      - generic [ref=e71]:
+        - heading "No Training on Student Data" [level=4] [ref=e72]
+        - paragraph [ref=e73]: Student content is never used to train AI models. Data stays in your school's control.
+  - generic [ref=e75]:
+    - heading "Try the Demo" [level=3] [ref=e76]
+    - paragraph [ref=e77]: Use these credentials to explore the full platform
+    - generic [ref=e78]:
+      - generic [ref=e79]:
+        - heading "Teacher Portal" [level=4] [ref=e80]
+        - paragraph [ref=e81]: teacher1@learnbridge.demo
+        - paragraph [ref=e82]: password123
+        - link "Open Teacher Portal →" [ref=e83] [cursor=pointer]:
+          - /url: /login
+      - generic [ref=e84]:
+        - heading "Student Portal" [level=4] [ref=e85]
+        - paragraph [ref=e86]: "Code: STU-001 / PIN: 1234"
+        - paragraph [ref=e87]: (through STU-020)
+        - link "Open Student Portal →" [ref=e88] [cursor=pointer]:
+          - /url: http://localhost:5174/login
+  - contentinfo [ref=e89]:
+    - paragraph [ref=e90]: LearnBridge — Safe AI Cup 2026 (UAE)
+    - paragraph [ref=e91]: Adaptive Learning Platform for Inclusive Education

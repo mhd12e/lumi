@@ -1,0 +1,23 @@
+{
+  "name": "learnbridge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Adaptive Learning Platform for Inclusive Education",
+  "workspaces": [
+    "packages/shared",
+    "packages/backend",
+    "packages/teacher-web",
+    "packages/student-web"
+  ],
+  "scripts": {
+    "dev:backend": "npm -w packages/backend run start:dev",
+    "dev:teacher": "npm -w packages/teacher-web run dev",
+    "dev:student": "npm -w packages/student-web run dev",
+    "build": "npm -w packages/shared run build && npm -w packages/backend run build && npm -w packages/teacher-web run build && npm -w packages/student-web run build",
+    "lint": "npm run lint --workspaces --if-present",
+    "format": "prettier --write \"packages/*/src/**/*.{ts,tsx,js,jsx,json,css}\""
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

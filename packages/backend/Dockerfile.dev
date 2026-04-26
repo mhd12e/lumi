@@ -1,0 +1,20 @@
+FROM node:20-slim
+
+RUN apt-get update -y && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+
+COPY package.json ./
+COPY packages/shared/package.json ./packages/shared/
+COPY packages/backend/package.json ./packages/backend/
+
+RUN npm install --workspace=packages/shared --workspace=packages/backend
+
+COPY packages/shared ./packages/shared
+COPY packages/backend ./packages/backend
+
+RUN npm -w packages/shared run build
+RUN cd packages/backend && npx prisma generate
+
+WORKDIR /app/packages/backend
+EXPOSE 3000
+CMD ["npx", "nest", "start", "--watch"]

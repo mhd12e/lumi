@@ -1,0 +1,196 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: 'OpenDyslexic';
+  src: url('/fonts/OpenDyslexic-Regular.woff2') format('woff2'),
+       url('/fonts/OpenDyslexic-Regular.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'OpenDyslexic';
+  src: url('/fonts/OpenDyslexic-Bold.woff2') format('woff2'),
+       url('/fonts/OpenDyslexic-Bold.woff') format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'OpenDyslexic';
+  src: url('/fonts/OpenDyslexic-Italic.woff2') format('woff2'),
+       url('/fonts/OpenDyslexic-Italic.woff') format('woff');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+html {
+  overflow-y: scroll;
+}
+
+body {
+  margin: 0;
+  font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #faf8f5;
+}
+
+/* Claymorphism utilities */
+.clay {
+  background: #fff;
+  border: 2px solid #d1d5db;
+  box-shadow: 6px 6px 0px #d1d5db, inset 0 2px 0 rgba(255,255,255,0.8);
+  border-radius: 16px;
+}
+
+.clay-sm {
+  background: #fff;
+  border: 2px solid #e5e7eb;
+  box-shadow: 4px 4px 0px #e5e7eb, inset 0 1px 0 rgba(255,255,255,0.8);
+  border-radius: 12px;
+}
+
+.clay-lg {
+  background: #fff;
+  border: 2px solid #d1d5db;
+  box-shadow: 8px 8px 0px #d1d5db, inset 0 2px 0 rgba(255,255,255,0.8);
+  border-radius: 20px;
+}
+
+.clay-btn {
+  --clay-shadow: #d1d5db;
+  border: 2px solid #d1d5db;
+  box-shadow: 3px 3px 0px var(--clay-shadow);
+  border-radius: 12px;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.clay-btn:active {
+  transform: translateY(2px) !important;
+  box-shadow: 1px 1px 0px var(--clay-shadow) !important;
+}
+
+.clay-green {
+  background: #059669;
+  border: 2px solid #047857;
+  box-shadow: 4px 4px 0px #047857;
+  color: white;
+  border-radius: 12px;
+}
+
+.clay-green:active {
+  transform: translateY(2px);
+  box-shadow: 1px 1px 0px #047857;
+}
+
+/* Universal tactile press — add to any interactive element.
+   Set --press-shadow-color to customize the shadow color (default: gray). */
+.clay-press {
+  --press-shadow-color: #d1d5db;
+  box-shadow: 3px 3px 0px var(--press-shadow-color);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.clay-press:active {
+  transform: translateY(2px) !important;
+  box-shadow: 1px 1px 0px var(--press-shadow-color) !important;
+}
+
+/* Green variant for primary actions */
+.clay-press-green {
+  --press-shadow-color: #047857;
+  box-shadow: 3px 3px 0px var(--press-shadow-color);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.clay-press-green:active {
+  transform: translateY(2px) !important;
+  box-shadow: 1px 1px 0px var(--press-shadow-color) !important;
+}
+
+/* Screen reader only class */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Clay range slider */
+input[type="range"].clay-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: #e5e7eb;
+  border: 2px solid #d1d5db;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"].clay-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #d1d5db;
+  box-shadow: 3px 3px 0px #d1d5db;
+  cursor: grab;
+  transition: transform 0.1s;
+}
+input[type="range"].clay-range::-webkit-slider-thumb:active {
+  transform: scale(1.1);
+  box-shadow: 2px 2px 0px #d1d5db;
+  cursor: grabbing;
+}
+input[type="range"].clay-range::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #d1d5db;
+  box-shadow: 3px 3px 0px #d1d5db;
+  cursor: grab;
+}
+input[type="range"].clay-range::-moz-range-track {
+  height: 10px;
+  border-radius: 999px;
+  background: #e5e7eb;
+  border: 2px solid #d1d5db;
+}
+
+/* Focus visible styles for keyboard navigation */
+*:focus-visible {
+  outline: 3px solid #10b981;
+  outline-offset: 2px;
+}
+
+/* Page content fade-in on route change */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+main {
+  animation: fadeIn 0.15s ease-out;
+}
+
+/* Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

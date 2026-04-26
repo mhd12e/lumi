@@ -1,0 +1,33 @@
+- generic [ref=e107]:
+  - navigation [ref=e108]:
+    - generic [ref=e110]:
+      - generic [ref=e111]:
+        - link "LearnBridge" [ref=e112] [cursor=pointer]:
+          - /url: /
+        - generic [ref=e113]:
+          - link "Dashboard" [ref=e114] [cursor=pointer]:
+            - /url: /
+          - link "Classes" [ref=e115] [cursor=pointer]:
+            - /url: /classes
+          - link "Audit" [ref=e116] [cursor=pointer]:
+            - /url: /audit
+          - link "Ethics" [ref=e117] [cursor=pointer]:
+            - /url: /ethics
+      - generic [ref=e118]:
+        - generic [ref=e119]: Sarah Johnson
+        - generic [ref=e120]: TEACHER
+        - button "Sign Out" [ref=e121] [cursor=pointer]
+  - main [ref=e122]:
+    - generic [ref=e337]:
+      - heading "Dashboard" [level=2] [ref=e338]
+      - paragraph [ref=e339]: Welcome back, Sarah Johnson!
+      - generic [ref=e340]:
+        - generic [ref=e341]:
+          - paragraph [ref=e342]: Classes
+          - paragraph [ref=e343]: "0"
+        - generic [ref=e344]:
+          - paragraph [ref=e345]: Students
+          - paragraph [ref=e346]: "0"
+        - generic [ref=e347]:
+          - paragraph [ref=e348]: Lessons
+          - paragraph [ref=e349]: "0"

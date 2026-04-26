@@ -1,0 +1,51 @@
+- generic [ref=e107]:
+  - navigation [ref=e108]:
+    - generic [ref=e110]:
+      - generic [ref=e111]:
+        - link "LearnBridge" [ref=e112] [cursor=pointer]:
+          - /url: /
+        - generic [ref=e113]:
+          - link "Dashboard" [ref=e114] [cursor=pointer]:
+            - /url: /
+          - link "Classes" [ref=e115] [cursor=pointer]:
+            - /url: /classes
+          - link "Audit" [ref=e116] [cursor=pointer]:
+            - /url: /audit
+          - link "Ethics" [ref=e117] [cursor=pointer]:
+            - /url: /ethics
+      - generic [ref=e118]:
+        - generic [ref=e119]: Sarah Johnson
+        - generic [ref=e120]: TEACHER
+        - button "Sign Out" [ref=e121] [cursor=pointer]
+  - main [ref=e122]:
+    - generic [ref=e123]:
+      - heading "Dashboard" [level=2] [ref=e124]
+      - paragraph [ref=e125]: Welcome back, Sarah Johnson!
+      - generic [ref=e126]:
+        - generic [ref=e127]:
+          - paragraph [ref=e128]: Classes
+          - paragraph [ref=e129]: "3"
+        - generic [ref=e130]:
+          - paragraph [ref=e131]: Students
+          - paragraph [ref=e132]: "20"
+        - generic [ref=e133]:
+          - paragraph [ref=e134]: Lessons
+          - paragraph [ref=e135]: "5"
+      - generic [ref=e136]:
+        - heading "Your Classes" [level=3] [ref=e137]
+        - generic [ref=e138]:
+          - link "9A History Grade 9 · History 6 students · 1 lessons" [ref=e139] [cursor=pointer]:
+            - /url: /classes/4d85c484-3fb8-4c48-8029-d13688b69b85
+            - paragraph [ref=e140]: 9A History
+            - paragraph [ref=e141]: Grade 9 · History
+            - paragraph [ref=e142]: 6 students · 1 lessons
+          - link "7B English Grade 7 · English 6 students · 2 lessons" [ref=e143] [cursor=pointer]:
+            - /url: /classes/df80311e-2a84-4435-8ca7-850236bd9a0c
+            - paragraph [ref=e144]: 7B English
+            - paragraph [ref=e145]: Grade 7 · English
+            - paragraph [ref=e146]: 6 students · 2 lessons
+          - link "8A Science Grade 8 · Science 8 students · 2 lessons" [ref=e147] [cursor=pointer]:
+            - /url: /classes/074a7ba9-127e-48bf-832a-99abffb51b4f
+            - paragraph [ref=e148]: 8A Science
+            - paragraph [ref=e149]: Grade 8 · Science
+            - paragraph [ref=e150]: 8 students · 2 lessons

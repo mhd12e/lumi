@@ -1,0 +1,12 @@
+- generic [ref=e2]:
+  - link "Skip to main content" [ref=e3] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [ref=e132]:
+    - navigation [ref=e133]:
+      - generic [ref=e134]:
+        - heading "LearnBridge" [level=1] [ref=e135]
+        - button "Log out" [ref=e136] [cursor=pointer]: Log Out
+    - main [ref=e137]:
+      - generic [ref=e138]:
+        - heading "Hi, Layla!" [level=2] [ref=e139]
+        - paragraph [ref=e140]: No lessons yet — check back soon!
