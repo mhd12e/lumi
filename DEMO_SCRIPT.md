@@ -32,7 +32,7 @@
 
 1. Click **Adapt** on the lesson
 2. Select all 6 profiles → click **"Adapt for 6 Profiles"**
-3. Wait ~30-60 seconds for Gemini to generate all adaptations
+3. Wait ~30-60 seconds for GPT-4o to generate all adaptations
 4. Show the **side-by-side results**:
    - **Dyslexia**: Short sentences, simple vocabulary, glossary with syllable breaks
    - **ADHD**: Chunked content with checkpoint questions
@@ -88,8 +88,8 @@
 ## Key Points to Emphasize for Judges
 
 - **Innovation (25%)**: 6 research-backed learner profiles with distinct UI themes and content transformations
-- **Technical Execution (25%)**: Full-stack NestJS + React + Gemini + WhisperX, Docker Compose, 49 API endpoints
-- **Creative Tool Use (20%)**: Gemini for both LLM adaptation AND TTS, WhisperX for word-level alignment, structured JSON output
+- **Technical Execution (25%)**: Full-stack NestJS + React + GPT-4o + WhisperX, Docker Compose, 49 API endpoints
+- **Creative Tool Use (20%)**: GPT-4o for both LLM adaptation AND TTS, WhisperX for word-level alignment, structured JSON output
 - **Ethics (20%)**: Human-in-the-loop, full audit trail, GDPR compliance, bias monitoring, no training on student data
 - **Presentation (10%)**: Live end-to-end demo, real AI-generated content, installable PWA
 

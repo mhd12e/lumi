@@ -1,30 +1,38 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { GoogleGenAI } from '@google/genai';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import OpenAI from 'openai';
 import { PrismaService } from '../prisma/prisma.service';
+import { AdaptationResult, TokenUsage, LlmConfig } from './llm.types';
 
 @Injectable()
-export class LlmService {
+export class LlmService implements OnModuleInit {
   private readonly logger = new Logger(LlmService.name);
-  private readonly client: GoogleGenAI;
-  private readonly model: string;
+  private client: OpenAI;
+  private config: LlmConfig;
 
-  constructor(private readonly prisma: PrismaService) {
-    const backend = process.env.GEMINI_BACKEND || 'ai_studio';
-    this.model = process.env.GEMINI_LLM_MODEL || 'gemini-2.5-pro';
+  constructor(private readonly prisma: PrismaService) {}
 
-    if (backend === 'vertex') {
-      this.client = new GoogleGenAI({
-        vertexai: true,
-        project: process.env.GOOGLE_CLOUD_PROJECT,
-        location: process.env.GOOGLE_CLOUD_REGION || 'global',
-      });
-    } else {
-      this.client = new GoogleGenAI({
-        apiKey: process.env.GEMINI_API_KEY,
-      });
+  onModuleInit() {
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (!apiKey) {
+      this.logger.warn('OPENAI_API_KEY not set — LLM calls will fail');
     }
 
-    this.logger.log(`LLM initialized: ${this.model} via ${backend}`);
+    this.config = {
+      apiKey: apiKey || '',
+      model: process.env.OPENAI_MODEL || 'gpt-4o',
+      temperature: 0.3,
+      maxTokens: 8192,
+      timeoutMs: 90_000,
+      maxRetries: 3,
+    };
+
+    this.client = new OpenAI({
+      apiKey: this.config.apiKey,
+      timeout: this.config.timeoutMs,
+      maxRetries: 0, // We handle retries ourselves for finer control
+    });
+
+    this.logger.log(`LLM initialized: ${this.config.model} via OpenAI`);
   }
 
   async generateAdaptation(
@@ -32,45 +40,56 @@ export class LlmService {
     lessonContent: string,
     profileType: string,
     actorId?: string,
-  ): Promise<{ content: any; raw: string }> {
-    const userPrompt = `Adapt the following lesson content according to your instructions. Return ONLY valid JSON.\n\nLesson Content:\n${lessonContent}`;
+  ): Promise<AdaptationResult> {
+    const userPrompt = [
+      'Adapt the following lesson content according to your instructions.',
+      'Return ONLY valid JSON.\n',
+      'Lesson Content:',
+      lessonContent,
+    ].join('\n');
 
     try {
-      const result = await this.callGemini(systemPrompt, userPrompt);
+      const { text, usage } = await this.complete(systemPrompt, userPrompt);
 
-      // Try to parse the JSON response
-      let parsed: any;
+      let parsed: unknown;
       try {
-        parsed = this.extractJson(result);
+        parsed = this.extractJson(text);
       } catch (parseError) {
-        // Retry once with error feedback
-        this.logger.warn(`First attempt failed to parse for ${profileType}, retrying with feedback`);
-        const retryPrompt = `${userPrompt}\n\n--- IMPORTANT ---\nYour previous response was not valid JSON. The error was: ${parseError}\nPlease return ONLY valid JSON matching the schema. No markdown, no code fences, no explanation.`;
+        this.logger.warn(`JSON parse failed for ${profileType}, retrying with feedback`);
 
-        const retryResult = await this.callGemini(systemPrompt, retryPrompt);
-        parsed = this.extractJson(retryResult);
+        const retryPrompt = [
+          userPrompt,
+          '\n--- IMPORTANT ---',
+          `Your previous response was not valid JSON. The error was: ${parseError}`,
+          'Please return ONLY valid JSON matching the schema. No markdown, no code fences, no explanation.',
+        ].join('\n');
 
-        // Log retry to audit
+        const retry = await this.complete(systemPrompt, retryPrompt);
+        parsed = this.extractJson(retry.text);
+
         await this.logAudit(actorId, 'LLM_RETRY', profileType, {
           reason: String(parseError),
           retrySucceeded: true,
         });
       }
 
-      // Log successful generation
       await this.logAudit(actorId, 'LLM_GENERATION', profileType, {
-        model: this.model,
-        backend: process.env.GEMINI_BACKEND || 'ai_studio',
+        model: this.config.model,
+        provider: 'openai',
+        promptTokens: usage.promptTokens,
+        completionTokens: usage.completionTokens,
+        totalTokens: usage.totalTokens,
         promptLength: systemPrompt.length + userPrompt.length,
-        responseLength: result.length,
+        responseLength: text.length,
       });
 
-      return { content: parsed, raw: result };
+      return { content: parsed, raw: text, usage };
     } catch (error: any) {
       this.logger.error(`LLM generation failed for ${profileType}: ${error.message}`);
 
       await this.logAudit(actorId, 'LLM_ERROR', profileType, {
-        model: this.model,
+        model: this.config.model,
+        provider: 'openai',
         error: error.message,
       });
 
@@ -78,55 +97,85 @@ export class LlmService {
     }
   }
 
-  private async callGemini(systemPrompt: string, userPrompt: string): Promise<string> {
-    const maxRetries = 3;
+  // ── Private ───────────────────────────────────────────
+
+  private async complete(
+    systemPrompt: string,
+    userPrompt: string,
+  ): Promise<{ text: string; usage: TokenUsage }> {
+    const { maxRetries, model, temperature, maxTokens } = this.config;
+
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
-        const response = await this.client.models.generateContent({
-          model: this.model,
-          contents: userPrompt,
-          config: {
-            systemInstruction: systemPrompt,
-            responseMimeType: 'application/json',
-            temperature: 0.3,
-            maxOutputTokens: 8192,
-          },
+        const response = await this.client.chat.completions.create({
+          model,
+          temperature,
+          max_tokens: maxTokens,
+          response_format: { type: 'json_object' },
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
         });
 
-        const text = response.text;
+        const text = response.choices[0]?.message?.content;
         if (!text) {
-          throw new Error('Empty response from Gemini');
+          throw new Error('Empty response from OpenAI');
         }
-        return text;
+
+        const usage: TokenUsage = {
+          promptTokens: response.usage?.prompt_tokens ?? 0,
+          completionTokens: response.usage?.completion_tokens ?? 0,
+          totalTokens: response.usage?.total_tokens ?? 0,
+        };
+
+        return { text, usage };
       } catch (err: any) {
-        // Retry on any error except 4xx client errors
-        const is4xx = err.message?.includes('400') || err.message?.includes('401') || err.message?.includes('403') || err.message?.includes('422');
-        if (attempt < maxRetries && !is4xx) {
-          this.logger.warn(`LLM attempt ${attempt} failed, retrying in ${attempt * 2}s...`);
-          await new Promise((r) => setTimeout(r, attempt * 2000));
-        } else {
+        if (this.isClientError(err) || attempt === maxRetries) {
           throw err;
         }
+
+        const delayMs = attempt * 2000;
+        this.logger.warn(
+          `LLM attempt ${attempt}/${maxRetries} failed (${err.message}), retrying in ${delayMs}ms...`,
+        );
+        await this.delay(delayMs);
       }
     }
+
     throw new Error('LLM generation failed after retries');
   }
 
   private extractJson(text: string): any {
-    // Try direct parse first
     try {
       return JSON.parse(text);
     } catch {
-      // Try extracting from markdown code fences
+      // OpenAI's json_object mode should prevent this, but handle fenced output just in case
       const fenceMatch = text.match(/```(?:json)?\s*\n?([\s\S]*?)\n?```/);
       if (fenceMatch) {
         return JSON.parse(fenceMatch[1].trim());
       }
-      throw new Error(`Could not parse JSON from LLM response: ${text.substring(0, 200)}...`);
+      throw new Error(
+        `Could not parse JSON from LLM response: ${text.substring(0, 200)}...`,
+      );
     }
   }
 
-  private async logAudit(actorId: string | undefined, action: string, profileType: string, payload: any) {
+  private isClientError(err: any): boolean {
+    const status = err.status ?? err.statusCode;
+    return status >= 400 && status < 500;
+  }
+
+  private delay(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  private async logAudit(
+    actorId: string | undefined,
+    action: string,
+    profileType: string,
+    payload: any,
+  ): Promise<void> {
     try {
       await this.prisma.auditLog.create({
         data: {

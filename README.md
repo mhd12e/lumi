@@ -84,16 +84,9 @@ npm -w packages/student-web run dev
 
 Requires local PostgreSQL, Redis, and MinIO instances running.
 
-### Gemini API Setup
+### OpenAI API Setup
 
-LearnBridge uses Google Gemini for LLM and TTS. Set `GEMINI_BACKEND` in `.env`:
-
-- **AI Studio (development):** Set `GEMINI_BACKEND=ai_studio` and provide `GEMINI_API_KEY` from [aistudio.google.com](https://aistudio.google.com).
-- **Vertex AI (production):** Set `GEMINI_BACKEND=vertex`, provide `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_REGION`. Run `gcloud auth application-default login` locally and uncomment the credentials volume mount in `docker-compose.yml`.
-
-### WhisperX Alignment
-
-The WhisperX sidecar provides word-level timestamps for audio narration. On first startup, it downloads alignment models (~1-2GB across languages) into a `whisperx_models` Docker volume. Subsequent starts are fast. GPU acceleration is available via `WHISPERX_DEVICE=cuda` in `.env`.
+LearnBridge uses OpenAI (GPT-4o) for content adaptation. Set `OPENAI_API_KEY` in `.env` with your API key from [platform.openai.com](https://platform.openai.com). Optionally set `OPENAI_MODEL` to use a different model (default: `gpt-4o`).
 
 ## Project Structure
 
@@ -115,5 +108,5 @@ LearnBridge/
 
 - **Backend:** NestJS, Prisma, PostgreSQL, Redis, BullMQ, MinIO
 - **Frontend:** React 18, Vite, Tailwind CSS, TanStack Query, Zustand
-- **AI:** Google Gemini 2.5 Pro (LLM + TTS), WhisperX (word-level alignment), Tesseract.js OCR
+- **AI:** OpenAI GPT-4o (content adaptation), ElevenLabs (TTS with word-level timestamps), Tesseract.js OCR
 - **Infrastructure:** Docker Compose

@@ -6,7 +6,7 @@
 git clone <repo-url>
 cd LearnBridge
 cp .env.example .env
-# Edit .env — set GEMINI_API_KEY at minimum
+# Edit .env — set OPENAI_API_KEY at minimum
 docker compose up --build
 # Wait for all services to start
 # Run seed: docker compose exec backend npx prisma db seed
@@ -33,10 +33,8 @@ docker compose up --build
    NODE_ENV=production
    JWT_SECRET=<generate-random-64-char-string>
    JWT_REFRESH_SECRET=<generate-different-random-64-char-string>
-   GEMINI_API_KEY=<your-key>
-   # Or for Vertex AI:
-   GEMINI_BACKEND=vertex
-   GOOGLE_CLOUD_PROJECT=<project-id>
+   OPENAI_API_KEY=<your-key>
+   OPENAI_MODEL=gpt-4o
    ```
 
 3. **Build and start:**

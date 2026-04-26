@@ -55,7 +55,7 @@ The system has **three sides** connected through a central API:
         │POSTGRES │  │  S3/    │  │EXTERNAL  │
         │         │  │  MinIO  │  │ APIs     │
         │- Users  │  │         │  │          │
-        │- Classes│  │- Files  │  │- Gemini  │
+        │- Classes│  │- Files  │  │- OpenAI  │
         │- Profs  │  │- Audio  │  │- WhisperX│
         │- Adapts │  │- PDFs   │  │          │
         └─────────┘  └─────────┘  └──────────┘
@@ -84,8 +84,8 @@ The system has **three sides** connected through a central API:
 - **PWA:** vite-plugin-pwa (for student portal offline support)
 
 ### External Services
-- **LLM:** Google Gemini 2.5 Pro (via `@google/genai` SDK, swappable between AI Studio and Vertex AI)
-- **TTS:** Google Gemini 2.5 Pro TTS (`gemini-2.5-pro-tts`) + WhisperX forced alignment (wav2vec2-based) for word-level timing
+- **LLM:** OpenAI GPT-4o (via `openai` SDK) with JSON mode for structured output
+- **TTS:** ElevenLabs (eleven_multilingual_v2) with built-in character-level timestamps for word-level timing
 - **OCR:** Tesseract.js (client or worker-side, free)
 
 ### Infrastructure
@@ -384,14 +384,14 @@ Each profile defines: **rationale**, **content transformation rules**, **visual/
 **Adaptation pipeline**
 - Receives canonical lesson JSON + profile ID + optional student overrides
 - Loads profile's system prompt
-- Calls Gemini API (structured output via responseSchema + JSON mode)
+- Calls OpenAI API (structured output via JSON mode)
 - Validates response schema
 - Stores adapted content in DB
 - Triggers TTS job if profile requires audio
 
 **TTS pipeline**
 - Queued via BullMQ
-- Calls Gemini TTS with profile-specific voice and style prompt
+- Calls ElevenLabs TTS with profile-specific voice
 - Stores audio files in MinIO
 - Returns signed URL to frontend
 - Enqueues WhisperX alignment job for word-level timestamps
@@ -603,7 +603,7 @@ Admin / audit
 4. Queue adaptations as BullMQ jobs (parallel across profiles)
 5. Progress tracking: frontend can poll or subscribe for completion
 6. Schema validation on LLM output (Zod) — if invalid, retry once with error feedback in prompt
-6b. Use Gemini's `responseMimeType: 'application/json'` and `responseSchema` for structured output enforcement, with Zod as safety net
+6b. Use OpenAI's `response_format: { type: 'json_object' }` for structured output enforcement, with Zod as safety net
 7. Store raw prompt + response in AuditLog for bias review
 8. Teacher-web: Adaptation trigger UI (select profiles, confirm), progress view, side-by-side diff (original vs each adapted version)
 9. Teacher-web: Inline editor for adapted content (teacher can fix mistakes)
@@ -637,7 +637,7 @@ Admin / audit
 **Goal:** Audio narration works for profiles that need it (dyslexia, visual impairment, ESL).
 
 **Tasks:**
-1. Backend: `TtsModule` wrapping Gemini TTS (`gemini-2.5-pro-tts`) with WAV header wrapping for raw PCM output, profile-specific voices and style prompts
+1. Backend: `TtsModule` wrapping ElevenLabs TTS (eleven_multilingual_v2) with profile-specific voices and built-in character-level timestamps
 2. Voice config per profile (Kore/Puck/Charon/Aoede/Iapetus per profile type), style prompts for pacing/tone
 3. Multilingual support for ESL (L1 audio for key terms)
 4. Audio generation queued after adaptation complete (BullMQ)
@@ -647,7 +647,7 @@ Admin / audit
 6. Student-web: audio player component with play/pause/speed controls
 7. Word-level highlighting sync driven by WhisperX forced-alignment timestamps (audioAlignment JSON on Adaptation record) with sub-100ms accuracy
 
-**Deliverable:** Dyslexia student hits play → hears Gemini TTS narration with words highlighting as spoken, driven by WhisperX forced-alignment timestamps. ESL student hears English + can tap Arabic term and hear Arabic pronunciation via multilingual Gemini TTS.
+**Deliverable:** Dyslexia student hits play → hears ElevenLabs TTS narration with words highlighting as spoken, driven by built-in character-level timestamps. ESL student hears English with word-synced highlighting.
 
 ---
 

@@ -13,7 +13,6 @@
     "prisma:seed": "ts-node prisma/seed.ts"
   },
   "dependencies": {
-    "@google/genai": "^1.50.1",
     "@nestjs/common": "^10.3.0",
     "@nestjs/core": "^10.3.0",
     "@nestjs/jwt": "^11.0.2",
@@ -31,6 +30,7 @@
     "mammoth": "^1.12.0",
     "minio": "^8.0.0",
     "multer": "^2.1.1",
+    "openai": "^6.34.0",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "pdf-parse": "^2.4.5",
