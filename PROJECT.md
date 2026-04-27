@@ -1,6 +1,17 @@
-# LearnBridge — Adaptive Learning Platform for Inclusive Education
+# Lumi — Adaptive Learning Platform for Inclusive Education
 
-> **For Claude Code:** This document defines the complete project. The user will instruct you phase by phase (e.g., "Start Phase 1"). Complete ONLY the requested phase, confirm completion, and wait for the next instruction. Do not skip ahead. Each phase builds on the previous one.
+> **For Claude Code:** This document defines the complete project. The phased plan in §8 is the historical build order. The system is now feature-complete through Phase 11; treat that section as reference rather than a forward roadmap. When extending the platform, fit changes into the architecture in §2–§7.
+
+## Implementation status (as of 2026-04-27)
+
+All 11 phases are implemented. Beyond the original spec, the platform now also has:
+- **Lumi rebrand** — warm orange palette (#F97316 / #EA580C), Nunito typeface, custom logo, claymorphism design system across the student portal with tactile press animations.
+- **In-lesson Pexels word-click photos** — clicking an underlined glossary word in a lesson shows a relevant photo (via a backend Pexels proxy with a 24h Redis cache) alongside the definition. Multi-word glossary terms (e.g. "climate change") are tokenized as a single clickable unit.
+- **Persistent AppShell** in student-web — layout route renders `StudentNav` once and swaps page content via `<Outlet />`, so navigation no longer remounts the chrome.
+- **React Query everywhere** — all data fetching in both portals uses typed `useQuery` hooks (`lib/queries.ts`) with prefetch links and a top loading bar.
+- **Many-to-many Student ↔ Class** via the `ClassStudent` junction table (a student can belong to multiple classes).
+- **OpenAI migration** — replaced the original Gemini integration with the OpenAI SDK using `response_format: { type: 'json_object' }`. Model is configurable via `OPENAI_MODEL` (default `gpt-5.4-mini`).
+- **Compliance + admin modules** — GDPR/FERPA export and right-to-erasure endpoints, school-admin CRUD over teachers and students, audit log read API, engagement analytics.
 
 ---
 
@@ -10,7 +21,7 @@
 
 **The problem:** In every classroom of 30 students, roughly 6 have learning differences (dyslexia, ADHD, autism, ESL, visual/hearing impairments). Teachers are legally required to "differentiate" instruction but cannot physically create 5+ versions of every worksheet. These students fall behind silently.
 
-**The solution:** LearnBridge is a B2B SaaS platform that lets teachers upload any lesson material (PDF, Word, text, images) and instantly generates adapted versions tailored to each student's learning profile — delivered directly to their devices with custom formatting, audio, simplified language, and accessibility features.
+**The solution:** Lumi is a B2B SaaS platform that lets teachers upload any lesson material (PDF, Word, text, images) and instantly generates adapted versions tailored to each student's learning profile — delivered directly to their devices with custom formatting, audio, simplified language, and accessibility features.
 
 **Target buyer:** Schools (K-12). Specifically: Head of Inclusion, SENCO, Learning Support Directors, IT Directors.
 
@@ -84,17 +95,19 @@ The system has **three sides** connected through a central API:
 - **PWA:** vite-plugin-pwa (for student portal offline support)
 
 ### External Services
-- **LLM:** OpenAI GPT-4o (via `openai` SDK) with JSON mode for structured output
+- **LLM:** OpenAI (via `openai` SDK) with JSON mode for structured output. Model is configurable via `OPENAI_MODEL` env (default `gpt-5.4-mini`).
 - **TTS:** ElevenLabs (eleven_multilingual_v2) with built-in character-level timestamps for word-level timing
+- **Image search:** Pexels API (proxied through backend, Redis-cached 24h) — powers the in-lesson word-click photo popover
 - **OCR:** Tesseract.js (client or worker-side, free)
 
 ### Infrastructure
-- **Local dev:** Docker Compose (postgres, minio, backend, teacher-web, student-web)
+- **Local dev:** Docker Compose — postgres, redis, minio, backend, teacher-web, student-web
+- **Cache:** Redis 7 (Pexels image-search cache, future rate-limit / session use)
 - **Production (future):** Any VPS or Railway/Render — keep it swappable
 
 ### Project Structure (monorepo)
 ```
-learnbridge/
+lumi/
 ├── docker-compose.yml
 ├── docker-compose.dev.yml
 ├── .env.example
@@ -105,7 +118,7 @@ learnbridge/
 │   │   ├── src/
 │   │   │   ├── main.ts
 │   │   │   ├── app.module.ts
-│   │   │   ├── auth/
+│   │   │   ├── auth/             # JWT (teacher) + code/PIN (student)
 │   │   │   ├── users/
 │   │   │   ├── schools/
 │   │   │   ├── classes/
@@ -113,10 +126,19 @@ learnbridge/
 │   │   │   ├── profiles/
 │   │   │   ├── lessons/
 │   │   │   ├── adaptations/
-│   │   │   ├── llm/              # OpenAI GPT-4o integration
+│   │   │   ├── llm/              # OpenAI integration (gpt-5.4-mini default)
 │   │   │   ├── tts/              # ElevenLabs integration
-│   │   │   ├── extraction/       # PDF/DOCX parsing
+│   │   │   ├── extraction/       # PDF/DOCX/TXT/image parsing
 │   │   │   ├── storage/          # MinIO abstraction
+│   │   │   ├── minio/            # MinIO client/bootstrap
+│   │   │   ├── redis/            # Redis client (Pexels cache, rate limiting)
+│   │   │   ├── student-portal/   # Student-facing API (lessons, events, image-search)
+│   │   │   ├── analytics/        # Engagement metrics for teachers
+│   │   │   ├── admin/            # School-admin CRUD (teachers, students)
+│   │   │   ├── audit/            # Audit log read API
+│   │   │   ├── compliance/       # GDPR/FERPA export + erasure
+│   │   │   ├── health/           # /health endpoint
+│   │   │   ├── prisma/           # Prisma service + bootstrapping
 │   │   │   └── common/
 │   │   ├── prisma/
 │   │   │   ├── schema.prisma
@@ -145,6 +167,15 @@ learnbridge/
     ├── visual-impairment.md
     └── hearing-impairment.md
 ```
+
+**Student-web component highlights:**
+- `AppShell.tsx` — persistent layout route (`<Outlet />`) so `StudentNav` never re-mounts on navigation
+- `WordClickPopover.tsx` — greedy longest-match tokenizer groups multi-word glossary terms (e.g. "climate change") into a single clickable span; popover renders Pexels image + photographer attribution + glossary definition, inheriting the active profile's font (incl. OpenDyslexic)
+- `AudioPlayer.tsx` — claymorphism player driven by ElevenLabs character-level timestamps (converted to word-level)
+- `PrefetchLink.tsx`, `LoadingBar.tsx`, `OfflineIndicator.tsx`, `ErrorBoundary.tsx`, `SkipLink.tsx`
+- `lib/queries.ts` — typed React Query hooks (server state); `lib/usePexelsImage.ts` — image-search hook (1h staleTime, 24h gcTime)
+
+**Design system:** Lumi orange palette (`lumi-500: #F97316`, `lumi-600: #EA580C`), Nunito typeface, claymorphism (`clay`, `clay-sm`, `clay-lg`, `clay-btn` utilities) with tactile press animations.
 
 ---
 
@@ -417,11 +448,14 @@ User (teacher)
 
 Class
   - id, schoolId, teacherId, name, grade, subject
-  - ↔ students, lessons
+  - ↔ students (many-to-many via ClassStudent), lessons
 
 Student
-  - id, schoolId, classId, studentCode, pin, firstName, lastName, l1Language
-  - ↔ profiles (many-to-many), adaptations
+  - id, schoolId, studentCode, pin, firstName, lastName, l1Language
+  - ↔ classes (many-to-many via ClassStudent), profiles (many-to-many), adaptations
+
+ClassStudent (junction: many-to-many between Class and Student)
+  - studentId, classId   (composite PK)
 
 LearnerProfile (the 6 types + future custom)
   - id, type (DYSLEXIA|ADHD|AUTISM|ESL|VISUAL|HEARING), config (JSON)
@@ -487,13 +521,18 @@ Adaptations
   POST   /adaptations/:id/approve
   POST   /adaptations/:id/distribute
 
-Student portal
+Student portal  (all under /api/me, JWT-guarded)
   GET    /me/lessons             (student's assigned adaptations)
   GET    /me/lessons/:id
   POST   /me/lessons/:id/event   (view/complete/feedback)
+  GET    /me/progress            (streak, completed, in-progress, recent activity)
+  GET    /me/image-search?q=word (Pexels proxy — Redis-cached 24h)
 
-Admin / audit
-  GET    /audit                  (filterable log)
+Admin / audit / compliance
+  GET    /audit                  (filterable audit log)
+  /admin/*                       (school-admin CRUD over teachers, students)
+  /compliance/*                  (GDPR/FERPA: data export + right-to-erasure)
+  /analytics/*                   (engagement aggregates for teachers)
 ```
 
 ---
@@ -525,7 +564,7 @@ Admin / audit
 8. Configure ESLint + Prettier across packages
 9. Set up Prisma with empty schema, verify it connects to Postgres
 
-**Deliverable:** `docker compose up` works. Health check returns OK with all 3 services connected. Both React apps load a "LearnBridge — Teacher Portal / Student Portal" landing page with Tailwind styles applied.
+**Deliverable:** `docker compose up` works. Health check returns OK with all 3 services connected. Both React apps load a "Lumi — Teacher Portal / Student Portal" landing page with Tailwind styles applied.
 
 ---
 

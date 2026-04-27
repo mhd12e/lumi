@@ -98,13 +98,13 @@ docker compose up --build
 
 ```bash
 # Database backup
-docker compose exec postgres pg_dump -U learnbridge learnbridge > backup_$(date +%Y%m%d).sql
+docker compose exec postgres pg_dump -U lumi lumi > backup_$(date +%Y%m%d).sql
 
 # MinIO data
 docker compose exec minio mc mirror /data /backup
 
 # Restore
-docker compose exec -T postgres psql -U learnbridge learnbridge < backup_20260424.sql
+docker compose exec -T postgres psql -U lumi lumi < backup_20260424.sql
 ```
 
 ### Monitoring

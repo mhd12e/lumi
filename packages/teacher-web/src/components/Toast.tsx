@@ -39,7 +39,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`${colors[toast.type]} text-white px-4 py-3 rounded-lg shadow-lg text-sm max-w-sm animate-slide-in`}
+            className={`${colors[toast.type]} text-white px-4 py-3 rounded-xl shadow-lg text-sm max-w-sm animate-slide-in`}
           >
             {toast.message}
           </div>

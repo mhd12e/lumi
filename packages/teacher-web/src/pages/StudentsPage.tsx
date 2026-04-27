@@ -194,18 +194,18 @@ export function StudentsPage() {
         </div>
         <div className="flex items-center gap-3">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -transtone-y-1/2 size-4 text-gray-400" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Search students"
               placeholder="Search by name or code..."
-              className="pl-9 pr-3 py-2 border rounded-lg text-sm w-64 focus:ring-2 focus:ring-lumi-500 outline-none"
+              className="pl-9 pr-3 py-2 border rounded-xl text-sm w-64 focus:ring-2 focus:ring-lumi-500 outline-none"
             />
           </div>
           <button
             onClick={() => setShowAddForm(!showAddForm)}
-            className="flex items-center gap-1.5 bg-lumi-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-lumi-600 transition"
+            className="flex items-center gap-1.5 bg-lumi-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-lumi-600 transition"
           >
             <Plus className="size-4" />
             {showAddForm ? 'Cancel' : 'Add Student'}
@@ -214,7 +214,7 @@ export function StudentsPage() {
       </div>
 
       {error && (
-        <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg mb-4">{error}</div>
+        <div className="bg-red-50 text-red-600 text-sm p-3 rounded-xl mb-4">{error}</div>
       )}
 
       {/* Add student form */}
@@ -227,7 +227,7 @@ export function StudentsPage() {
               <input
                 value={studentForm.firstName}
                 onChange={(e) => setStudentForm((f) => ({ ...f, firstName: e.target.value }))}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lumi-500 outline-none"
+                className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-lumi-500 outline-none"
                 required
               />
             </div>
@@ -236,7 +236,7 @@ export function StudentsPage() {
               <input
                 value={studentForm.lastName}
                 onChange={(e) => setStudentForm((f) => ({ ...f, lastName: e.target.value }))}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lumi-500 outline-none"
+                className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-lumi-500 outline-none"
                 required
               />
             </div>
@@ -250,7 +250,7 @@ export function StudentsPage() {
                   const v = e.target.value.replace(/\D/g, '').slice(0, 4);
                   setStudentForm((f) => ({ ...f, pin: v }));
                 }}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lumi-500 outline-none font-mono tracking-widest text-center"
+                className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-lumi-500 outline-none font-mono tracking-widest text-center"
                 maxLength={4}
                 pattern="\d{4}"
                 placeholder="1234"
@@ -261,7 +261,7 @@ export function StudentsPage() {
           <button
             type="submit"
             disabled={saving}
-            className="bg-lumi-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-lumi-600 disabled:opacity-50 transition"
+            className="bg-lumi-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-lumi-600 disabled:opacity-50 transition"
           >
             {saving ? 'Adding...' : 'Add Student'}
           </button>
@@ -387,7 +387,7 @@ export function StudentsPage() {
               {/* L1 Language (locked to English) */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">L1 Language</label>
-                <p className="w-full px-3 py-2 border rounded-lg text-sm bg-gray-50 text-gray-600">English</p>
+                <p className="w-full px-3 py-2 border rounded-xl text-sm bg-gray-50 text-gray-600">English</p>
               </div>
 
               {/* Class assignments */}
@@ -399,7 +399,7 @@ export function StudentsPage() {
                     return (
                       <div
                         key={cls.id}
-                        className={`flex items-center justify-between px-3 py-2 rounded-lg border text-sm ${
+                        className={`flex items-center justify-between px-3 py-2 rounded-xl border text-sm ${
                           assigned ? 'border-lumi-200 bg-lumi-50' : 'border-gray-200'
                         }`}
                       >
@@ -441,7 +441,7 @@ export function StudentsPage() {
                     return (
                       <div
                         key={type}
-                        className={`flex items-center justify-between px-3 py-2 rounded-lg border text-sm ${
+                        className={`flex items-center justify-between px-3 py-2 rounded-xl border text-sm ${
                           assigned ? 'border-lumi-200 bg-lumi-50' : 'border-gray-200'
                         }`}
                       >

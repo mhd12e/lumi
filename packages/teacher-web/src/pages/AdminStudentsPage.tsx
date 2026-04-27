@@ -49,10 +49,10 @@ export function AdminStudentsPage() {
           <h2 className="text-2xl font-semibold text-gray-900">Students</h2>
           <p className="text-sm text-gray-500">{students.length} student{students.length !== 1 ? 's' : ''} across all classes</p>
         </div>
-        <input value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search students" placeholder="Search by name, code, or class..." className="px-3 py-2 border rounded-lg text-sm w-64 focus:ring-2 focus:ring-lumi-500 outline-none" />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search students" placeholder="Search by name, code, or class..." className="px-3 py-2 border rounded-xl text-sm w-64 focus:ring-2 focus:ring-lumi-500 outline-none" />
       </div>
 
-      {error && <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg mb-4">{error}</div>}
+      {error && <div className="bg-red-50 text-red-600 text-sm p-3 rounded-xl mb-4">{error}</div>}
 
       <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
         {filtered.length === 0 ? (

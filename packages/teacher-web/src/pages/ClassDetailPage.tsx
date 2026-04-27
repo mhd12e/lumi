@@ -272,13 +272,13 @@ export function ClassDetailPage() {
           <div className="flex gap-2">
             <Link
               to={`/app/classes/${id}/lessons`}
-              className="border border-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 transition"
+              className="border border-gray-300 text-gray-700 px-4 py-2 rounded-xl text-sm font-medium hover:bg-gray-50 transition"
             >
               Lessons {cls._count.lessons > 0 && `(${cls._count.lessons})`}
             </Link>
             <Link
               to={`/app/classes/${id}/analytics`}
-              className="border border-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 transition"
+              className="border border-gray-300 text-gray-700 px-4 py-2 rounded-xl text-sm font-medium hover:bg-gray-50 transition"
             >
               Analytics
             </Link>
@@ -292,13 +292,13 @@ export function ClassDetailPage() {
             <button
               onClick={() => fileInputRef.current?.click()}
               disabled={importing}
-              className="border border-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 transition"
+              className="border border-gray-300 text-gray-700 px-4 py-2 rounded-xl text-sm font-medium hover:bg-gray-50 transition"
             >
               {importing ? 'Importing...' : 'Import CSV'}
             </button>
             <button
               onClick={handleOpenAssignPicker}
-              className="flex items-center gap-1.5 bg-lumi-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-lumi-600 transition"
+              className="flex items-center gap-1.5 bg-lumi-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-lumi-600 transition"
             >
               <UserPlus className="size-4" />
               Assign Student
@@ -308,11 +308,11 @@ export function ClassDetailPage() {
       </div>
 
       {error && (
-        <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg mb-4">{error}</div>
+        <div className="bg-red-50 text-red-600 text-sm p-3 rounded-xl mb-4">{error}</div>
       )}
 
       {importResult && (
-        <div className="bg-lumi-50 text-lumi-700 text-sm p-3 rounded-lg mb-4">
+        <div className="bg-lumi-50 text-lumi-700 text-sm p-3 rounded-xl mb-4">
           <p>Imported {importResult.imported} students.</p>
           {importResult.errors.length > 0 && (
             <ul className="mt-1 list-disc list-inside text-red-600">
@@ -334,12 +334,12 @@ export function ClassDetailPage() {
             </button>
           </div>
           <div className="relative mb-3">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -transtone-y-1/2 size-4 text-gray-400" />
             <input
               value={assignSearch}
               onChange={(e) => setAssignSearch(e.target.value)}
               placeholder="Search students by name or code..."
-              className="w-full pl-9 pr-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-lumi-500 outline-none"
+              className="w-full pl-9 pr-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-lumi-500 outline-none"
               autoFocus
             />
           </div>
@@ -348,7 +348,7 @@ export function ClassDetailPage() {
               {assignSearch ? 'No matching students found.' : 'All students are already assigned to this class.'}
             </p>
           ) : (
-            <div className="max-h-60 overflow-y-auto border rounded-lg divide-y">
+            <div className="max-h-60 overflow-y-auto border rounded-xl divide-y">
               {availableStudents.map((s) => (
                 <div
                   key={s.id}
@@ -471,7 +471,7 @@ export function ClassDetailPage() {
               {/* L1 Language (locked to English) */}
               <div className="mb-5">
                 <label className="block text-sm font-medium text-gray-700 mb-1">L1 Language</label>
-                <p className="w-full px-3 py-2 border rounded-lg text-sm bg-gray-50 text-gray-600">English</p>
+                <p className="w-full px-3 py-2 border rounded-xl text-sm bg-gray-50 text-gray-600">English</p>
               </div>
 
               {/* Learner Profiles */}
@@ -483,7 +483,7 @@ export function ClassDetailPage() {
                     return (
                       <div
                         key={type}
-                        className={`flex items-center justify-between px-3 py-2 rounded-lg border text-sm ${
+                        className={`flex items-center justify-between px-3 py-2 rounded-xl border text-sm ${
                           assigned ? 'border-lumi-200 bg-lumi-50' : 'border-gray-200'
                         }`}
                       >

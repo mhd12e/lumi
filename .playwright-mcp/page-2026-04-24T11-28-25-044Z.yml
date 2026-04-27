@@ -4,7 +4,7 @@
   - generic [ref=e34]:
     - navigation [ref=e35]:
       - generic [ref=e36]:
-        - heading "LearnBridge" [level=1] [ref=e37]
+        - heading "Lumi" [level=1] [ref=e37]
         - button "Log out" [ref=e38] [cursor=pointer]: Log Out
     - main [ref=e39]:
       - generic [ref=e40]:

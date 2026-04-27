@@ -125,7 +125,7 @@ export function AdaptationPage() {
       <h2 className="text-2xl font-semibold text-gray-900 mt-2 mb-1">{lesson?.title} — Adaptations</h2>
       <p className="text-sm text-gray-500 mb-6">Generate adapted versions for different learner profiles</p>
 
-      {error && <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg mb-4">{error}</div>}
+      {error && <div className="bg-red-50 text-red-600 text-sm p-3 rounded-xl mb-4">{error}</div>}
 
       {/* Trigger Panel */}
       <div className="bg-white rounded-xl shadow-sm border p-5 mb-6">
@@ -139,7 +139,7 @@ export function AdaptationPage() {
                 key={type}
                 onClick={() => toggleProfile(type)}
                 aria-pressed={selected}
-                className={`px-3 py-2 rounded-lg text-sm font-medium border transition ${
+                className={`px-3 py-2 rounded-xl text-sm font-medium border transition ${
                   selected
                     ? PROFILE_COLORS[type] || 'bg-blue-100 text-blue-700 border-blue-300'
                     : 'bg-gray-50 text-gray-400 border-gray-200'
@@ -154,7 +154,7 @@ export function AdaptationPage() {
         <button
           onClick={handleAdapt}
           disabled={adapting || selectedProfiles.length === 0}
-          className="bg-lumi-500 text-white px-6 py-2.5 rounded-lg font-medium hover:bg-lumi-600 disabled:opacity-50 disabled:cursor-not-allowed transition"
+          className="bg-lumi-500 text-white px-6 py-2.5 rounded-xl font-medium hover:bg-lumi-600 disabled:opacity-50 disabled:cursor-not-allowed transition"
         >
           {adapting ? 'Adapting... (this may take a minute)' : `Adapt for ${selectedProfiles.length} Profile${selectedProfiles.length !== 1 ? 's' : ''}`}
         </button>
@@ -216,18 +216,18 @@ export function AdaptationPage() {
                 </div>
                 <div className="flex gap-2">
                   {selectedAdaptation.status === 'COMPLETED' && (
-                    <button onClick={() => handleApprove(selectedAdaptation.id)} className="text-sm bg-green-600 text-white px-3 py-1.5 rounded-lg hover:bg-green-700">
+                    <button onClick={() => handleApprove(selectedAdaptation.id)} className="text-sm bg-green-600 text-white px-3 py-1.5 rounded-xl hover:bg-green-700">
                       Approve
                     </button>
                   )}
                   {selectedAdaptation.status === 'APPROVED' && (
-                    <button onClick={() => handleDistribute(selectedAdaptation.id)} className="text-sm bg-lumi-500 text-white px-3 py-1.5 rounded-lg hover:bg-lumi-600">
+                    <button onClick={() => handleDistribute(selectedAdaptation.id)} className="text-sm bg-lumi-500 text-white px-3 py-1.5 rounded-xl hover:bg-lumi-600">
                       Distribute
                     </button>
                   )}
                   <button
                     onClick={() => { setEditing(!editing); setEditContent(JSON.stringify(selectedAdaptation.adaptedContent, null, 2)); }}
-                    className="text-sm border border-gray-300 text-gray-700 px-3 py-1.5 rounded-lg hover:bg-gray-50"
+                    className="text-sm border border-gray-300 text-gray-700 px-3 py-1.5 rounded-xl hover:bg-gray-50"
                   >
                     {editing ? 'Cancel' : 'Edit'}
                   </button>
@@ -240,9 +240,9 @@ export function AdaptationPage() {
                   <textarea
                     value={editContent}
                     onChange={(e) => setEditContent(e.target.value)}
-                    className="w-full h-96 px-3 py-2 border rounded-lg font-mono text-sm focus:ring-2 focus:ring-lumi-500 outline-none"
+                    className="w-full h-96 px-3 py-2 border rounded-xl font-mono text-sm focus:ring-2 focus:ring-lumi-500 outline-none"
                   />
-                  <button onClick={handleSaveEdit} className="bg-lumi-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-lumi-600">
+                  <button onClick={handleSaveEdit} className="bg-lumi-500 text-white px-4 py-2 rounded-xl text-sm hover:bg-lumi-600">
                     Save Changes
                   </button>
                 </div>
@@ -257,7 +257,7 @@ export function AdaptationPage() {
                         {section.content}
                       </div>
                       {section.glossary?.length > 0 && (
-                        <div className="mt-3 bg-amber-50 rounded-lg p-3">
+                        <div className="mt-3 bg-amber-50 rounded-xl p-3">
                           <p className="text-xs font-medium text-amber-700 mb-1">Glossary</p>
                           {section.glossary.map((g: any, gi: number) => (
                             <p key={gi} className="text-xs text-amber-800">
@@ -267,7 +267,7 @@ export function AdaptationPage() {
                         </div>
                       )}
                       {section.checkpoints?.length > 0 && (
-                        <div className="mt-3 bg-lumi-50 rounded-lg p-3">
+                        <div className="mt-3 bg-lumi-50 rounded-xl p-3">
                           <p className="text-xs font-medium text-lumi-700 mb-1">Checkpoint</p>
                           {section.checkpoints.map((cp: any, ci: number) => (
                             <div key={ci} className="text-xs text-lumi-800">
@@ -286,7 +286,7 @@ export function AdaptationPage() {
                     </div>
                   ))}
                   {selectedAdaptation.adaptedContent.metadata && (
-                    <div className="bg-gray-50 rounded-lg p-3 text-xs text-gray-500">
+                    <div className="bg-gray-50 rounded-xl p-3 text-xs text-gray-500">
                       <p>Reading Level: {selectedAdaptation.adaptedContent.metadata.readingLevel}</p>
                       <p>Est. Time: {selectedAdaptation.adaptedContent.metadata.estimatedReadingTime}</p>
                       <p>Key Terms: {selectedAdaptation.adaptedContent.metadata.keyTermsPreserved?.join(', ')}</p>

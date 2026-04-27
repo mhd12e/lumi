@@ -14,12 +14,17 @@ export class LlmService implements OnModuleInit {
   onModuleInit() {
     const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) {
-      this.logger.warn('OPENAI_API_KEY not set — LLM calls will fail');
+      throw new Error('OPENAI_API_KEY is required');
+    }
+
+    const model = process.env.OPENAI_MODEL;
+    if (!model) {
+      throw new Error('OPENAI_MODEL is required');
     }
 
     this.config = {
-      apiKey: apiKey || '',
-      model: process.env.OPENAI_MODEL || 'gpt-4o',
+      apiKey,
+      model,
       temperature: 0.3,
       maxTokens: 8192,
       timeoutMs: 90_000,

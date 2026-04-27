@@ -91,20 +91,20 @@ export function LessonDetailPage() {
         <div className="flex gap-2">
           <Link
             to={`/app/lessons/${id}/adapt`}
-            className="bg-lumi-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-lumi-600 transition"
+            className="bg-lumi-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-lumi-600 transition"
           >
             Adapt
           </Link>
           <button
             onClick={() => setEditing(!editing)}
-            className="border border-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 transition"
+            className="border border-gray-300 text-gray-700 px-4 py-2 rounded-xl text-sm font-medium hover:bg-gray-50 transition"
           >
             {editing ? 'Cancel Edit' : 'Edit Extraction'}
           </button>
         </div>
       </div>
 
-      {error && <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg mb-4">{error}</div>}
+      {error && <div className="bg-red-50 text-red-600 text-sm p-3 rounded-xl mb-4">{error}</div>}
 
       {editing ? (
         <div className="space-y-4">
@@ -113,7 +113,7 @@ export function LessonDetailPage() {
             <input
               value={editTitle}
               onChange={(e) => setEditTitle(e.target.value)}
-              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lumi-500 outline-none"
+              className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-lumi-500 outline-none"
             />
           </div>
           <div>
@@ -121,13 +121,13 @@ export function LessonDetailPage() {
             <textarea
               value={editContent}
               onChange={(e) => setEditContent(e.target.value)}
-              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lumi-500 outline-none h-96 font-mono text-sm"
+              className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-lumi-500 outline-none h-96 font-mono text-sm"
             />
           </div>
           <button
             onClick={handleSave}
             disabled={saving}
-            className="bg-lumi-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-lumi-600 disabled:opacity-50 transition"
+            className="bg-lumi-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-lumi-600 disabled:opacity-50 transition"
           >
             {saving ? 'Saving...' : 'Save Changes'}
           </button>

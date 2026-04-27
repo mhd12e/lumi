@@ -22,7 +22,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <p className="text-gray-500 mb-4">{this.state.error?.message || 'An unexpected error occurred'}</p>
             <button
               onClick={() => window.location.reload()}
-              className="bg-lumi-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-lumi-600"
+              className="bg-lumi-500 text-white px-4 py-2 rounded-xl text-sm hover:bg-lumi-600"
             >
               Reload Page
             </button>

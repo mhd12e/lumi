@@ -3,7 +3,7 @@
     - /url: "#main-content"
   - generic [ref=e5]:
     - generic [ref=e6]:
-      - heading "LearnBridge" [level=1] [ref=e7]
+      - heading "Lumi" [level=1] [ref=e7]
       - paragraph [ref=e8]: Student Login
     - generic [ref=e9]:
       - generic [ref=e10]:

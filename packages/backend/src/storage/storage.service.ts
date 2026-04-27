@@ -5,7 +5,7 @@ import { Readable } from 'stream';
 @Injectable()
 export class StorageService implements OnModuleInit {
   private readonly logger = new Logger(StorageService.name);
-  private readonly bucket = process.env.MINIO_BUCKET || 'learnbridge';
+  private readonly bucket = process.env.MINIO_BUCKET || 'lumi';
 
   constructor(private readonly minio: MinioService) {}
 

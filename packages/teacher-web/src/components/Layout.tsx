@@ -22,7 +22,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-8">
               <Link to="/app" className="flex items-center gap-2">
-                <img src="/logo.png" alt="Lumi" className="h-8 w-8 rounded-lg" />
+                <img src="/logo.png" alt="Lumi" className="h-8 w-8 rounded-xl" />
                 <span className="text-xl font-bold text-lumi-700">Lumi</span>
               </Link>
               <div className="flex gap-1">
@@ -30,7 +30,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <Link
                     key={item.path}
                     to={item.path}
-                    className={`px-3 py-2 rounded-lg text-sm font-medium transition ${
+                    className={`px-3 py-2 rounded-xl text-sm font-medium transition ${
                       location.pathname === item.path || (item.path !== '/app' && location.pathname.startsWith(item.path))
                         ? 'bg-lumi-50 text-lumi-700'
                         : 'text-gray-600 hover:bg-gray-100'

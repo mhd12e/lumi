@@ -9,7 +9,7 @@ export function StudentNav() {
     <nav className="sticky top-0 z-nav backdrop-blur-md border-b border-gray-200" style={{ background: 'rgba(255,251,245,0.9)' }}>
       <div className="max-w-3xl mx-auto px-4 py-3 flex justify-between items-center">
         <PrefetchLink to="/" className="flex items-center gap-2">
-          <img src="/logo.png" alt="Lumi" className="h-8 w-8 rounded-lg" />
+          <img src="/logo.png" alt="Lumi" className="h-8 w-8 rounded-xl" />
           <span className="text-xl font-bold text-lumi-700">Lumi</span>
         </PrefetchLink>
         <div className="flex items-center gap-2">

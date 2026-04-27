@@ -53,12 +53,12 @@ export function AdminTeachersPage() {
           <h2 className="text-2xl font-semibold text-gray-900">Teachers</h2>
           <p className="text-sm text-gray-500">{teachers.length} teacher{teachers.length !== 1 ? 's' : ''} in your school</p>
         </div>
-        <button onClick={() => setShowAdd(!showAdd)} className="bg-lumi-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-lumi-600 transition">
+        <button onClick={() => setShowAdd(!showAdd)} className="bg-lumi-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-lumi-600 transition">
           {showAdd ? 'Cancel' : '+ Add Teacher'}
         </button>
       </div>
 
-      {error && <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg mb-4">{error}</div>}
+      {error && <div className="bg-red-50 text-red-600 text-sm p-3 rounded-xl mb-4">{error}</div>}
 
       {showAdd && (
         <form onSubmit={handleAdd} className="bg-white rounded-xl shadow-sm border p-6 mb-6 space-y-4">
@@ -66,18 +66,18 @@ export function AdminTeachersPage() {
           <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-              <input value={form.name} onChange={(e) => setForm(f => ({...f, name: e.target.value}))} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lumi-500 outline-none" required />
+              <input value={form.name} onChange={(e) => setForm(f => ({...f, name: e.target.value}))} className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-lumi-500 outline-none" required />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-              <input type="email" value={form.email} onChange={(e) => setForm(f => ({...f, email: e.target.value}))} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lumi-500 outline-none" required />
+              <input type="email" value={form.email} onChange={(e) => setForm(f => ({...f, email: e.target.value}))} className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-lumi-500 outline-none" required />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-              <input type="password" value={form.password} onChange={(e) => setForm(f => ({...f, password: e.target.value}))} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lumi-500 outline-none" required minLength={8} />
+              <input type="password" value={form.password} onChange={(e) => setForm(f => ({...f, password: e.target.value}))} className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-lumi-500 outline-none" required minLength={8} />
             </div>
           </div>
-          <button type="submit" disabled={saving} className="bg-lumi-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-lumi-600 disabled:opacity-50 transition">
+          <button type="submit" disabled={saving} className="bg-lumi-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-lumi-600 disabled:opacity-50 transition">
             {saving ? 'Adding...' : 'Add Teacher'}
           </button>
         </form>

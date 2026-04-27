@@ -1,11 +1,11 @@
 - generic [ref=e4]:
   - generic [ref=e5]:
-    - heading "LearnBridge" [level=1] [ref=e6]
+    - heading "Lumi" [level=1] [ref=e6]
     - paragraph [ref=e7]: Teacher Portal
   - generic [ref=e8]:
     - generic [ref=e9]:
       - generic [ref=e10]: Email
-      - textbox "teacher@school.edu" [ref=e11]: teacher2@learnbridge.demo
+      - textbox "teacher@school.edu" [ref=e11]: teacher2@lumi.demo
     - generic [ref=e12]:
       - generic [ref=e13]: Password
       - textbox "Enter your password" [active] [ref=e14]: password123

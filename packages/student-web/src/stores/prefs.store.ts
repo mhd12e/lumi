@@ -8,7 +8,7 @@ interface PrefsState {
 
   // Display
   fontSizeAdjust: number;
-  theme: 'profile' | 'light' | 'dark' | 'high-contrast' | 'cream';
+  theme: 'profile' | 'light' | 'high-contrast' | 'cream';
   lineSpacing: 'compact' | 'normal' | 'relaxed';
 
   // Accessibility

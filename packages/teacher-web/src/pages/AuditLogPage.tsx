@@ -70,7 +70,7 @@ export function AuditLogPage() {
           <select
             value={filters.action}
             onChange={(e) => setFilters((f) => ({ ...f, action: e.target.value, page: 1 }))}
-            className="px-3 py-2 border rounded-lg text-sm"
+            className="px-3 py-2 border rounded-xl text-sm"
           >
             <option value="">All</option>
             {actions.map((a) => <option key={a} value={a}>{a}</option>)}
@@ -81,7 +81,7 @@ export function AuditLogPage() {
           <select
             value={filters.resourceType}
             onChange={(e) => setFilters((f) => ({ ...f, resourceType: e.target.value, page: 1 }))}
-            className="px-3 py-2 border rounded-lg text-sm"
+            className="px-3 py-2 border rounded-xl text-sm"
           >
             <option value="">All</option>
             <option value="Adaptation">Adaptation</option>
@@ -187,7 +187,7 @@ export function AuditLogPage() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500">Payload</p>
-                  <pre className="text-xs bg-gray-50 rounded-lg p-3 overflow-auto max-h-60 text-gray-700">
+                  <pre className="text-xs bg-gray-50 rounded-xl p-3 overflow-auto max-h-60 text-gray-700">
                     {JSON.stringify(selectedEntry.payload, null, 2)}
                   </pre>
                 </div>

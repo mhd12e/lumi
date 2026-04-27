@@ -163,7 +163,7 @@ export function LessonViewerPage() {
       <div className="min-h-dvh flex items-center justify-center bg-gray-50">
         <div className="text-center">
           <p className="text-red-500 mb-4">{error || 'Lesson not found'}</p>
-          <button onClick={() => navigate('/')} className="text-lumi-600 hover:underline active:translate-y-0.5 transition-transform">Go Home</button>
+          <button onClick={() => navigate('/')} className="text-lumi-600 hover:underline active:transtone-y-0.5 transition-transform">Go Home</button>
         </div>
       </div>
     );
@@ -174,7 +174,6 @@ export function LessonViewerPage() {
   // Custom theme overrides from preferences
   const customThemes: Record<string, { bg: string; text: string }> = {
     light: { bg: '#ffffff', text: '#1f2937' },
-    dark: { bg: '#1a1a2e', text: '#e5e5e5' },
     'high-contrast': { bg: '#000000', text: '#ffffff' },
     cream: { bg: '#FBF0D9', text: '#1a1a1a' },
   };
@@ -198,7 +197,7 @@ export function LessonViewerPage() {
       <nav className="sticky top-0 z-nav backdrop-blur-md border-b border-gray-200" style={{ background: 'rgba(255,251,245,0.9)', fontFamily: 'Nunito, sans-serif', fontSize: '16px', letterSpacing: '0', lineHeight: '1.5' }}>
         <div className="max-w-3xl mx-auto px-4 py-3 flex justify-between items-center">
           <Link to="/" className="flex items-center gap-2">
-            <img src="/logo.png" alt="Lumi" className="h-8 w-8 rounded-lg" />
+            <img src="/logo.png" alt="Lumi" className="h-8 w-8 rounded-xl" />
             <span className="text-xl font-bold text-lumi-700">Lumi</span>
           </Link>
           <div className="flex items-center gap-2">
@@ -424,13 +423,13 @@ export function LessonViewerPage() {
           <div className="text-center py-6 space-y-4">
             <div className="text-2xl font-bold">Lesson Complete!</div>
             <div>
-              <button onClick={() => navigate('/')} className="text-sm underline opacity-60 hover:opacity-100 active:translate-y-0.5 transition-transform" style={{ color: theme['--accent'] }}>
+              <button onClick={() => navigate('/')} className="text-sm underline opacity-60 hover:opacity-100 active:transtone-y-0.5 transition-transform" style={{ color: theme['--accent'] }}>
                 Back to Home
               </button>
             </div>
             {!isFeedbackSent && !showFeedback && (
               <div>
-                <button onClick={() => setShowFeedback(true)} className="text-sm opacity-60 hover:opacity-100 underline active:translate-y-0.5 transition-transform">
+                <button onClick={() => setShowFeedback(true)} className="text-sm opacity-60 hover:opacity-100 underline active:transtone-y-0.5 transition-transform">
                   Give feedback
                 </button>
               </div>

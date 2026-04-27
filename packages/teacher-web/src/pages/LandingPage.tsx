@@ -471,7 +471,7 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
 
       {/* Glossary */}
       {glossary.length > 0 && (
-        <div className="mx-5 mb-4 rounded-lg p-3" style={{ backgroundColor: profileData.color + '12' }}>
+        <div className="mx-5 mb-4 rounded-xl p-3" style={{ backgroundColor: profileData.color + '12' }}>
           <p className="text-xs font-semibold mb-1.5" style={{ color: profileData.color }}>Key Terms</p>
           {glossary.map((g, i) => (
             <p key={i} className="text-xs mb-0.5" style={{ color: style.color, opacity: 0.8 }}>
@@ -483,7 +483,7 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
 
       {/* ADHD checkpoint question */}
       {profile === 'ADHD' && adhdChunk === adhdChunks.length - 1 && (
-        <div className="mx-5 mb-4 rounded-lg border-2 p-3" style={{ borderColor: profileData.color + '40' }}>
+        <div className="mx-5 mb-4 rounded-xl border-2 p-3" style={{ borderColor: profileData.color + '40' }}>
           <p className="text-xs font-semibold mb-2" style={{ color: profileData.color }}>Quick Check</p>
           <p className="text-sm font-medium mb-2">{DEMO_CHECKPOINT.question}</p>
           <div className="space-y-1.5">
@@ -499,7 +499,7 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
                 <button
                   key={opt}
                   onClick={() => !checkAnswer && setCheckAnswer(opt)}
-                  className="w-full text-left px-3 py-2 rounded-lg text-xs transition"
+                  className="w-full text-left px-3 py-2 rounded-xl text-xs transition"
                   style={{ background: bg, border: '1px solid ' + (checkAnswer && isCorrect ? '#22c55e' : checkAnswer && isSelected ? '#ef4444' : 'rgba(128,128,128,0.2)') }}
                 >
                   {opt}
@@ -521,7 +521,7 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
           <button
             onClick={() => { if (audioRef.current) audioRef.current.pause(); setSpeaking(false); setWordIdx(-1); setAdhdChunk((v) => Math.max(0, v - 1)); }}
             disabled={adhdChunk === 0}
-            className="text-xs px-3 py-1.5 rounded-lg border disabled:opacity-30"
+            className="text-xs px-3 py-1.5 rounded-xl border disabled:opacity-30"
             style={{ borderColor: profileData.color, color: profileData.color }}
           >
             Previous
@@ -529,7 +529,7 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
           <button
             onClick={() => { if (audioRef.current) audioRef.current.pause(); setSpeaking(false); setWordIdx(-1); setAdhdChunk((v) => Math.min(adhdChunks.length - 1, v + 1)); }}
             disabled={adhdChunk >= adhdChunks.length - 1}
-            className="text-xs px-3 py-1.5 rounded-lg text-white disabled:opacity-30"
+            className="text-xs px-3 py-1.5 rounded-xl text-white disabled:opacity-30"
             style={{ backgroundColor: profileData.color }}
           >
             Next
@@ -574,11 +574,11 @@ export function LandingPage() {
       {/* ── Nav ── */}
       <nav className="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-gray-100">
         <div className="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
-          <span className="flex items-center gap-2"><img src="/logo.png" alt="Lumi" className="h-8 w-8 rounded-lg" /><span className="text-xl font-bold text-lumi-700">Lumi</span></span>
+          <span className="flex items-center gap-2"><img src="/logo.png" alt="Lumi" className="h-8 w-8 rounded-xl" /><span className="text-xl font-bold text-lumi-700">Lumi</span></span>
           <div className="flex gap-3">
-            <a href="#research" className="text-sm text-gray-600 px-3 py-2 hover:bg-gray-100 rounded-lg transition">Research</a>
-            <a href="#demo" className="text-sm text-gray-600 px-3 py-2 hover:bg-gray-100 rounded-lg transition">Try It</a>
-            <Link to={ctaLink} className="text-sm bg-lumi-500 text-white px-4 py-2 rounded-lg hover:bg-lumi-600 transition">Get Started</Link>
+            <a href="#research" className="text-sm text-gray-600 px-3 py-2 hover:bg-gray-100 rounded-xl transition">Research</a>
+            <a href="#demo" className="text-sm text-gray-600 px-3 py-2 hover:bg-gray-100 rounded-xl transition">Try It</a>
+            <Link to={ctaLink} className="text-sm bg-lumi-500 text-white px-4 py-2 rounded-xl hover:bg-lumi-600 transition">Get Started</Link>
           </div>
         </div>
       </nav>

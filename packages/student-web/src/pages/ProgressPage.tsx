@@ -159,7 +159,7 @@ export function ProgressPage() {
                         <p className="text-xs text-gray-500 font-medium">{activity.lessonTitle}</p>
                       </div>
                     </div>
-                    <span className="clay-sm px-3 py-1 rounded-lg text-xs text-gray-500 font-bold" style={{ background: '#FFFBF5' }}>
+                    <span className="clay-sm px-3 py-1 rounded-xl text-xs text-gray-500 font-bold" style={{ background: '#FFFBF5' }}>
                       {new Date(activity.date).toLocaleDateString()}
                     </span>
                   </div>

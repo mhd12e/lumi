@@ -2,6 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --background: #FFFBF5;
+  --foreground: #3D2817;
+  --card: #FFFFFF;
+  --card-foreground: #3D2817;
+  --popover: #FFFFFF;
+  --popover-foreground: #3D2817;
+  --primary: #F97316;
+  --primary-foreground: #FFFFFF;
+  --secondary: #FFEDD5;
+  --secondary-foreground: #7C2D12;
+  --muted: #FFF7ED;
+  --muted-foreground: #78716C;
+  --accent: #FED7AA;
+  --accent-foreground: #7C2D12;
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+  --border: #FED7AA;
+  --input: #FED7AA;
+  --ring: #F97316;
+  --radius: 0.75rem;
+}
+
 @font-face {
   font-family: 'OpenDyslexic';
   src: url('/fonts/OpenDyslexic-Regular.woff2') format('woff2'),

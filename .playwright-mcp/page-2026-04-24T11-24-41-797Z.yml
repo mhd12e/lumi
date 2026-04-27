@@ -1,7 +1,7 @@
 - generic [ref=e3]:
   - banner [ref=e4]:
     - navigation [ref=e5]:
-      - heading "LearnBridge" [level=1] [ref=e6]
+      - heading "Lumi" [level=1] [ref=e6]
       - generic [ref=e7]:
         - link "Student Login" [ref=e8] [cursor=pointer]:
           - /url: http://localhost:5174/login
@@ -11,7 +11,7 @@
       - heading "Every lesson, adapted for every learner" [level=2] [ref=e11]:
         - text: Every lesson, adapted for
         - text: every learner
-      - paragraph [ref=e12]: LearnBridge automatically adapts lesson materials for students with dyslexia, ADHD, autism, ESL needs, visual impairments, and hearing impairments.
+      - paragraph [ref=e12]: Lumi automatically adapts lesson materials for students with dyslexia, ADHD, autism, ESL needs, visual impairments, and hearing impairments.
       - generic [ref=e13]:
         - link "Get Started" [ref=e14] [cursor=pointer]:
           - /url: /register
@@ -75,7 +75,7 @@
     - generic [ref=e78]:
       - generic [ref=e79]:
         - heading "Teacher Portal" [level=4] [ref=e80]
-        - paragraph [ref=e81]: teacher1@learnbridge.demo
+        - paragraph [ref=e81]: teacher1@lumi.demo
         - paragraph [ref=e82]: password123
         - link "Open Teacher Portal →" [ref=e83] [cursor=pointer]:
           - /url: /login
@@ -86,5 +86,5 @@
         - link "Open Student Portal →" [ref=e88] [cursor=pointer]:
           - /url: http://localhost:5174/login
   - contentinfo [ref=e89]:
-    - paragraph [ref=e90]: LearnBridge — Safe AI Cup 2026 (UAE)
+    - paragraph [ref=e90]: Lumi — Safe AI Cup 2026 (UAE)
     - paragraph [ref=e91]: Adaptive Learning Platform for Inclusive Education

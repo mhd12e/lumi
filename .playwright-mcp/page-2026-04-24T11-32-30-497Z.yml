@@ -2,7 +2,7 @@
   - navigation [ref=e19]:
     - generic [ref=e21]:
       - generic [ref=e22]:
-        - link "LearnBridge" [ref=e23] [cursor=pointer]:
+        - link "Lumi" [ref=e23] [cursor=pointer]:
           - /url: /
         - generic [ref=e24]:
           - link "Dashboard" [ref=e25] [cursor=pointer]:

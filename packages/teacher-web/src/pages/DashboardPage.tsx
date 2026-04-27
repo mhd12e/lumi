@@ -68,8 +68,8 @@ export function DashboardPage() {
             </div>
           </div>
           <div className="flex gap-3">
-            <Link to="/app/admin/teachers" className="text-sm bg-lumi-50 text-lumi-700 px-4 py-2 rounded-lg hover:bg-lumi-100 transition font-medium">Manage Teachers</Link>
-            <Link to="/app/admin/students" className="text-sm bg-lumi-50 text-lumi-700 px-4 py-2 rounded-lg hover:bg-lumi-100 transition font-medium">Manage Students</Link>
+            <Link to="/app/admin/teachers" className="text-sm bg-lumi-50 text-lumi-700 px-4 py-2 rounded-xl hover:bg-lumi-100 transition font-medium">Manage Teachers</Link>
+            <Link to="/app/admin/students" className="text-sm bg-lumi-50 text-lumi-700 px-4 py-2 rounded-xl hover:bg-lumi-100 transition font-medium">Manage Students</Link>
           </div>
         </div>
       )}

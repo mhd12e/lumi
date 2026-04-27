@@ -108,21 +108,21 @@ export function LessonsPage() {
         </div>
         <button
           onClick={() => setShowForm(!showForm)}
-          className="bg-lumi-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-lumi-600 transition"
+          className="bg-lumi-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-lumi-600 transition"
         >
           {showForm ? 'Cancel' : '+ New Lesson'}
         </button>
       </div>
 
-      {error && <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg mb-4">{error}</div>}
+      {error && <div className="bg-red-50 text-red-600 text-sm p-3 rounded-xl mb-4">{error}</div>}
 
       {showForm && (
         <div className="bg-white rounded-xl shadow-sm border p-6 mb-6">
           <div className="flex gap-2 mb-4">
-            <button onClick={() => setTab('upload')} className={`px-3 py-1.5 rounded-lg text-sm font-medium ${tab === 'upload' ? 'bg-lumi-100 text-lumi-700' : 'text-gray-600 hover:bg-gray-100'}`}>
+            <button onClick={() => setTab('upload')} className={`px-3 py-1.5 rounded-xl text-sm font-medium ${tab === 'upload' ? 'bg-lumi-100 text-lumi-700' : 'text-gray-600 hover:bg-gray-100'}`}>
               Upload File
             </button>
-            <button onClick={() => setTab('paste')} className={`px-3 py-1.5 rounded-lg text-sm font-medium ${tab === 'paste' ? 'bg-lumi-100 text-lumi-700' : 'text-gray-600 hover:bg-gray-100'}`}>
+            <button onClick={() => setTab('paste')} className={`px-3 py-1.5 rounded-xl text-sm font-medium ${tab === 'paste' ? 'bg-lumi-100 text-lumi-700' : 'text-gray-600 hover:bg-gray-100'}`}>
               Paste Text
             </button>
           </div>
@@ -156,7 +156,7 @@ export function LessonsPage() {
                 <input
                   value={pasteForm.title}
                   onChange={(e) => setPasteForm((f) => ({ ...f, title: e.target.value }))}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lumi-500 outline-none"
+                  className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-lumi-500 outline-none"
                   placeholder="e.g. Photosynthesis"
                   required
                 />
@@ -166,12 +166,12 @@ export function LessonsPage() {
                 <textarea
                   value={pasteForm.text}
                   onChange={(e) => setPasteForm((f) => ({ ...f, text: e.target.value }))}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lumi-500 outline-none h-48 font-mono text-sm"
+                  className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-lumi-500 outline-none h-48 font-mono text-sm"
                   placeholder="Paste your lesson text here..."
                   required
                 />
               </div>
-              <button type="submit" disabled={uploading} className="bg-lumi-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-lumi-600 disabled:opacity-50 transition">
+              <button type="submit" disabled={uploading} className="bg-lumi-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-lumi-600 disabled:opacity-50 transition">
                 {uploading ? 'Creating...' : 'Create Lesson'}
               </button>
             </form>

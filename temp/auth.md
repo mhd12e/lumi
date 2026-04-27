@@ -1,8 +1,8 @@
-# LearnBridge Student Login System — Complete Documentation
+# Lumi Student Login System — Complete Documentation
 
 ## Overview
 
-LearnBridge uses a **dual authentication system**: teachers log in with email + password, students log in with a student code + 4-digit PIN. Both share the same JWT infrastructure but issue different token payloads to separate access scopes.
+Lumi uses a **dual authentication system**: teachers log in with email + password, students log in with a student code + 4-digit PIN. Both share the same JWT infrastructure but issue different token payloads to separate access scopes.
 
 ---
 
