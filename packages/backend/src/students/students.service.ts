@@ -21,6 +21,19 @@ export class StudentsService {
     });
   }
 
+  async findById(id: string, userId: string) {
+    const student = await this.prisma.student.findUnique({
+      where: { id },
+      include: {
+        classes: { include: { class: true } },
+        profiles: { include: { profile: true } },
+      },
+    });
+    if (!student) throw new NotFoundException('Student not found');
+    await this.verifySchoolAccess(userId, student.schoolId);
+    return student;
+  }
+
   private async generateStudentCode(schoolId: string): Promise<string> {
     const school = await this.prisma.school.findUnique({ where: { id: schoolId } });
     if (!school) throw new NotFoundException('School not found');

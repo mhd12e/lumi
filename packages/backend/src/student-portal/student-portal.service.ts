@@ -14,21 +14,17 @@ export class StudentPortalService {
   async getMyLessons(studentId: string, classId?: string) {
     const student = await this.prisma.student.findUnique({
       where: { id: studentId },
-      include: {
-        classes: true,
-        profiles: { include: { profile: true } },
-      },
+      include: { classes: true },
     });
     if (!student) throw new NotFoundException('Student not found');
 
     const classIds = student.classes.map((cs) => cs.classId);
-    const profileTypes = student.profiles.map((sp) => sp.profile.type);
 
-    // Find all distributed adaptations matching the student's classes and profile types
+    // Adaptations are now student-targeted: pull every distributed one for this student
     const adaptations = await this.prisma.adaptation.findMany({
       where: {
         status: 'DISTRIBUTED',
-        profileType: { in: profileTypes as any },
+        studentId,
         lesson: {
           classId: { in: classId ? classIds.filter((id) => id === classId) : classIds },
         },
@@ -81,17 +77,16 @@ export class StudentPortalService {
     if (!adaptation) throw new NotFoundException('Lesson not found');
     if (adaptation.status !== 'DISTRIBUTED') throw new NotFoundException('Lesson not available');
 
-    // Verify student has access
+    // Adaptations are student-targeted — only the assigned student can view this one
+    if (adaptation.studentId !== studentId) throw new ForbiddenException('Access denied');
+
     const student = await this.prisma.student.findUnique({
       where: { id: studentId },
-      include: { classes: true, profiles: { include: { profile: true } } },
+      include: { classes: true },
     });
     if (!student) throw new ForbiddenException('Access denied');
     const classIds = student.classes.map((cs) => cs.classId);
     if (!classIds.includes(adaptation.lesson.classId)) throw new ForbiddenException('Access denied');
-
-    const hasProfile = student.profiles.some((sp) => sp.profile.type === adaptation.profileType);
-    if (!hasProfile) throw new ForbiddenException('Access denied');
 
     // Auto-log VIEW event
     const existingView = await this.prisma.engagementEvent.findFirst({
@@ -192,10 +187,11 @@ export class StudentPortalService {
       student.classes.map(async (cs) => {
         const cls = cs.class;
 
-        // Count distributed adaptations for this class and student
+        // Count distributed adaptations for this class and student (student-targeted)
         const totalAdaptations = await this.prisma.adaptation.count({
           where: {
             status: 'DISTRIBUTED',
+            studentId,
             lesson: { classId: cls.id },
           },
         });
@@ -207,6 +203,7 @@ export class StudentPortalService {
             eventType: 'COMPLETE',
             adaptation: {
               status: 'DISTRIBUTED',
+              studentId,
               lesson: { classId: cls.id },
             },
           },
@@ -219,6 +216,7 @@ export class StudentPortalService {
             eventType: 'VIEW',
             adaptation: {
               status: 'DISTRIBUTED',
+              studentId,
               lesson: { classId: cls.id },
             },
           },
@@ -248,10 +246,11 @@ export class StudentPortalService {
     });
     const classIds = student?.classes.map((cs) => cs.classId) || [];
 
-    // Count total distributed adaptations for this student's classes
+    // Count total distributed adaptations targeted at this student
     const totalLessons = await this.prisma.adaptation.count({
       where: {
         status: 'DISTRIBUTED',
+        studentId,
         lesson: { classId: { in: classIds } },
       },
     });

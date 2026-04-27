@@ -14,6 +14,9 @@ interface WordClickPopoverProps {
   accentColor: string;
   highlightWordIndex?: number;
   showGlossaryUnderlines?: boolean;
+  /** If false, words are not clickable and the popover dialog is never rendered.
+   *  Use when this component sits inside another <button> (e.g. checkpoint options). */
+  interactive?: boolean;
 }
 
 /** A rendered segment — either a glossary term (possibly multi-word) or a plain word. */
@@ -22,6 +25,35 @@ interface Segment {
   glossaryTerm: string | null; // the full glossary term this segment matches, or null
   wordStart: number;           // index of first word in this segment (for TTS highlight)
   wordCount: number;           // how many words this segment spans
+}
+
+/**
+ * Lightweight singular/plural-aware match. Catches "earthquakes" ↔ "earthquake",
+ * "volcanoes" ↔ "volcano", "stories" ↔ "story", "buses" ↔ "bus", etc — without
+ * pulling in a stemming library.
+ */
+function termMatches(word: string, term: string): boolean {
+  if (!word || !term) return false;
+  if (word === term) return true;
+
+  const variants = (s: string): string[] => {
+    const v = new Set<string>([s]);
+    if (s.endsWith('ies') && s.length > 3) v.add(s.slice(0, -3) + 'y'); // berries → berry
+    if (s.endsWith('es') && s.length > 2) v.add(s.slice(0, -2));         // volcanoes → volcano
+    if (s.endsWith('s') && s.length > 1) v.add(s.slice(0, -1));          // earthquakes → earthquake
+    if (s.endsWith('ed') && s.length > 2) v.add(s.slice(0, -2));         // shaked → shak (rough)
+    if (s.endsWith('ing') && s.length > 3) v.add(s.slice(0, -3));        // shaking → shak
+    return Array.from(v);
+  };
+
+  const wordVariants = variants(word);
+  const termVariants = variants(term);
+  for (const w of wordVariants) {
+    for (const t of termVariants) {
+      if (w === t) return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -72,7 +104,7 @@ function tokenize(text: string, glossary: GlossaryEntry[] | undefined): Segment[
         const candidateLower = candidateTokens.map((w) =>
           w.replace(/[^a-zA-Z''\-]/g, '').toLowerCase(),
         );
-        if (candidateLower.every((w, k) => w === termWords[k])) {
+        if (candidateLower.every((w, k) => termMatches(w, termWords[k]))) {
           // Match! Gather all tokens (including whitespace between) into one segment
           const lastIdx = candidateIndices[candidateIndices.length - 1];
           const fullText = words.slice(i, lastIdx + 1).join('');
@@ -92,9 +124,9 @@ function tokenize(text: string, glossary: GlossaryEntry[] | undefined): Segment[
 
     if (matched) continue;
 
-    // Single word — check if it matches a single-word glossary term
+    // Single word — check if it matches a single-word glossary term (with plural awareness)
     const cleaned = token.replace(/[^a-zA-Z''\-]/g, '').toLowerCase();
-    const singleMatch = terms.find((t) => t === cleaned);
+    const singleMatch = terms.find((t) => !t.includes(' ') && termMatches(cleaned, t));
     segments.push({
       text: token,
       glossaryTerm: singleMatch || null,
@@ -108,14 +140,15 @@ function tokenize(text: string, glossary: GlossaryEntry[] | undefined): Segment[
   return segments;
 }
 
-export function WordClickPopover({ text, glossary, profileType, accentColor, highlightWordIndex = -1, showGlossaryUnderlines = true }: WordClickPopoverProps) {
+export function WordClickPopover({ text, glossary, profileType, accentColor, highlightWordIndex = -1, showGlossaryUnderlines = true, interactive = true }: WordClickPopoverProps) {
   const [selectedTerm, setSelectedTerm] = useState<string | null>(null);
-  const [popoverPos, setPopoverPos] = useState({ x: 0, y: 0 });
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [popoverPos, setPopoverPos] = useState<{ x: number; y: number; placement: 'above' | 'below' }>({ x: 0, y: 0, placement: 'above' });
+  const containerRef = useRef<HTMLSpanElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
   const justClickedWord = useRef(false);
 
-  const clickEnabled = profileType === 'DYSLEXIA' || profileType === 'ESL';
+  // Click-to-define is enabled unless this instance is non-interactive (e.g. inside a button).
+  const clickEnabled = interactive;
 
   const { data: pexels, isLoading: imageLoading } = usePexelsImage(selectedTerm);
 
@@ -136,9 +169,16 @@ export function WordClickPopover({ text, glossary, profileType, accentColor, hig
     justClickedWord.current = true;
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const containerRect = containerRef.current?.getBoundingClientRect();
+    // Estimated popover height — image (~90px) + attribution + def + padding
+    const popoverHeight = 280;
+    const placement: 'above' | 'below' =
+      rect.top >= popoverHeight + 16 ? 'above' : 'below';
     setPopoverPos({
       x: rect.left - (containerRect?.left || 0) + rect.width / 2,
-      y: rect.top - (containerRect?.top || 0) - 8,
+      y: placement === 'above'
+        ? rect.top - (containerRect?.top || 0) - 8
+        : rect.bottom - (containerRect?.top || 0) + 8,
+      placement,
     });
     setSelectedTerm(term);
   }, []);
@@ -148,7 +188,10 @@ export function WordClickPopover({ text, glossary, profileType, accentColor, hig
   ) : null;
 
   return (
-    <div ref={containerRef} style={{ position: 'relative', whiteSpace: 'pre-line' }}>
+    <span
+      ref={containerRef}
+      style={{ position: 'relative', whiteSpace: 'pre-line', display: 'inline' }}
+    >
       {segments.map((seg, idx) => {
         // Whitespace
         if (seg.wordCount === 0) {
@@ -193,7 +236,7 @@ export function WordClickPopover({ text, glossary, profileType, accentColor, hig
         );
       })}
 
-      {selectedTerm && (
+      {interactive && selectedTerm && (
         <div
           ref={popoverRef}
           role="dialog"
@@ -206,7 +249,10 @@ export function WordClickPopover({ text, glossary, profileType, accentColor, hig
             maxWidth: '300px',
             left: `${Math.max(20, Math.min(popoverPos.x, 280))}px`,
             top: `${popoverPos.y}px`,
-            transform: 'translate(-50%, -100%)',
+            transform:
+              popoverPos.placement === 'above'
+                ? 'translate(-50%, -100%)'
+                : 'translate(-50%, 0%)',
             backgroundColor: '#fff',
             color: '#1f2937',
           }}
@@ -275,11 +321,11 @@ export function WordClickPopover({ text, glossary, profileType, accentColor, hig
             <p style={{ fontSize: '14px', color: '#374151', margin: 0, lineHeight: 1.5 }}>{glossaryMatch.definition}</p>
           ) : (
             <p style={{ fontSize: '14px', fontStyle: 'italic', color: '#6b7280', margin: 0, lineHeight: 1.5 }}>
-              {profileType === 'ESL' ? 'Translation available in full version' : 'Tap a dotted word for its definition'}
+              Tap a dotted word for its definition
             </p>
           )}
         </div>
       )}
-    </div>
+    </span>
   );
 }

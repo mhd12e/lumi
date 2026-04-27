@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 import { v4 as uuid } from 'uuid';
+import { buildNarration, NarrationStructure } from '@lumi/shared';
 
 interface VoiceConfig {
   voiceId: string;
@@ -11,10 +12,9 @@ interface VoiceConfig {
 const VOICE_MAP: Record<string, VoiceConfig> = {
   DYSLEXIA: { voiceId: 'EXAVITQu4vr4xnSDxMaL', voiceName: 'Sarah' },
   ADHD: { voiceId: 'TX3LPaxmHKxFdv7VOQHJ', voiceName: 'Liam' },
-  AUTISM: { voiceId: 'iP95p4xoKVk53GoZ742B', voiceName: 'Chris' },
-  ESL: { voiceId: 'Xb7hH8MSUJpSbSDYk0k2', voiceName: 'Alice' },
-  VISUAL: { voiceId: 'onwK4e9ZLuTAKqWW03F9', voiceName: 'Daniel' },
 };
+
+const DEFAULT_VOICE: VoiceConfig = { voiceId: 'EXAVITQu4vr4xnSDxMaL', voiceName: 'Sarah' };
 
 @Injectable()
 export class TtsService {
@@ -35,13 +35,24 @@ export class TtsService {
 
   async generateAudio(
     adaptationId: string,
-    text: string,
-    profileType: string,
+    contentOrText: any,
+    profileType: string | null | undefined,
   ): Promise<{ audioUrl: string; audioKey: string }> {
-    const voiceConfig = VOICE_MAP[profileType];
-    if (!voiceConfig) {
-      throw new Error(`No TTS voice configured for profile: ${profileType}`);
+    // Accept either pre-flattened text (legacy callers) or the full adapted content JSON.
+    // When we get the JSON, we also capture the narration structure for highlighting.
+    let text: string;
+    let structure: NarrationStructure | null = null;
+    if (typeof contentOrText === 'string') {
+      text = contentOrText;
+    } else {
+      const narration = buildNarration(contentOrText);
+      text = narration.text;
+      structure = narration;
     }
+
+    // Adaptations may have null profileType (student with no profile baseline).
+    // Fall back to the default narrator rather than throwing — TTS is still useful.
+    const voiceConfig = (profileType && VOICE_MAP[profileType]) || DEFAULT_VOICE;
 
     // H4 fix: ElevenLabs has 10K char limit — truncate if needed
     const MAX_TTS_CHARS = 9500;
@@ -50,7 +61,7 @@ export class TtsService {
       text = text.substring(0, MAX_TTS_CHARS);
     }
 
-    this.logger.log(`Generating TTS for ${adaptationId} (${profileType}, voice: ${voiceConfig.voiceName}, ${text.length} chars)`);
+    this.logger.log(`Generating TTS for ${adaptationId} (${profileType ?? 'default'}, voice: ${voiceConfig.voiceName}, ${text.length} chars)`);
 
     const maxRetries = 3;
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
@@ -93,12 +104,16 @@ export class TtsService {
         // Convert character-level alignment to word-level
         const alignment = this.charAlignmentToWords(data.alignment);
 
-        // Update adaptation with audio URL and alignment
+        // Update adaptation with audio URL and alignment + narration structure
         await this.prisma.adaptation.update({
           where: { id: adaptationId },
           data: {
             audioUrl: audioKey,
-            audioAlignment: { method: 'elevenlabs', words: alignment } as any,
+            audioAlignment: {
+              method: 'elevenlabs',
+              words: alignment,
+              ...(structure ? { structure: structure.sections } : {}),
+            } as any,
           },
         });
 
@@ -158,15 +173,20 @@ export class TtsService {
   }
 
   /**
-   * Flatten adapted content sections into plain text for TTS.
+   * Flatten adapted content sections into plain narration text for TTS.
+   * Includes glossary ("Key terms…") and checkpoints ("Quick check…")
+   * so the audio walks the student through the whole lesson.
    */
   flattenContentForTts(adaptedContent: any): string {
-    if (!adaptedContent?.sections) return '';
-    const parts: string[] = [];
-    for (const section of adaptedContent.sections) {
-      if (section.heading) parts.push(section.heading + '.');
-      if (section.content) parts.push(section.content);
-    }
-    return parts.join('\n\n');
+    return buildNarration(adaptedContent).text;
+  }
+
+  /**
+   * Build the narration structure (word-index ranges per section element).
+   * Stored alongside word alignment so the frontend can highlight words
+   * inside glossary entries and checkpoint options as they're read.
+   */
+  buildNarrationStructure(adaptedContent: any): NarrationStructure {
+    return buildNarration(adaptedContent);
   }
 }

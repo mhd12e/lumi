@@ -2,7 +2,7 @@ import { Controller, Get, Post, Patch, Param, Body, UseGuards, Request } from '@
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { AdaptationsService } from './adaptations.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { TriggerAdaptationDto } from './dto/trigger-adaptation.dto';
+import { TriggerAdaptationDto, RegenerateWithHintDto } from './dto/trigger-adaptation.dto';
 import { UpdateAdaptationDto } from './dto/update-adaptation.dto';
 
 @ApiTags('Adaptations')
@@ -13,13 +13,23 @@ export class AdaptationsController {
   constructor(private readonly adaptations: AdaptationsService) {}
 
   @Post('lessons/:lessonId/adapt')
-  @ApiOperation({ summary: 'Trigger adaptation for selected profiles' })
+  @ApiOperation({ summary: 'Trigger personalized adaptation for selected students' })
   trigger(
     @Param('lessonId') lessonId: string,
     @Request() req: any,
     @Body() dto: TriggerAdaptationDto,
   ) {
-    return this.adaptations.triggerAdaptation(lessonId, req.user.sub, dto.profileTypes);
+    return this.adaptations.triggerAdaptation(lessonId, req.user.sub, dto.studentIds);
+  }
+
+  @Post('adaptations/:id/regenerate')
+  @ApiOperation({ summary: 'Regenerate this student\'s adaptation with a one-time teacher hint' })
+  regenerate(
+    @Param('id') id: string,
+    @Request() req: any,
+    @Body() dto: RegenerateWithHintDto,
+  ) {
+    return this.adaptations.regenerateWithHint(id, req.user.sub, dto.hint);
   }
 
   @Get('lessons/:lessonId/adaptations')

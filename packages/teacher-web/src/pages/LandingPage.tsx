@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuthStore } from '../stores/auth.store';
-import { BookOpen, Focus, LayoutList, Languages, Eye, Ear } from 'lucide-react';
+import { BookOpen, Focus } from 'lucide-react';
 
 // ─── Sample text for live demos ─────────────────────────────────────────────
 const ORIGINAL_TEXT = `Photosynthesis is the complex biological process through which green plants, algae, and certain bacteria convert light energy — usually from the sun — into chemical energy stored in glucose. This remarkable transformation occurs primarily in the chloroplasts, tiny organelles that contain the green pigment chlorophyll. The process can be summarized by the equation: 6CO₂ + 6H₂O + light energy → C₆H₁₂O₆ + 6O₂. In essence, plants "eat" sunlight and "breathe out" the very oxygen we depend on — a perfect example of nature's elegant engineering.`;
@@ -10,32 +10,16 @@ const DYSLEXIA_TEXT = `Plants make their own food.\nThey use sunlight to do this
 
 const ADHD_TEXT = `**What you need to know:**\n\nPhotosynthesis is how plants make food from sunlight. Here's the key:\n\n• Plants capture sunlight using chlorophyll (the green pigment)\n• They combine CO₂ from air + water from soil\n• Result: glucose (energy!) + oxygen (what we breathe)\n\nThink of it like a recipe: sunlight + water + CO₂ = plant food + oxygen.`;
 
-const AUTISM_TEXT = `**In this section, you will learn 1 thing:**\n1. What photosynthesis is and how it works.\n\nPhotosynthesis is a process. It is not a choice a plant makes. It is a chemical reaction.\n\nHere are the exact steps:\n1. The plant takes in carbon dioxide from the air\n2. The plant absorbs water from the soil\n3. Chlorophyll in the chloroplast captures light energy\n4. These combine to produce glucose and oxygen\n\nNote: The phrase "plants eat sunlight" is a metaphor. Plants do not eat. They convert light energy into chemical energy.`;
-
-const ESL_TEXT = `Plants make food from sunlight. This process is called photosynthesis.\n\nPhotosynthesis happens inside the plant cell. A small part called the chloroplast does this work.\n\nThe plant needs three things:\n• Carbon dioxide (CO₂) — a gas in the air\n• Water (H₂O) — from the soil\n• Sunlight — energy from the sun\n\nThe plant makes two things:\n• Glucose — a sugar the plant uses for energy\n• Oxygen — the gas that humans breathe`;
-
-const VISUAL_TEXT = `Section: Photosynthesis — How Plants Make Food\n\nThis section has 3 parts.\n\nPart 1: What is photosynthesis?\nPhotosynthesis is the process plants use to convert light energy into chemical energy stored as glucose.\n\nPart 2: Where does it happen?\nIt happens in chloroplasts, which are small structures inside plant cells. They contain chlorophyll, a green pigment that captures light.\n\nPart 3: The chemical process\nThe equation is: carbon dioxide plus water plus light energy produces glucose plus oxygen. Six molecules of CO2 combine with six molecules of water to produce one molecule of glucose and six molecules of oxygen.`;
-
-const HEARING_TEXT = `**Photosynthesis: How Plants Make Food**\n\nKey Steps (Visual Diagram):\n\n[Sun icon] → Light energy enters the leaf\n[Leaf icon] → Chloroplast captures the light\n[Water drop] → Water absorbed from roots\n[Air icon] → CO₂ taken from air\n[Arrow down] → Chemical reaction occurs\n[Sugar cube] → Glucose produced (plant food)\n[O₂ bubble] → Oxygen released\n\nKey Formula:\n6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂`;
-
-type ProfileKey = 'DYSLEXIA' | 'ADHD' | 'AUTISM' | 'ESL' | 'VISUAL' | 'HEARING';
+type ProfileKey = 'DYSLEXIA' | 'ADHD';
 
 const DEMO_TEXTS: Record<ProfileKey, string> = {
   DYSLEXIA: DYSLEXIA_TEXT,
   ADHD: ADHD_TEXT,
-  AUTISM: AUTISM_TEXT,
-  ESL: ESL_TEXT,
-  VISUAL: VISUAL_TEXT,
-  HEARING: HEARING_TEXT,
 };
 
 const DEMO_STYLES: Record<ProfileKey, React.CSSProperties> = {
   DYSLEXIA: { fontFamily: "'OpenDyslexic', sans-serif", fontSize: '18px', lineHeight: '1.8', letterSpacing: '0.05em', background: '#FBF0D9', color: '#1a1a1a', padding: '24px', borderRadius: '12px', maxWidth: '60ch' },
   ADHD: { fontFamily: 'Inter, sans-serif', fontSize: '16px', lineHeight: '1.6', background: '#ffffff', color: '#1f2937', padding: '24px', borderRadius: '12px', border: '1px solid #e5e7eb' },
-  AUTISM: { fontFamily: 'Inter, sans-serif', fontSize: '16px', lineHeight: '1.7', background: '#f8f9fa', color: '#374151', padding: '24px', borderRadius: '12px' },
-  ESL: { fontFamily: "'Noto Sans', Inter, sans-serif", fontSize: '16px', lineHeight: '1.7', background: '#ffffff', color: '#1f2937', padding: '24px', borderRadius: '12px', border: '1px solid #d1fae5' },
-  VISUAL: { fontFamily: 'Inter, sans-serif', fontSize: '24px', lineHeight: '1.8', letterSpacing: '0.02em', background: '#000000', color: '#ffffff', padding: '24px', borderRadius: '12px' },
-  HEARING: { fontFamily: 'Inter, sans-serif', fontSize: '16px', lineHeight: '1.7', background: '#ffffff', color: '#1f2937', padding: '24px', borderRadius: '12px', border: '1px solid #ccfbf1' },
 };
 
 // ─── Profile data ────────────────────────────────────────────────────────────
@@ -95,94 +79,6 @@ const PROFILES: {
       { quote: 'Tasks can be divided into more manageable chunks, which helps students stay focused throughout the session.', source: 'CDC, ADHD in the Classroom Guidelines', url: 'https://www.cdc.gov/adhd/treatment/classroom.html' },
     ],
   },
-  {
-    key: 'AUTISM',
-    name: 'Autism Spectrum',
-    color: '#7c3aed',
-    bgColor: '#ede9fe',
-    icon: 'Structure',
-    prevalence: '1 in 36 children (CDC, 2023)',
-    what: 'Autism Spectrum Disorder affects social communication and information processing. Many autistic students think literally and prefer predictable structure.',
-    challenge: 'Idioms, metaphors, and sarcasm cause confusion. Implicit social context is missed. Unpredictable layouts and sensory overload impede learning.',
-    approach: [
-      'All idioms and metaphors flagged and rewritten with literal explanations',
-      'Explicit structure: "In this lesson, you will learn 3 things..."',
-      'Predictable layout — same structure every lesson',
-      'Muted color palette — no bright reds or sudden animations',
-      'Lesson preview card showing duration, topics, and what to expect',
-    ],
-    research: [
-      { quote: 'Figurative language processing impairments in autism have been widely demonstrated and have been considered a defining feature of autism... individuals with ASD tend to interpret speech literally, not taking context into account.', source: 'Kalandadze et al. (2018), Meta-analytic Review, SAGE Journals', url: 'https://journals.sagepub.com/doi/10.1177/1362361316668652' },
-      { quote: 'Children with ASD experience notable difficulties in text comprehension at the morphosyntactic and pragmatic levels, despite achieving receptive vocabulary and nonverbal cognitive scores comparable to typically developing peers.', source: 'Kritsotakis & Morfidi (2025), SAGE Journals', url: 'https://journals.sagepub.com/doi/10.1177/23969415251371544' },
-      { quote: 'Cognitive flexibility, the process of switching between literal and conveyed meanings of figurative expressions, can be extremely challenging for autistic individuals.', source: 'Lampri (2024), Autism Research, Wiley', url: 'https://onlinelibrary.wiley.com/doi/full/10.1002/aur.3069' },
-    ],
-  },
-  {
-    key: 'ESL',
-    name: 'ESL / EAL',
-    color: '#059669',
-    bgColor: '#d1fae5',
-    icon: 'Lang',
-    prevalence: '10.3% of US public school students',
-    what: 'English as a Second/Additional Language students understand concepts but struggle with English vocabulary, grammar, and cultural references.',
-    challenge: 'Complex grammar obscures subject knowledge. Cultural references are meaningless. Students can\'t demonstrate understanding because the language — not the content — is the barrier.',
-    approach: [
-      'Simplified grammar: one idea per sentence, present tense, active voice',
-      'All subject terms preserved but defined in a bilingual glossary',
-      'Cultural references explained or replaced with universal equivalents',
-      'Click any word for instant definition (L1 translation ready)',
-      'Supports Arabic, Spanish, Mandarin, Hindi, French, Urdu, Tagalog',
-    ],
-    research: [
-      { quote: 'We acquire language when we understand messages, when we receive comprehensible input... we move from i to i+1 by understanding input that contains i+1.', source: 'Krashen (1982), Principles and Practice in Second Language Acquisition', url: 'https://www.sdkrashen.com/content/books/principles_and_practice.pdf' },
-      { quote: 'Sustained engagement with level-appropriate reading materials has been associated with gains in vocabulary, grammatical accuracy, and fluency.', source: 'Krashen (2003), The Case for Comprehensible Input', url: 'https://www.sdkrashen.com/content/articles/case_for_comprehensible_input.pdf' },
-      { quote: 'Meaningful language growth depends on learners detecting and acting on affordances rather than merely processing simplified input.', source: 'Mahmoudi & Gruba (2024), PMC', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12577063/' },
-    ],
-  },
-  {
-    key: 'VISUAL',
-    name: 'Visual Impairment',
-    color: '#dc2626',
-    bgColor: '#fee2e2',
-    icon: 'Eye',
-    prevalence: '2.2 billion people globally (WHO)',
-    what: 'Low vision or blindness requires content that is fully accessible through screen readers, keyboard navigation, and high-contrast visual presentation.',
-    challenge: 'Images without descriptions are invisible. Charts convey nothing. Low contrast text is unreadable. Information conveyed by color alone is lost.',
-    approach: [
-      'AI-generated detailed alt-text for every image and diagram',
-      'WCAG AAA compliance: 7:1 contrast ratio minimum',
-      'Minimum 24px font, user-scalable to 48px',
-      'Full audio narration available for every lesson',
-      'Complete keyboard navigation and screen-reader optimization',
-    ],
-    research: [
-      { quote: 'The visual presentation of text and images of text has a contrast ratio of at least 7:1, except for large text, incidental, or logotypes.', source: 'W3C, WCAG 2.2 Level AAA — Success Criterion 1.4.6', url: 'https://www.w3.org/TR/WCAG22/' },
-      { quote: 'Screen readers are crucial for people with visual impairments and help them interact with technology by interpreting on-screen content into speech or Braille.', source: 'Vispero — How Screen Readers Support Accessibility', url: 'https://vispero.com/resources/how-screen-readers-and-magnifiers-support-accessibility-compliance/' },
-      { quote: 'For people with low vision, magnifiers are crucial tools that transform small text and graphics into perceivable content.', source: 'WebAIM, Screen Reader User Survey', url: 'https://webaim.org/projects/screenreadersurvey10/' },
-    ],
-  },
-  {
-    key: 'HEARING',
-    name: 'Hearing Impairment',
-    color: '#0d9488',
-    bgColor: '#ccfbf1',
-    icon: 'Visual',
-    prevalence: '34 million children worldwide (WHO)',
-    what: 'Deaf or hard-of-hearing students need visual-first content with text alternatives for any audio and strong visual hierarchy.',
-    challenge: 'Audio-dependent content is inaccessible. Phonetic explanations are meaningless. Without captions and transcripts, entire lessons are lost.',
-    approach: [
-      'All audio content automatically transcribed and captioned',
-      'Visual-first layout with strong hierarchy: icons, bold terms, numbered steps',
-      'No information conveyed by audio alone',
-      'Sign language resource links (BSL, ASL, Arabic Sign Language)',
-      'Icon glossary for abstract concepts',
-    ],
-    research: [
-      { quote: 'Deaf students are no more likely than hearing students to be visual learners and are no stronger in their visual skills and habits than their verbal skills and habits.', source: 'Marschark et al. (2017), "Don\'t Assume Deaf Students are Visual Learners," PMC', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5362161/' },
-      { quote: 'Two factors correlated with reading achievement were ASL fluency and exposure to print... an emphasis on visual language development as a path to successful reading acquisition may serve as a better model.', source: 'Strong & Prinz (1997), via NIFDI', url: 'https://www.nifdi.org/resources/hempenstall-blog/756-teaching-reading-to-students-who-are-deaf-and-hard-of-hearing.html' },
-      { quote: 'Closed captions play a pivotal role in learners\' content retention and comprehension. However, captions alone are insufficient — they do not account for the visual aspects crucial for learning outcomes.', source: 'Liu et al. (2024), Redesigning Educational Videos for DHH Learners', url: 'https://arxiv.org/html/2410.00196' },
-    ],
-  },
 ];
 
 // ─── Glossary data per profile ────────────────────────────────────────────────
@@ -196,19 +92,6 @@ const DEMO_GLOSSARY: Record<ProfileKey, { term: string; definition: string }[]> 
     { term: 'photosynthesis', definition: 'the process plants use to make food from sunlight' },
     { term: 'chlorophyll', definition: 'green pigment that captures light energy' },
   ],
-  AUTISM: [
-    { term: '"plants eat sunlight"', definition: 'This is a metaphor. Plants do not eat. They convert light energy into chemical energy through a process.' },
-    { term: 'photosynthesis', definition: 'A chemical reaction where light energy is converted to glucose. It is not a choice.' },
-  ],
-  ESL: [
-    { term: 'photosynthesis', definition: 'the process plants use to make food from light' },
-    { term: 'glucose', definition: 'a type of sugar that gives the plant energy' },
-    { term: 'chloroplast', definition: 'a small part inside a plant cell that makes energy' },
-  ],
-  VISUAL: [
-    { term: 'chloroplast', definition: 'small structures inside plant cells that contain chlorophyll' },
-  ],
-  HEARING: [],
 };
 
 const DEMO_CHECKPOINT: { question: string; options: string[]; answer: string } = {
@@ -292,8 +175,6 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
   }, [alignment]);
 
   const handleSpeak = useCallback(() => {
-    if (profile === 'HEARING') return;
-
     if (speaking && audioRef.current) {
       audioRef.current.pause();
       setSpeaking(false);
@@ -378,14 +259,14 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
           const cwIdx = globalWIdx++;
           const isHi = cwIdx === wordIdx;
           const clean = w.replace(/[^a-zA-Z'-]/g, '').toLowerCase();
-          const isGloss = (profile === 'DYSLEXIA' || profile === 'ESL') &&
+          const isGloss = profile === 'DYSLEXIA' &&
             glossary.some((g) => g.term.toLowerCase().includes(clean) && clean.length > 2);
 
           wordSpans.push(
             <span
               key={`${li}-${wordSpans.length}`}
               onClick={(e) => {
-                if ((profile === 'DYSLEXIA' || profile === 'ESL') && clean.length > 2) {
+                if (profile === 'DYSLEXIA' && clean.length > 2) {
                   e.stopPropagation();
                   setClickedWord(clickedWord === clean ? null : clean);
                 }
@@ -396,7 +277,7 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
                 borderBottom: isHi ? `2px solid ${profileData.color}` : isGloss ? `2px dotted ${profileData.color}` : '2px solid transparent',
                 borderRadius: '2px',
                 fontWeight: part.bold ? 700 : undefined,
-                cursor: (profile === 'DYSLEXIA' || profile === 'ESL') ? 'pointer' : undefined,
+                cursor: profile === 'DYSLEXIA' ? 'pointer' : undefined,
               }}
             >
               {w}
@@ -433,17 +314,14 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
         <span className="text-xs font-medium px-2.5 py-1 rounded-full" style={{ backgroundColor: profileData.color + '25', color: profileData.color }}>
           {profileData.name}
         </span>
-        {/* Audio button — only for profiles that use TTS */}
-        {profile !== 'HEARING' && (
-          <button
-            onClick={handleSpeak}
-            aria-label={speaking ? 'Pause audio narration' : 'Play audio narration'}
-            className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full transition hover:opacity-80"
-            style={{ backgroundColor: profileData.color, color: 'white' }}
-          >
-            {speaking ? '\u23F8 Pause' : '\u25B6 Listen'}
-          </button>
-        )}
+        <button
+          onClick={handleSpeak}
+          aria-label={speaking ? 'Pause audio narration' : 'Play audio narration'}
+          className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full transition hover:opacity-80"
+          style={{ backgroundColor: profileData.color, color: 'white' }}
+        >
+          {speaking ? '\u23F8 Pause' : '\u25B6 Listen'}
+        </button>
       </div>
 
       {/* ADHD progress bar */}
@@ -550,7 +428,7 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
             <p className="text-sm text-gray-700">{glossaryMatch.definition}</p>
           ) : (
             <p className="text-sm text-gray-500 italic">
-              {profile === 'ESL' ? 'Translation available in student portal' : 'Click a dotted word for its definition'}
+              Click a dotted word for its definition
             </p>
           )}
           <button onClick={() => setClickedWord(null)} className="text-xs text-gray-400 mt-2">Close</button>
@@ -677,10 +555,6 @@ export function LandingPage() {
                   <div className="size-14 rounded-2xl flex items-center justify-center shrink-0" style={{ backgroundColor: profile.bgColor }}>
                     {profile.key === 'DYSLEXIA' && <BookOpen size={28} style={{ color: profile.color }} />}
                     {profile.key === 'ADHD' && <Focus size={28} style={{ color: profile.color }} />}
-                    {profile.key === 'AUTISM' && <LayoutList size={28} style={{ color: profile.color }} />}
-                    {profile.key === 'ESL' && <Languages size={28} style={{ color: profile.color }} />}
-                    {profile.key === 'VISUAL' && <Eye size={28} style={{ color: profile.color }} />}
-                    {profile.key === 'HEARING' && <Ear size={28} style={{ color: profile.color }} />}
                   </div>
                   <div>
                     <h3 className="text-2xl font-bold text-gray-900">{profile.name}</h3>
@@ -708,10 +582,6 @@ export function LandingPage() {
                       const icons: Record<ProfileKey, string[]> = {
                         DYSLEXIA: ['\u270F\uFE0F', '\uD83D\uDDA5\uFE0F', '\uD83D\uDCD6', '\uD83D\uDD0A', '\uD83D\uDC46'],
                         ADHD: ['\u2702\uFE0F', '\u2753', '\uD83D\uDCCA', '\u2728', '\uD83D\uDCDD'],
-                        AUTISM: ['\uD83D\uDCA1', '\uD83D\uDCCF', '\uD83D\uDD04', '\uD83C\uDFA8', '\uD83D\uDCC4'],
-                        ESL: ['\u270D\uFE0F', '\uD83D\uDCD7', '\uD83C\uDF0D', '\uD83D\uDC46', '\uD83C\uDF10'],
-                        VISUAL: ['\uD83D\uDDBC\uFE0F', '\uD83D\uDD32', '\uD83D\uDD20', '\uD83D\uDD0A', '\u2328\uFE0F'],
-                        HEARING: ['\uD83D\uDCDD', '\uD83D\uDC41\uFE0F', '\uD83D\uDEAB', '\uD83E\uDD1F', '\uD83C\uDFAD'],
                       };
                       return (
                       <li key={i} className="flex gap-3 text-sm text-gray-700 items-start">

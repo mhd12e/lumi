@@ -1,105 +1,70 @@
-# Lumi Demo Script (3 Minutes)
+# Lumi Demo Script (3 Minutes — Per-Student Personalization)
 
 ## Setup
-- Open two browser tabs: Teacher Portal (localhost:5173) and Student Portal (localhost:5174)
-- Have the demo seed data running (`docker compose up` with seeded database)
+- Open two browser tabs: Teacher Portal (`localhost:5173`) and Student Portal (`localhost:5174`)
+- `docker compose up` with the seeded database (`npx prisma migrate deploy && npx ts-node prisma/seed.ts`)
+- The seed creates a demo class with 6 students — Sara, Maya (dyslexia), Ahmad, Layla (ADHD), Omar, Noura (no profile). Sara and Ahmad already have a fake assessment + IEP / behavior log seeded.
 
 ---
 
-## Act 1: The Problem (30 seconds)
+## Act 1 — The Problem (30 s)
 
-**Narration:**
-> "In every classroom of 30 students, roughly 6 have learning differences — dyslexia, ADHD, autism, ESL needs, visual or hearing impairments. Teachers are required to differentiate instruction, but creating 5+ versions of every worksheet is physically impossible. These students fall behind silently."
-
----
-
-## Act 2: Teacher Uploads a Lesson (45 seconds)
-
-**In Teacher Portal (teacher1@lumi.demo / password123):**
-
-1. Show the dashboard — 3 classes, 20 students, lessons overview
-2. Navigate to **8A Science** class — show the student roster with profile badges
-3. Click **Lessons** — show existing lessons
-4. Click **+ New Lesson** → **Paste Text** tab
-5. Paste a short science paragraph about the water cycle
-6. Show the **extraction preview** — structured sections, headings, paragraphs
-
-**Say:** "Any teacher can upload a PDF, Word doc, or paste text. Lumi automatically structures the content."
+> "In every classroom of 30, around 6 students have learning differences. Each student is different from the next. The current 'one adapted version per profile' approach still produces a generic Dyslexia version that doesn't know that Sara loves football and freezes on long passages. Lumi fixes this by adapting every lesson **per student**, using the teacher's notes and uploaded documents."
 
 ---
 
-## Act 3: AI Adapts for Every Profile (60 seconds)
+## Act 2 — Build Sara's Context (45 s)
 
-1. Click **Adapt** on the lesson
-2. Select all 6 profiles → click **"Adapt for 6 Profiles"**
-3. Wait ~30-60 seconds for GPT-4o to generate all adaptations
-4. Show the **side-by-side results**:
-   - **Dyslexia**: Short sentences, simple vocabulary, glossary with syllable breaks
-   - **ADHD**: Chunked content with checkpoint questions
-   - **Autism**: Literal language, idioms flagged and explained
-   - **ESL**: Simplified grammar, bilingual glossary terms
-   - **Visual**: Detailed text descriptions, navigation cues
-   - **Hearing**: Visual-first layout, icon indicators
-5. Click **Approve** then **Distribute**
+In **Teacher Portal**:
 
-**Say:** "One click, six different versions — each backed by research on how these students learn best. The teacher reviews and approves before anything reaches students."
+1. **Students → Sara Al-Marzouqi**.
+2. Show the **Documents** card already has `sara-assessment-q3-2025.txt` and `sara-iep-2026.txt` (seeded). Drag in one new file (or skip — the seeded ones are enough).
+3. Show the **Teacher notes** card: "Sara responds well to lessons broken into 3 mini-quests with small wins… loves football." Add one sentence and watch the "Saving… / Saved 2s ago" indicator confirm auto-save.
+
+> "Anything I drop here — assessments, IEPs, or just my own observations — flows into the AI when I adapt a lesson. Sara's documents stay private to me; the AI never quotes them back to her."
 
 ---
 
-## Act 4: Student Experience (30 seconds)
+## Act 3 — Adapt the Lesson for the Whole Class (60 s)
 
-**In Student Portal (STU-001 / PIN 1234 — Layla, Dyslexia profile):**
+1. **Lessons → Photosynthesis Worksheet → Adapt** (or upload a new lesson if none exists).
+2. The student-picker appears with all 6 demo students. Indicators show which have profiles, documents, and notes; the bottom warning flags any student with no context.
+3. Default selection picks the 4 students with context. Click **Adapt for 4 students**.
+4. Watch the per-student progress dots flip from yellow (generating) to green (done). Sara's also runs TTS automatically (DYSLEXIA profile).
 
-1. Show the home screen — lesson appears with "New" badge
-2. Open the lesson — point out:
-   - **OpenDyslexic font** on cream background
-   - **Short sentences** (max 12 words)
-   - **Glossary** with syllable breaks
-   - **Audio player** with word highlighting (if TTS generated)
-   - **Font size controls** (A-/A+)
-3. Complete the lesson, give thumbs-up feedback
-
-**Say:** "Layla sees her lesson in OpenDyslexic font with short sentences and audio narration. Every word highlights as it's spoken."
-
-**Quick switch to STU-002 (Omar, ADHD):**
-4. Show the same lesson but chunked with progress bar and checkpoint questions
-
-**Say:** "Omar sees the exact same lesson — but chunked with progress tracking and quiz questions to stay engaged."
+> "One click, four personalized versions. Sara's uses football examples and 12-word sentences because that's what her notes say. Ahmad's chunks every 150 words with a quick quiz because his behavior log says he drifts after 3 minutes."
 
 ---
 
-## Act 5: Ethics & Analytics (15 seconds)
+## Act 4 — Review with "Why this version?" (30 s)
 
-**Back in Teacher Portal:**
-1. Show **Analytics** — who opened, completed, gave feedback
-2. Show **Audit Log** — every AI generation logged
-3. Show **Ethics** page — human-in-the-loop, data privacy, no training on student data
+1. The review tabs appear. Click **Sara**.
+2. Expand **▸ Why this version for Sara?** — the panel shows Profile: DYSLEXIA, both documents (`sara-assessment-q3-2025.txt — ASSESSMENT`, `sara-iep-2026.txt — IEP`), and the verbatim teacher notes that fed the LLM.
+3. Show the side-by-side: original technical paragraph on the left, Sara's short-sentence football-flavored version on the right.
+4. Click **Approve & Distribute**.
 
-**Say:** "Every adaptation is auditable. Data export and deletion comply with GDPR and FERPA. Teachers always have the final say."
-
----
-
-## Closing (10 seconds)
-
-**Say:** "Lumi: every lesson, adapted for every learner — automatically. Built for the Safe AI Cup 2026."
+> "Trust comes from transparency. Every adaptation lists exactly which documents and notes the AI saw — and the audit log saves the full prompt and response for school admins."
 
 ---
 
-## Key Points to Emphasize for Judges
+## Act 5 — Sara's View (30 s)
 
-- **Innovation (25%)**: 6 research-backed learner profiles with distinct UI themes and content transformations
-- **Technical Execution (25%)**: Full-stack NestJS + React + GPT-4o + ElevenLabs, Docker Compose, 49 API endpoints
-- **Creative Tool Use (20%)**: GPT-4o for LLM adaptation, ElevenLabs for TTS with word-level highlighting, structured JSON output
-- **Ethics (20%)**: Human-in-the-loop, full audit trail, GDPR compliance, bias monitoring, no training on student data
-- **Presentation (10%)**: Live end-to-end demo, real AI-generated content, installable PWA
+In **Student Portal**, log in as Sara (code printed by seed, PIN `1234`):
 
-## Demo Credentials
+1. Sara's home shows the new lesson.
+2. Open it — OpenDyslexic, cream background, short sentences, click any underlined glossary word and a Pexels photo + definition appears.
+3. Tap the audio player; watch words highlight in real time.
 
-| Portal   | Credential | Password/PIN |
-|----------|-----------|-------------|
-| Teacher  | teacher1@lumi.demo | password123 |
-| Admin    | teacher2@lumi.demo | password123 |
-| Teacher  | teacher3@lumi.demo | password123 |
-| Student  | STU-001 through STU-020   | PIN: 1234   |
+> "She gets a lesson made for her — not a generic Dyslexia version, but one that uses her teacher's notes. Same lesson, completely different experience for Ahmad next door."
 
-School code for registration: **DEMO-2026**
+---
+
+## Optional: Regenerate-with-hint demo (15 s)
+
+In the review screen, click **Regenerate with hint…**, type "Make examples about basketball this time," click Regenerate. New version appears in seconds with basketball examples — and the personalContext snapshot for that adaptation now records the hint.
+
+---
+
+## Closing
+
+> "Two profile baselines, infinite per-student variations — driven by the teacher's own knowledge and documents, not just a category label. That is real differentiated instruction, automated."

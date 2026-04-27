@@ -4,8 +4,21 @@ import { useLesson, useLessonEvent } from '../lib/queries';
 import { AudioPlayer } from '../components/AudioPlayer';
 import { WordClickPopover } from '../components/WordClickPopover';
 import { usePrefsStore } from '../stores/prefs.store';
+import { buildNarration, NarrationSection } from '../lib/narration';
 
-// Profile-specific CSS variable themes
+// Profile-specific CSS variable themes (DYSLEXIA, ADHD, or default for personalized-no-profile)
+const DEFAULT_THEME = {
+  '--bg': '#FFFBF5',
+  '--text': '#1f2937',
+  '--font': "'Nunito', 'Inter', sans-serif",
+  '--fontSize': '16px',
+  '--lineHeight': '1.7',
+  '--letterSpacing': '0',
+  '--maxWidth': '70ch',
+  '--accent': '#F97316',
+  '--accentBg': '#FFF7ED',
+};
+
 const PROFILE_THEMES: Record<string, Record<string, string>> = {
   DYSLEXIA: {
     '--bg': '#FBF0D9',
@@ -29,50 +42,6 @@ const PROFILE_THEMES: Record<string, Record<string, string>> = {
     '--accent': '#2563eb',
     '--accentBg': '#dbeafe',
   },
-  AUTISM: {
-    '--bg': '#f8f9fa',
-    '--text': '#374151',
-    '--font': "'Inter', sans-serif",
-    '--fontSize': '16px',
-    '--lineHeight': '1.7',
-    '--letterSpacing': '0',
-    '--maxWidth': '70ch',
-    '--accent': '#7c3aed',
-    '--accentBg': '#ede9fe',
-  },
-  ESL: {
-    '--bg': '#ffffff',
-    '--text': '#1f2937',
-    '--font': "'Noto Sans', 'Inter', sans-serif",
-    '--fontSize': '16px',
-    '--lineHeight': '1.7',
-    '--letterSpacing': '0',
-    '--maxWidth': '70ch',
-    '--accent': '#F97316',
-    '--accentBg': '#FFF7ED',
-  },
-  VISUAL: {
-    '--bg': '#000000',
-    '--text': '#ffffff',
-    '--font': "'Inter', sans-serif",
-    '--fontSize': '24px',
-    '--lineHeight': '1.8',
-    '--letterSpacing': '0.02em',
-    '--maxWidth': '60ch',
-    '--accent': '#fbbf24',
-    '--accentBg': '#1f2937',
-  },
-  HEARING: {
-    '--bg': '#ffffff',
-    '--text': '#1f2937',
-    '--font': "'Inter', sans-serif",
-    '--fontSize': '16px',
-    '--lineHeight': '1.7',
-    '--letterSpacing': '0',
-    '--maxWidth': '70ch',
-    '--accent': '#0d9488',
-    '--accentBg': '#ccfbf1',
-  },
 };
 
 export function LessonViewerPage() {
@@ -95,27 +64,24 @@ export function LessonViewerPage() {
   const isFeedbackSent = feedbackSent || serverFeedback;
   const [globalWordIndex, setGlobalWordIndex] = useState(-1);
 
-  // Compute word offsets per section matching TTS flattening:
-  // TTS text = "heading.\n\ncontent\n\nheading.\n\ncontent..."
-  // ElevenLabs alignment words map 1:1 to this flattened text.
-  const sectionOffsets = useMemo(() => {
-    const sects = lesson?.adaptedContent?.sections || [];
-    const offsets: { headingStart: number; headingCount: number; contentStart: number; contentCount: number }[] = [];
-    let total = 0;
-    for (const s of sects) {
-      const headingText = s.heading ? s.heading + '.' : '';
-      const headingWords = headingText.split(/\s+/).filter((w: string) => w.length > 0).length;
-      const contentWords = s.content ? s.content.split(/\s+/).filter((w: string) => w.length > 0).length : 0;
-      offsets.push({
-        headingStart: total,
-        headingCount: headingWords,
-        contentStart: total + headingWords,
-        contentCount: contentWords,
-      });
-      total += headingWords + contentWords;
-    }
-    return offsets;
-  }, [lesson]);
+  // Build narration structure: word-index ranges for heading, content, glossary
+  // entries, and each checkpoint's question + options. Both backend (TTS input)
+  // and this useMemo use buildNarration so word indices line up exactly with
+  // what ElevenLabs returned.
+  const narrationStructure: NarrationSection[] = useMemo(() => {
+    // Prefer the structure stored alongside the audio alignment (frozen at TTS time).
+    const stored = (lesson?.audioAlignment as any)?.structure;
+    if (Array.isArray(stored)) return stored as NarrationSection[];
+    return buildNarration(lesson?.adaptedContent).sections;
+  }, [lesson?.adaptedContent, lesson?.audioAlignment]);
+
+  // Legacy alias for the heading/content-only consumers below.
+  const sectionOffsets = narrationStructure.map((s) => ({
+    headingStart: s.heading?.start ?? 0,
+    headingCount: s.heading?.count ?? 0,
+    contentStart: s.content?.start ?? 0,
+    contentCount: s.content?.count ?? 0,
+  }));
 
   const handleWordHighlight = useCallback((idx: number) => {
     setGlobalWordIndex(idx);
@@ -123,16 +89,42 @@ export function LessonViewerPage() {
 
   const event = useLessonEvent(id);
 
-  const theme = lesson ? PROFILE_THEMES[lesson.profileType] || PROFILE_THEMES.ADHD : PROFILE_THEMES.ADHD;
+  const theme = lesson?.profileType ? (PROFILE_THEMES[lesson.profileType] || DEFAULT_THEME) : DEFAULT_THEME;
   const sections = lesson?.adaptedContent?.sections || [];
   const isChunked = lesson?.profileType === 'ADHD';
   const visibleSections = isChunked ? [sections[currentChunk]] : sections;
 
+  // Collect every checkpoint (across all sections) so we can gate "Mark as Complete"
+  // on all of them being answered.
+  const allCheckpointKeys = useMemo(() => {
+    const out: string[] = [];
+    (lesson?.adaptedContent?.sections || []).forEach((s: any, sIdx: number) => {
+      (s?.checkpoints || []).forEach((_cp: any, cIdx: number) => {
+        out.push(`${sIdx}-${cIdx}`);
+      });
+    });
+    return out;
+  }, [lesson?.adaptedContent]);
+
+  const unansweredCount = allCheckpointKeys.filter((k) => !checkAnswers[k]).length;
+  const allAnswered = unansweredCount === 0;
+
   const handleComplete = () => {
+    if (!allAnswered) return;
     setCompleted(true);
     setShowFeedback(true);
     event.mutate({ eventType: 'COMPLETE', payload: { completedAt: new Date().toISOString() } });
   };
+
+  // Helper: return local word index inside a range, or -1 if not in range.
+  const localIdx = useCallback(
+    (range: { start: number; count: number } | undefined): number => {
+      if (!range || range.count === 0) return -1;
+      if (globalWordIndex < range.start || globalWordIndex >= range.start + range.count) return -1;
+      return globalWordIndex - range.start;
+    },
+    [globalWordIndex],
+  );
 
   const handleFeedback = (rating: 'up' | 'down', comment?: string) => {
     setFeedbackSent(true);
@@ -265,39 +257,35 @@ export function LessonViewerPage() {
           <span className="text-xs font-medium px-2.5 py-1 rounded-full" style={{ backgroundColor: theme['--accentBg'], color: theme['--accent'] }}>
             {lesson.profileType === 'DYSLEXIA' ? 'Dyslexia-friendly' :
              lesson.profileType === 'ADHD' ? 'Focus mode' :
-             lesson.profileType === 'AUTISM' ? 'Structured view' :
-             lesson.profileType === 'ESL' ? 'Language support' :
-             lesson.profileType === 'VISUAL' ? 'Screen reader' :
-             lesson.profileType === 'HEARING' ? 'Visual-first' : lesson.profileType}
+             'Personalized for you'}
           </span>
         </div>
-        <h1 className="text-2xl font-bold mb-6">{lesson.adaptedContent?.title || lesson.lessonTitle}</h1>
+        <h1 className="font-bold mb-6" style={{ fontSize: `${baseFontSize * 1.6}px`, lineHeight: 1.2 }}>{lesson.adaptedContent?.title || lesson.lessonTitle}</h1>
 
-        {/* Metadata */}
-        {lesson.adaptedContent?.metadata && (
+        {/* Metadata — show only the neutral reading-time estimate. The reading-level
+            (e.g. "Grade 4") is left out of the student view because labelling a Grade 8
+            student's personalized version as "Grade 4" stigmatizes the learner. The
+            metadata is still stored on the adaptation and visible to the teacher. */}
+        {lesson.adaptedContent?.metadata?.estimatedReadingTime && (
           <div className="text-sm opacity-60 mb-6">
-            {lesson.adaptedContent.metadata.readingLevel} &middot; {lesson.adaptedContent.metadata.estimatedReadingTime}
+            {lesson.adaptedContent.metadata.estimatedReadingTime}
           </div>
         )}
 
         {visibleSections.filter(Boolean).map((section, idx) => {
-          // Compute local highlight index for this section
+          // Use the actual section index (matches narrationStructure & checkAnswers keys)
           const actualIdx = isChunked ? currentChunk : idx;
-          const off = sectionOffsets[actualIdx];
-          const headingLocalIdx = off && globalWordIndex >= off.headingStart && globalWordIndex < off.headingStart + off.headingCount
-            ? globalWordIndex - off.headingStart : -1;
-          const contentLocalIdx = off && globalWordIndex >= off.contentStart && globalWordIndex < off.contentStart + off.contentCount
-            ? globalWordIndex - off.contentStart : -1;
+          const struct = narrationStructure[actualIdx];
 
           return (
-          <div key={idx} className="mb-8">
+          <div key={actualIdx} className="mb-8">
             {section.heading && (
-              <h2 className="text-xl font-semibold mb-3" style={{ color: theme['--accent'] }}>
+              <h2 className="font-semibold mb-3" style={{ color: theme['--accent'], fontSize: `${baseFontSize * 1.3}px`, lineHeight: 1.3 }}>
                 <WordClickPopover
                   text={section.heading}
                   profileType={lesson.profileType}
                   accentColor={theme['--accent']}
-                  highlightWordIndex={prefs.highlightWords ? headingLocalIdx : -1}
+                  highlightWordIndex={prefs.highlightWords ? localIdx(struct?.heading) : -1}
                   showGlossaryUnderlines={prefs.glossaryUnderlines}
                 />
               </h2>
@@ -310,42 +298,91 @@ export function LessonViewerPage() {
                 glossary={section.glossary}
                 profileType={lesson.profileType}
                 accentColor={theme['--accent']}
-                highlightWordIndex={prefs.highlightWords ? contentLocalIdx : -1}
+                highlightWordIndex={prefs.highlightWords ? localIdx(struct?.content) : -1}
                 showGlossaryUnderlines={prefs.glossaryUnderlines}
               />
             </div>
 
-            {/* Glossary */}
+            {/* Glossary — each term + definition is highlighted as it's narrated */}
             {section.glossary && section.glossary.length > 0 && (
               <div className="rounded-xl p-4 mb-4" style={{ background: theme['--accentBg'] }}>
-                <p className="text-sm font-semibold mb-2" style={{ color: theme['--accent'] }}>Key Terms</p>
-                {section.glossary.map((g, gi) => (
-                  <p key={gi} className="text-sm mb-1">
-                    <strong>{g.term}:</strong> {g.definition}
-                  </p>
-                ))}
+                <div className="text-sm font-semibold mb-2" style={{ color: theme['--accent'] }}>
+                  <WordClickPopover
+                    text="Key Terms"
+                    profileType={lesson.profileType}
+                    accentColor={theme['--accent']}
+                    highlightWordIndex={prefs.highlightWords ? localIdx(struct?.glossaryIntro) : -1}
+                    showGlossaryUnderlines={false}
+                  />
+                </div>
+                {section.glossary.map((g, gi) => {
+                  const gStruct = struct?.glossary?.[gi];
+                  return (
+                    <div key={gi} className="text-sm mb-1 flex flex-wrap items-baseline gap-x-1.5">
+                      <strong>
+                        <WordClickPopover
+                          text={g.term}
+                          profileType={lesson.profileType}
+                          accentColor={theme['--accent']}
+                          highlightWordIndex={prefs.highlightWords ? localIdx(gStruct?.term) : -1}
+                          showGlossaryUnderlines={false}
+                        />
+                        :
+                      </strong>
+                      <WordClickPopover
+                        text={g.definition}
+                        profileType={lesson.profileType}
+                        accentColor={theme['--accent']}
+                        highlightWordIndex={prefs.highlightWords ? localIdx(gStruct?.def) : -1}
+                        showGlossaryUnderlines={false}
+                      />
+                    </div>
+                  );
+                })}
               </div>
             )}
 
-            {/* Checkpoints */}
+            {/* Checkpoints — narration: "Quick check. Choose the correct answer. {question}. Your options are: {opt1}. {opt2}…" */}
             {section.checkpoints && section.checkpoints.length > 0 && (
               <div className="rounded-xl border-2 p-4 mb-4" style={{ borderColor: theme['--accent'] + '40' }}>
-                <p className="text-sm font-semibold mb-3" style={{ color: theme['--accent'] }}>Quick Check</p>
+                <div className="text-sm font-semibold mb-3" style={{ color: theme['--accent'] }}>
+                  <WordClickPopover
+                    text="Quick Check"
+                    profileType={lesson.profileType}
+                    accentColor={theme['--accent']}
+                    highlightWordIndex={prefs.highlightWords ? localIdx(struct?.checkpointsIntro) : -1}
+                    showGlossaryUnderlines={false}
+                  />
+                </div>
                 {section.checkpoints.map((cp, ci) => {
-                  const key = `${idx}-${ci}`;
+                  const key = `${actualIdx}-${ci}`;
                   const answered = checkAnswers[key];
                   const correct = answered === cp.answer;
+                  const cpStruct = struct?.checkpoints?.[ci];
                   return (
                     <div key={ci} className="mb-3">
-                      <p className="font-medium mb-2">{cp.question}</p>
+                      <div className="font-medium mb-2">
+                        <WordClickPopover
+                          text={cp.question}
+                          profileType={lesson.profileType}
+                          accentColor={theme['--accent']}
+                          highlightWordIndex={prefs.highlightWords ? localIdx(cpStruct?.question) : -1}
+                          showGlossaryUnderlines={false}
+                        />
+                      </div>
                       <div className="space-y-2">
-                        {cp.options.map((opt) => {
+                        {cp.options.map((opt: string, oi: number) => {
                           const isSelected = answered === opt;
                           const isCorrect = opt === cp.answer;
-                          let btnStyle = { background: theme['--text'] + '08', borderColor: theme['--text'] + '20' };
+                          const optRange = cpStruct?.options?.[oi];
+                          const optHighlightIdx = prefs.highlightWords ? localIdx(optRange) : -1;
+                          const isBeingRead = optHighlightIdx >= 0;
+                          let btnStyle: React.CSSProperties = { background: theme['--text'] + '08', borderColor: theme['--text'] + '20' };
                           if (answered) {
                             if (isCorrect) btnStyle = { background: '#FFF7ED', borderColor: '#F97316' };
                             else if (isSelected) btnStyle = { background: '#fee2e2', borderColor: '#ef4444' };
+                          } else if (isBeingRead) {
+                            btnStyle = { background: theme['--accentBg'], borderColor: theme['--accent'] };
                           }
                           return (
                             <button
@@ -355,7 +392,14 @@ export function LessonViewerPage() {
                               className="clay-press w-full text-left px-4 py-3 rounded-xl border text-sm"
                               style={btnStyle}
                             >
-                              {opt}
+                              <WordClickPopover
+                                text={opt}
+                                profileType={lesson.profileType}
+                                accentColor={theme['--accent']}
+                                highlightWordIndex={optHighlightIdx}
+                                showGlossaryUnderlines={false}
+                                interactive={false}
+                              />
                             </button>
                           );
                         })}
@@ -396,10 +440,14 @@ export function LessonViewerPage() {
             ) : !isCompleted ? (
               <button
                 onClick={handleComplete}
-                className="clay-press-green px-5 py-2.5 rounded-xl font-medium text-white"
+                disabled={!allAnswered}
+                title={allAnswered ? '' : `Answer ${unansweredCount} more Quick Check question${unansweredCount === 1 ? '' : 's'} first`}
+                className="clay-press-green px-5 py-2.5 rounded-xl font-medium text-white disabled:opacity-50 disabled:cursor-not-allowed"
                 style={{ background: '#F97316' }}
               >
-                Complete Lesson
+                {allAnswered
+                  ? 'Complete Lesson'
+                  : `Answer ${unansweredCount} more`}
               </button>
             ) : null}
           </div>
@@ -410,10 +458,14 @@ export function LessonViewerPage() {
           <div className="text-center py-6">
             <button
               onClick={handleComplete}
-              className="clay-press-green px-8 py-3 rounded-xl font-medium text-white text-lg"
+              disabled={!allAnswered}
+              title={allAnswered ? '' : `Answer ${unansweredCount} more Quick Check question${unansweredCount === 1 ? '' : 's'} first`}
+              className="clay-press-green px-8 py-3 rounded-xl font-medium text-white text-lg disabled:opacity-50 disabled:cursor-not-allowed"
               style={{ background: '#F97316' }}
             >
-              Mark as Complete
+              {allAnswered
+                ? 'Mark as Complete'
+                : `Answer ${unansweredCount} Quick Check${unansweredCount === 1 ? '' : 's'} to finish`}
             </button>
           </div>
         )}

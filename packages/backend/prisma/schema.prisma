@@ -17,10 +17,21 @@ enum UserRole {
 enum ProfileType {
   DYSLEXIA
   ADHD
-  AUTISM
-  ESL
-  VISUAL
-  HEARING
+}
+
+enum StudentDocumentCategory {
+  ASSESSMENT
+  IEP
+  MEDICAL
+  BEHAVIORAL
+  WORK_SAMPLE
+  OTHER
+}
+
+enum ExtractionStatus {
+  PENDING
+  COMPLETED
+  FAILED
 }
 
 enum LessonStatus {
@@ -72,9 +83,10 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  school  School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  classes Class[]
-  lessons Lesson[]
+  school            School            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  classes           Class[]
+  lessons           Lesson[]
+  uploadedDocuments StudentDocument[] @relation("UploadedBy")
 
   @@index([schoolId])
 }
@@ -99,23 +111,47 @@ model Class {
 }
 
 model Student {
-  id          String   @id @default(uuid())
-  schoolId    String
-  studentCode String   @unique
-  pin         String
-  firstName   String
-  lastName    String
-  l1Language  String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id            String   @id @default(uuid())
+  schoolId      String
+  studentCode   String   @unique
+  pin           String
+  firstName     String
+  lastName      String
+  l1Language    String?
+  teacherNotes  String   @default("") @db.Text
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  school      School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  school      School            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   classes     ClassStudent[]
   profiles    StudentProfile[]
   adaptations Adaptation[]
   events      EngagementEvent[]
+  documents   StudentDocument[]
 
   @@index([schoolId])
+}
+
+model StudentDocument {
+  id               String                  @id @default(uuid())
+  studentId        String
+  uploadedById     String
+  originalFileUrl  String
+  filename         String
+  mimeType         String
+  fileSize         Int
+  category         StudentDocumentCategory @default(OTHER)
+  extractedText    Json?
+  extractionStatus ExtractionStatus        @default(PENDING)
+  extractionError  String?
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+
+  student    Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  uploadedBy User    @relation("UploadedBy", fields: [uploadedById], references: [id])
+
+  @@index([studentId])
+  @@index([uploadedById])
 }
 
 model ClassStudent {
@@ -171,11 +207,12 @@ model Lesson {
 model Adaptation {
   id              String           @id @default(uuid())
   lessonId        String
-  profileType     ProfileType
-  studentId       String?
+  studentId       String
+  profileType     ProfileType?
   adaptedContent  Json?
   audioUrl        String?
   audioAlignment  Json?
+  personalContext Json?
   status          AdaptationStatus @default(PENDING)
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
@@ -183,11 +220,12 @@ model Adaptation {
   approvedBy      String?
 
   lesson  Lesson            @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  student Student?          @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  student Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
   events  EngagementEvent[]
 
   @@index([lessonId])
   @@index([studentId])
+  @@index([lessonId, studentId])
 }
 
 model EngagementEvent {

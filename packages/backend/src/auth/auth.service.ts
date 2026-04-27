@@ -12,10 +12,6 @@ import { PrismaService } from '../prisma/prisma.service';
 const PROFILE_CONFIGS: Record<string, any> = {
   DYSLEXIA: { maxWordsPerSentence: 12, font: 'OpenDyslexic', fontSize: '18px', lineHeight: 1.8, letterSpacing: '0.05em', background: '#FBF0D9', textColor: '#1a1a1a', maxLineWidth: '60ch', audioEnabled: true },
   ADHD: { chunkSize: 175, checkpointsEnabled: true, font: 'Inter', fontSize: '16px', progressBar: true, timerOption: true, streakTracking: true },
-  AUTISM: { flagIdioms: true, literalLanguage: true, explicitStructure: true, font: 'Inter', fontSize: '16px', mutedColors: true, predictableLayout: true, lessonPreview: true },
-  ESL: { simplifiedGrammar: true, bilingualGlossary: true, font: 'Noto Sans', fontSize: '16px', l1AudioEnabled: true, wordTranslation: true },
-  VISUAL: { minFontSize: '24px', maxFontSize: '48px', contrastRatio: 7, semanticHtml: true, screenReaderOptimized: true, keyboardNavigation: true, audioVersion: true },
-  HEARING: { transcriptionEnabled: true, visualFirst: true, closedCaptions: true, font: 'Inter', fontSize: '16px', iconGlossary: true },
 };
 
 @Injectable()

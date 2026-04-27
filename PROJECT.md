@@ -5,13 +5,14 @@
 ## Implementation status (as of 2026-04-27)
 
 All 11 phases are implemented. Beyond the original spec, the platform now also has:
+- **Per-student personalization (latest)** — adaptations are no longer one-per-profile; each is generated for ONE specific student using their profile baseline + uploaded documents (assessments, IEPs, behavior logs) + the teacher's free-text notes. The original 6-profile model is retired; only **DYSLEXIA** and **ADHD** remain as optional baselines. Documents and notes are the heavy-lifting personalization signal.
 - **Lumi rebrand** — warm orange palette (#F97316 / #EA580C), Nunito typeface, custom logo, claymorphism design system across the student portal with tactile press animations.
 - **In-lesson Pexels word-click photos** — clicking an underlined glossary word in a lesson shows a relevant photo (via a backend Pexels proxy with a 24h Redis cache) alongside the definition. Multi-word glossary terms (e.g. "climate change") are tokenized as a single clickable unit.
 - **Persistent AppShell** in student-web — layout route renders `StudentNav` once and swaps page content via `<Outlet />`, so navigation no longer remounts the chrome.
 - **React Query everywhere** — all data fetching in both portals uses typed `useQuery` hooks (`lib/queries.ts`) with prefetch links and a top loading bar.
 - **Many-to-many Student ↔ Class** via the `ClassStudent` junction table (a student can belong to multiple classes).
 - **OpenAI migration** — replaced the original Gemini integration with the OpenAI SDK using `response_format: { type: 'json_object' }`. Model is configurable via `OPENAI_MODEL` (default `gpt-5.4-mini`).
-- **Compliance + admin modules** — GDPR/FERPA export and right-to-erasure endpoints, school-admin CRUD over teachers and students, audit log read API, engagement analytics.
+- **Compliance + admin modules** — GDPR/FERPA export (now includes documents and teacher notes) and right-to-erasure endpoints (deletes documents from MinIO, cascades the rest), school-admin CRUD over teachers and students, audit log read API, engagement analytics.
 
 ---
 
@@ -179,9 +180,11 @@ lumi/
 
 ---
 
-## 4. Learner Profiles (The 6 Core Adaptations)
+## 4. Learner Profiles (Two baselines + per-student personalization)
 
-Each profile defines: **rationale**, **content transformation rules**, **visual/format rules**, **assistive features**, and **an LLM system prompt template**.
+> Profile baselines are *starting points* — the teacher's documents and notes refine each adaptation per student. The original 6-profile model is retired; the platform now ships with two baselines (DYSLEXIA, ADHD) that can be combined with any per-student context, or applied alone, or omitted entirely (a student with no profile baseline still gets a personalized adaptation built from notes + documents).
+
+Each profile defines: **rationale**, **content transformation rules**, **visual/format rules**, **assistive features**, and **an LLM system prompt template** (`prompts/dyslexia.md`, `prompts/adhd.md`).
 
 ### Profile 1 — Dyslexia
 
@@ -234,99 +237,13 @@ Each profile defines: **rationale**, **content transformation rules**, **visual/
 - Optional background focus music (Pomodoro-style)
 - "Summary so far" button available anywhere
 
-### Profile 3 — Autism Spectrum
+### Per-student context (the personalization layer)
 
-**Rationale:** Literal thinking, sensitivity to abstract language, preference for predictable structure, sensory sensitivities.
+Beyond the baseline profile, each student has:
+- **Teacher notes** (`Student.teacherNotes`) — free-text observations from the teacher about what works. Highest-priority signal during adaptation.
+- **Documents** (`StudentDocument`) — PDFs/DOCX/TXT/JPG/PNG uploaded by the teacher. Categorized as `ASSESSMENT`, `IEP`, `MEDICAL`, `BEHAVIORAL`, `WORK_SAMPLE`, `OTHER`. Text-bearing files are extracted and used as diagnostic context for the LLM. Documents themselves are NEVER quoted to the student.
 
-**Content rules:**
-- Flag and rewrite or explain idioms, metaphors, sarcasm
-- Use literal, unambiguous language
-- Explicit structure: "First... Then... Finally..."
-- Make implicit social/emotional context explicit
-- Preview what's coming ("In this lesson, you will learn 3 things: ...")
-
-**Format rules:**
-- Font: Inter, 16px
-- Soft, muted color palette (no bright reds/yellows)
-- Highly predictable layout, same structure every lesson
-- Visual schedule sidebar showing lesson stages
-- No auto-playing media or sudden animations
-
-**Assistive features:**
-- Lesson-start preview card: duration, topics, what you'll do
-- Idiom glossary (hover/tap to see literal meaning)
-- "Quiet mode" — remove all decorative elements
-- Clear "you are here" indicator throughout
-
-### Profile 4 — ESL / EAL (English as Additional Language)
-
-**Rationale:** Language barrier obscures subject learning. Students understand concepts but struggle with English expression/vocabulary.
-
-**Content rules:**
-- Simplified grammar (shorter clauses, avoid passive voice, avoid complex tenses)
-- Preserve subject-specific terminology but gloss it
-- Add bilingual glossary for all key terms (student's L1)
-- Cultural references: explain or replace
-- Code examples and formulas remain untouched
-
-**Format rules:**
-- Font: Inter or Noto Sans (supports most scripts), 16px
-- Side-by-side or hover-reveal L1 translation for key terms
-- Visual icons paired with vocabulary
-- Color-coded parts of speech (optional toggle)
-
-**Assistive features:**
-- Audio in both English AND student's L1 for key concepts
-- Click any word → instant translation to L1
-- "Explain simpler" button — regenerates at lower proficiency level
-- Vocabulary review deck auto-built from lesson
-
-**L1 languages supported (MVP):** Arabic, Spanish, Mandarin, Hindi, French, Urdu, Tagalog
-
-### Profile 5 — Visual Impairment
-
-**Rationale:** Low vision or blindness. Needs screen-reader compatible output, high contrast, or full audio alternatives.
-
-**Content rules:**
-- Every image gets a detailed alt-text description generated by AI
-- Charts/diagrams get text-based equivalent descriptions
-- Mathematical content uses MathML (screen-reader readable)
-- Structure uses semantic HTML (proper h1-h6, lists, landmarks)
-
-**Format rules:**
-- Minimum 24px base font, user-scalable to 48px
-- Contrast ratio 7:1 minimum (WCAG AAA)
-- User-selectable themes: high-contrast black/white, yellow-on-black, cream/dark
-- No information conveyed by color alone
-- Focus indicators visible and thick (3px outline)
-
-**Assistive features:**
-- Full lesson audio version downloadable
-- Keyboard-only navigation fully supported
-- Screen-reader optimized (NVDA/JAWS/VoiceOver tested)
-- ARIA labels throughout
-- Skip links to main content
-
-### Profile 6 — Hearing Impairment
-
-**Rationale:** Deaf or hard-of-hearing students need visual-first content and text alternatives for any audio.
-
-**Content rules:**
-- Any audio content in the lesson is transcribed and captioned
-- Visual diagrams preferred over verbal explanations
-- Key terms have accompanying visual/icon representations
-- Sign language video references where available (link out)
-
-**Format rules:**
-- Font: Inter, 16px
-- Strong visual hierarchy with icons
-- Video content: closed captions on by default, transcript below
-
-**Assistive features:**
-- All audio → text transcription
-- Visual icon glossary for abstract concepts
-- Link to BSL/ASL/Arabic Sign Language resources for key terms (where available)
-- No information conveyed by audio alone
+When generating an adaptation, the LLM receives: profile baseline rules + teacher notes + first ~2k chars of each document (concatenated, labeled by category) + the original lesson + an optional one-time teacher hint. Priority order (highest first): hint > notes > documents > profile baseline. Learning objectives are preserved 100%.
 
 ---
 
@@ -346,15 +263,16 @@ Each profile defines: **rationale**, **content transformation rules**, **visual/
 - Assign students to learner profiles (multiple allowed per student)
 - Customize profile defaults per student (e.g., dyslexia + L1 Spanish)
 
-**Lesson upload & adaptation**
+**Lesson upload & adaptation (per-student)**
 - Drag-and-drop upload: PDF, DOCX, TXT, image (JPG/PNG)
 - Paste-text option
 - Auto text extraction preview (editable)
-- Select target profiles (all students, specific students, specific profile types)
-- Trigger adaptation → async job → notification on completion
-- Review AI output before distribution (side-by-side: original vs adapted)
-- Edit adaptations inline
-- Approve & distribute to class
+- Click "Adapt" → student-picker (defaults to every student in the class who has any context). Indicators per student: profile pill, 📄 doc count, ✍️ notes flag.
+- Filter: All / With profile / With context / Missing context.
+- Warning banner if any selected student has zero context (adaptation will be generic).
+- Submit → per-student generation in sequence → progress dot per student.
+- Review per-student tabs: original vs personalized side-by-side, "Why this version?" panel showing the documents + notes + profile that fed the LLM, regenerate-with-hint, inline edit, approve & distribute.
+- Each adaptation row stores a `personalContext` snapshot (document IDs, notes, hint, generated-at) for trust + audit.
 
 **Distribution & monitoring**
 - Student-facing link OR push to student portal accounts
@@ -407,13 +325,18 @@ Each profile defines: **rationale**, **content transformation rules**, **visual/
 - Image → text (Tesseract.js worker)
 - Normalize all inputs to canonical JSON format: `{title, sections: [{heading, paragraphs, images, lists}]}`
 
-**Adaptation pipeline**
-- Receives canonical lesson JSON + profile ID + optional student overrides
-- Loads profile's system prompt
-- Calls OpenAI API (structured output via JSON mode)
-- Validates response schema
-- Stores adapted content in DB
-- Triggers TTS job if profile requires audio
+**Adaptation pipeline (per-student personalization)**
+- Receives a lesson + a list of `studentIds`
+- For each studentId in sequence:
+  1. Load student → profile baseline (DYSLEXIA / ADHD / null), `documents` (extracted text, truncated per doc to ~2k chars), `teacherNotes`
+  2. Build `personalContext` object (profileType, documents [id+filename+category+excerpt], teacherNotes, studentName, optional hint)
+  3. Build system + user prompt (`LlmService.adaptForStudent`) that explicitly forbids leaking document content to the student, preserves learning objectives 100%, and prioritises hint > notes > documents > baseline
+  4. Call OpenAI with `response_format: { type: 'json_object' }`
+  5. Validate JSON, persist `Adaptation` row keyed by `(lessonId, studentId)` with `personalContext` snapshot + `profileType` (nullable)
+  6. Auto-trigger TTS only when `profileType === DYSLEXIA`
+  7. Audit-log full prompt, response, document IDs, hash of `teacherNotes`, hint, token usage
+  8. Run an inline PII-leak probe on the adapted output; flag (don't block) any leak
+- Regenerate-with-hint: `POST /adaptations/:id/regenerate { hint }` re-runs step 1–6 for that single (lessonId, studentId) pair with the hint added to the prompt.
 
 **TTS pipeline**
 - Calls ElevenLabs TTS with profile-specific voice
@@ -451,14 +374,19 @@ Class
   - ↔ students (many-to-many via ClassStudent), lessons
 
 Student
-  - id, schoolId, studentCode, pin, firstName, lastName, l1Language
-  - ↔ classes (many-to-many via ClassStudent), profiles (many-to-many), adaptations
+  - id, schoolId, studentCode, pin, firstName, lastName, l1Language, teacherNotes
+  - ↔ classes (many-to-many via ClassStudent), profiles (many-to-many), adaptations, documents
+
+StudentDocument
+  - id, studentId, uploadedById, originalFileUrl, filename, mimeType, fileSize
+  - category (ASSESSMENT|IEP|MEDICAL|BEHAVIORAL|WORK_SAMPLE|OTHER)
+  - extractionStatus (PENDING|COMPLETED|FAILED), extractedText (Json), extractionError
 
 ClassStudent (junction: many-to-many between Class and Student)
   - studentId, classId   (composite PK)
 
-LearnerProfile (the 6 types + future custom)
-  - id, type (DYSLEXIA|ADHD|AUTISM|ESL|VISUAL|HEARING), config (JSON)
+LearnerProfile (two baselines)
+  - id, type (DYSLEXIA|ADHD), config (JSON)
 
 StudentProfile (join: which profiles apply to which students, with overrides)
   - studentId, profileId, overrides (JSON)
@@ -468,7 +396,10 @@ Lesson
   - ↔ adaptations
 
 Adaptation
-  - id, lessonId, profileType, studentId (nullable — if targeted to one student), adaptedContent (JSON), audioUrl, status, createdAt, approvedAt, approvedBy
+  - id, lessonId, studentId (NOT NULL — adaptations are now student-scoped),
+    profileType (nullable — DYSLEXIA / ADHD / null), adaptedContent (JSON),
+    audioUrl, audioAlignment, personalContext (JSON snapshot of documents+notes+hint),
+    status, createdAt, approvedAt, approvedBy
   - ↔ engagement events
 
 EngagementEvent
@@ -501,11 +432,24 @@ Classes
   DELETE /classes/:id
 
 Students
+  GET    /students                     (list)
+  GET    /students/:id                 (one student with profile, classes, notes)
+  POST   /students                     (create)
+  PATCH  /students/:id                 (update)
+  DELETE /students/:id
   GET    /classes/:id/students
-  POST   /classes/:id/students
   POST   /classes/:id/students/import  (CSV)
-  PATCH  /students/:id
-  POST   /students/:id/profiles        (assign learner profile)
+  POST   /students/:id/profiles        (assign DYSLEXIA or ADHD baseline)
+  DELETE /students/:id/profiles/:type
+  PATCH  /students/:id/notes           (update teacherNotes)
+
+Student documents
+  GET    /students/:id/documents
+  POST   /students/:id/documents       (multipart upload — PDF/DOCX/TXT/JPG/PNG)
+  GET    /students/:id/documents/:docId
+  GET    /students/:id/documents/:docId/file   (stream raw file)
+  PATCH  /students/:id/documents/:docId        (update category)
+  DELETE /students/:id/documents/:docId        (deletes from MinIO too)
 
 Lessons
   POST   /lessons/upload         (multipart: file + classId)
@@ -513,13 +457,16 @@ Lessons
   GET    /lessons/:id
   GET    /lessons/:id/extraction (preview extracted content)
   PATCH  /lessons/:id/extraction (edit extraction before adaptation)
-  POST   /lessons/:id/adapt      (kick off adaptation jobs)
+  POST   /lessons/:id/adapt      ({ studentIds: string[] })  ← student-picker, per-student generation
+  GET    /lessons/:id/adaptations
 
 Adaptations
   GET    /adaptations/:id
-  PATCH  /adaptations/:id        (teacher edits)
+  PATCH  /adaptations/:id              (teacher edits adaptedContent)
   POST   /adaptations/:id/approve
   POST   /adaptations/:id/distribute
+  POST   /adaptations/:id/regenerate   ({ hint })  ← regenerate this student's adaptation with a one-time teacher hint
+  POST   /adaptations/:id/generate-audio
 
 Student portal  (all under /api/me, JWT-guarded)
   GET    /me/lessons             (student's assigned adaptations)
@@ -780,7 +727,6 @@ When all phases are complete, the following statements should all be true:
 - Live tutoring / chatbot features
 - Grading / assessment generation (adjacent product)
 - Full LMS replacement (we integrate with, we don't replace)
-- Custom profile creation by teachers (only the 6 defined types)
 - Mobile native apps (PWA is enough for MVP)
 
 ---

@@ -27,14 +27,10 @@ interface SchoolClass {
   subject: string;
 }
 
-const PROFILE_TYPES = ['DYSLEXIA', 'ADHD', 'AUTISM', 'ESL', 'VISUAL', 'HEARING'];
+const PROFILE_TYPES = ['DYSLEXIA', 'ADHD'];
 const PROFILE_COLORS: Record<string, string> = {
   DYSLEXIA: 'bg-amber-100 text-amber-700',
   ADHD: 'bg-lumi-100 text-lumi-700',
-  AUTISM: 'bg-purple-100 text-purple-700',
-  ESL: 'bg-green-100 text-green-700',
-  VISUAL: 'bg-red-100 text-red-700',
-  HEARING: 'bg-teal-100 text-teal-700',
 };
 
 
@@ -336,7 +332,14 @@ export function StudentsPage() {
                           )}
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-right space-x-2">
+                      <td className="px-4 py-3 text-right space-x-3">
+                        <Link
+                          to={`/app/students/${s.id}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-lumi-600 hover:underline text-xs font-medium"
+                        >
+                          📄 Docs &amp; notes
+                        </Link>
                         {user?.role === 'ADMIN' && (
                           <Link
                             to={`/app/admin/activity/students/${s.id}`}

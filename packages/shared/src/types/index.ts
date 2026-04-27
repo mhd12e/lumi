@@ -7,10 +7,21 @@ export enum UserRole {
 export enum ProfileType {
   DYSLEXIA = 'DYSLEXIA',
   ADHD = 'ADHD',
-  AUTISM = 'AUTISM',
-  ESL = 'ESL',
-  VISUAL = 'VISUAL',
-  HEARING = 'HEARING',
+}
+
+export enum StudentDocumentCategory {
+  ASSESSMENT = 'ASSESSMENT',
+  IEP = 'IEP',
+  MEDICAL = 'MEDICAL',
+  BEHAVIORAL = 'BEHAVIORAL',
+  WORK_SAMPLE = 'WORK_SAMPLE',
+  OTHER = 'OTHER',
+}
+
+export enum ExtractionStatus {
+  PENDING = 'PENDING',
+  COMPLETED = 'COMPLETED',
+  FAILED = 'FAILED',
 }
 
 export enum LessonStatus {

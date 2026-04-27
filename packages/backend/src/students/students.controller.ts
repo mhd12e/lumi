@@ -23,6 +23,12 @@ export class StudentsController {
     return this.students.findAll(req.user.sub);
   }
 
+  @Get('students/:id')
+  @ApiOperation({ summary: 'Get one student with profile, classes, and teacher notes' })
+  findOne(@Param('id') id: string, @Request() req: any) {
+    return this.students.findById(id, req.user.sub);
+  }
+
   @Post('students')
   @ApiOperation({ summary: 'Create a student (no class assignment)' })
   create(@Request() req: any, @Body() dto: CreateStudentDto) {

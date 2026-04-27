@@ -11,10 +11,6 @@ import {
   ArrowRight,
   ArrowLeft,
   BookOpen,
-  Brain,
-  Languages,
-  Eye,
-  Ear,
   Target,
 } from 'lucide-react';
 
@@ -31,29 +27,19 @@ interface LessonItem {
 const PROFILE_LABELS: Record<string, string> = {
   DYSLEXIA: 'Dyslexia-friendly',
   ADHD: 'Focus mode',
-  AUTISM: 'Structured view',
-  ESL: 'Language support',
-  VISUAL: 'Screen reader',
-  HEARING: 'Visual-first',
 };
 
 const PROFILE_ICON: Record<string, React.ReactNode> = {
   DYSLEXIA: <BookOpen size={18} />,
   ADHD: <Target size={18} />,
-  AUTISM: <Brain size={18} />,
-  ESL: <Languages size={18} />,
-  VISUAL: <Eye size={18} />,
-  HEARING: <Ear size={18} />,
 };
 
 const PROFILE_COLOR: Record<string, string> = {
   DYSLEXIA: 'bg-amber-500',
   ADHD: 'bg-blue-500',
-  AUTISM: 'bg-purple-500',
-  ESL: 'bg-lumi-500',
-  VISUAL: 'bg-red-500',
-  HEARING: 'bg-teal-500',
 };
+
+const DEFAULT_LABEL = 'Personalized';
 
 export function ClassLessonsPage() {
   const { classId } = useParams<{ classId: string }>();
@@ -140,7 +126,7 @@ export function ClassLessonsPage() {
                                 {lesson.lessonTitle}
                               </h4>
                               <p className="text-xs text-gray-500 font-medium mt-0.5">
-                                {PROFILE_LABELS[lesson.profileType]}
+                                {PROFILE_LABELS[lesson.profileType] || DEFAULT_LABEL}
                               </p>
                             </div>
                           </div>

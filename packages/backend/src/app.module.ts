@@ -21,6 +21,7 @@ import { AnalyticsModule } from './analytics/analytics.module';
 import { AuditModule } from './audit/audit.module';
 import { ComplianceModule } from './compliance/compliance.module';
 import { AdminModule } from './admin/admin.module';
+import { StudentDocumentsModule } from './student-documents/student-documents.module';
 
 @Module({
   imports: [
@@ -45,6 +46,7 @@ import { AdminModule } from './admin/admin.module';
     AuditModule,
     ComplianceModule,
     AdminModule,
+    StudentDocumentsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

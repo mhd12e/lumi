@@ -23,6 +23,7 @@ const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage').then(m => ({ de
 const AuditLogPage = lazy(() => import('./pages/AuditLogPage').then(m => ({ default: m.AuditLogPage })));
 const AdminTeachersPage = lazy(() => import('./pages/AdminTeachersPage').then(m => ({ default: m.AdminTeachersPage })));
 const StudentsPage = lazy(() => import('./pages/StudentsPage').then(m => ({ default: m.StudentsPage })));
+const StudentDetailPage = lazy(() => import('./pages/StudentDetailPage').then(m => ({ default: m.StudentDetailPage })));
 const TeacherActivityPage = lazy(() => import('./pages/TeacherActivityPage').then(m => ({ default: m.TeacherActivityPage })));
 const StudentActivityPage = lazy(() => import('./pages/StudentActivityPage').then(m => ({ default: m.StudentActivityPage })));
 
@@ -50,7 +51,7 @@ function App() {
   return (
     <ErrorBoundary>
       <ToastProvider>
-        <BrowserRouter>
+        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <Routes>
             {/* Public */}
             <Route path="/" element={<LandingPage />} />
@@ -70,6 +71,7 @@ function App() {
               <Route path="audit" element={<AuditLogPage />} />
               <Route path="admin/teachers" element={<AdminTeachersPage />} />
               <Route path="students" element={<StudentsPage />} />
+              <Route path="students/:studentId" element={<StudentDetailPage />} />
               <Route path="admin/activity/teachers/:id" element={<TeacherActivityPage />} />
               <Route path="admin/activity/students/:id" element={<StudentActivityPage />} />
             </Route>

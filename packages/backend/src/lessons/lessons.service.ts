@@ -42,10 +42,9 @@ export class LessonsService {
     await this.verifyClassAccess(classId, userId);
 
     // Store file in MinIO
-    const ext = file.originalname.split('.').pop();
+    const ext = file.originalname.split('.').pop() || 'bin';
     const key = `lessons/${uuid()}.${ext}`;
     await this.storage.upload(key, file.buffer, file.mimetype);
-    const fileUrl = key;
 
     // Create lesson record
     const lesson = await this.prisma.lesson.create({
@@ -53,38 +52,30 @@ export class LessonsService {
         classId,
         teacherId: userId,
         title: file.originalname.replace(/\.[^/.]+$/, '').replace(/[_-]/g, ' '),
-        originalFileUrl: fileUrl,
-        status: 'UPLOADED',
+        originalFileUrl: key,
+        status: 'EXTRACTING',
       },
     });
 
-    // Run extraction (synchronous for now, will move to BullMQ queue later)
-    try {
-      await this.prisma.lesson.update({
-        where: { id: lesson.id },
-        data: { status: 'EXTRACTING' },
-      });
-
-      const extracted = await this.extraction.extract(file.buffer, file.mimetype, file.originalname);
-
-      const updated = await this.prisma.lesson.update({
-        where: { id: lesson.id },
-        data: {
-          title: extracted.title || lesson.title,
-          extractedContent: extracted as any,
-          status: 'EXTRACTED',
-        },
-      });
-
-      return updated;
-    } catch (error) {
-      this.logger.error(`Extraction failed for lesson ${lesson.id}: ${error}`);
-      await this.prisma.lesson.update({
-        where: { id: lesson.id },
-        data: { status: 'UPLOADED' },
-      });
-      throw error;
+    // Best-effort extraction — file is stored regardless. The LLM will read the
+    // raw file directly at adapt time, so this is purely for the teacher's preview.
+    const { canonical, extractionFailed, error } = await this.extraction.tryExtract(
+      file.buffer,
+      file.mimetype,
+      file.originalname,
+    );
+    if (extractionFailed) {
+      this.logger.warn(`Extraction failed for lesson ${lesson.id} (${file.mimetype}): ${error}`);
     }
+
+    return this.prisma.lesson.update({
+      where: { id: lesson.id },
+      data: {
+        title: canonical.title || lesson.title,
+        extractedContent: canonical as any,
+        status: 'EXTRACTED',
+      },
+    });
   }
 
   async createFromText(classId: string, userId: string, data: { title: string; text: string }) {

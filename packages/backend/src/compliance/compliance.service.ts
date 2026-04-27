@@ -1,9 +1,15 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { StorageService } from '../storage/storage.service';
 
 @Injectable()
 export class ComplianceService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(ComplianceService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storage: StorageService,
+  ) {}
 
   async exportStudentData(studentId: string, userId: string) {
     await this.verifyAccess(userId, studentId);
@@ -14,6 +20,20 @@ export class ComplianceService {
         school: { select: { id: true, name: true } },
         classes: { include: { class: { select: { id: true, name: true, grade: true, subject: true } } } },
         profiles: { include: { profile: true } },
+        documents: {
+          orderBy: { createdAt: 'desc' },
+          select: {
+            id: true,
+            filename: true,
+            category: true,
+            mimeType: true,
+            fileSize: true,
+            extractionStatus: true,
+            extractedText: true,
+            createdAt: true,
+            uploadedBy: { select: { id: true, name: true } },
+          },
+        },
         events: {
           orderBy: { createdAt: 'desc' },
           include: {
@@ -27,7 +47,6 @@ export class ComplianceService {
 
     if (!student) throw new NotFoundException('Student not found');
 
-    // Get adaptations targeted at this student
     const adaptations = await this.prisma.adaptation.findMany({
       where: { studentId },
       select: {
@@ -35,6 +54,7 @@ export class ComplianceService {
         profileType: true,
         status: true,
         createdAt: true,
+        personalContext: true,
         lesson: { select: { title: true } },
       },
     });
@@ -47,6 +67,7 @@ export class ComplianceService {
         lastName: student.lastName,
         studentCode: student.studentCode,
         l1Language: student.l1Language,
+        teacherNotes: student.teacherNotes,
         createdAt: student.createdAt,
       },
       school: student.school,
@@ -55,6 +76,7 @@ export class ComplianceService {
         type: p.profile.type,
         overrides: p.overrides,
       })),
+      documents: student.documents,
       engagementEvents: student.events.map((e) => ({
         eventType: e.eventType,
         lessonTitle: e.adaptation.lesson.title,
@@ -69,19 +91,22 @@ export class ComplianceService {
   async deleteStudentData(studentId: string, userId: string) {
     await this.verifyAccess(userId, studentId);
 
-    const student = await this.prisma.student.findUnique({ where: { id: studentId } });
+    const student = await this.prisma.student.findUnique({
+      where: { id: studentId },
+      include: { documents: { select: { originalFileUrl: true } } },
+    });
     if (!student) throw new NotFoundException('Student not found');
 
-    // Delete in order: events → student profiles → student
-    // Cascade should handle most, but be explicit
-    await this.prisma.engagementEvent.deleteMany({ where: { studentId } });
-    await this.prisma.studentProfile.deleteMany({ where: { studentId } });
-    await this.prisma.adaptation.updateMany({
-      where: { studentId },
-      data: { studentId: null },
-    });
+    // Delete document files from MinIO before the cascade wipes the rows.
+    for (const doc of student.documents) {
+      try {
+        await this.storage.delete(doc.originalFileUrl);
+      } catch (e) {
+        this.logger.warn(`Failed to delete document ${doc.originalFileUrl} during erasure: ${e}`);
+      }
+    }
 
-    // Log the deletion in audit
+    // Log the deletion BEFORE deleting the student so we have a record of who/what.
     await this.prisma.auditLog.create({
       data: {
         actorId: userId,
@@ -92,11 +117,13 @@ export class ComplianceService {
           studentCode: student.studentCode,
           firstName: student.firstName,
           lastName: student.lastName,
+          documentsDeleted: student.documents.length,
           deletedAt: new Date().toISOString(),
         },
       },
     });
 
+    // Cascading FKs handle adaptations, events, classStudent, studentProfile, documents.
     await this.prisma.student.delete({ where: { id: studentId } });
 
     return { deleted: true, studentId };

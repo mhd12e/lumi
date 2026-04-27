@@ -1,11 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api } from '../lib/api';
-import { Search, UserPlus, X } from 'lucide-react';
+import { Search, UserPlus, X, Trash2 } from 'lucide-react';
 
 interface Profile {
   profile: { id: string; type: string };
-  overrides: Record<string, any>;
 }
 
 interface Student {
@@ -33,27 +32,30 @@ interface ClassDetail {
   _count: { lessons: number };
 }
 
-const PROFILE_TYPES = ['DYSLEXIA', 'ADHD', 'AUTISM', 'ESL', 'VISUAL', 'HEARING'];
-const PROFILE_COLORS: Record<string, string> = {
-  DYSLEXIA: 'bg-amber-100 text-amber-700',
-  ADHD: 'bg-lumi-100 text-lumi-700',
-  AUTISM: 'bg-purple-100 text-purple-700',
-  ESL: 'bg-green-100 text-green-700',
-  VISUAL: 'bg-red-100 text-red-700',
-  HEARING: 'bg-teal-100 text-teal-700',
-};
+interface Lesson {
+  id: string;
+  title: string;
+  status: string;
+  createdAt: string;
+  _count: { adaptations: number };
+}
 
+const STATUS_COLORS: Record<string, string> = {
+  UPLOADED: 'bg-yellow-100 text-yellow-700',
+  EXTRACTING: 'bg-lumi-100 text-lumi-700',
+  EXTRACTED: 'bg-green-100 text-green-700',
+  ADAPTING: 'bg-purple-100 text-purple-700',
+  ADAPTED: 'bg-indigo-100 text-indigo-700',
+  DISTRIBUTED: 'bg-emerald-100 text-emerald-700',
+};
 
 export function ClassDetailPage() {
   const { id } = useParams<{ id: string }>();
   const [cls, setCls] = useState<ClassDetail | null>(null);
+  const [lessons, setLessons] = useState<Lesson[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [saving, setSaving] = useState(false);
-  const [importing, setImporting] = useState(false);
-  const [importResult, setImportResult] = useState<{ imported: number; errors: string[] } | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [editingClass, setEditingClass] = useState(false);
   const [classForm, setClassForm] = useState({ name: '', grade: '', subject: '' });
 
@@ -63,10 +65,21 @@ export function ClassDetailPage() {
   const [assignSearch, setAssignSearch] = useState('');
   const [assigning, setAssigning] = useState(false);
 
-  const loadClass = async () => {
+  // Lesson upload state
+  const [showLessonForm, setShowLessonForm] = useState(false);
+  const [lessonTab, setLessonTab] = useState<'upload' | 'paste'>('upload');
+  const [uploading, setUploading] = useState(false);
+  const [pasteForm, setPasteForm] = useState({ title: '', text: '' });
+  const lessonFileRef = useRef<HTMLInputElement>(null);
+
+  const loadAll = async () => {
     try {
-      const data = await api.get(`/classes/${id}`);
-      setCls(data);
+      const [classData, lessonsData] = await Promise.all([
+        api.get(`/classes/${id}`),
+        api.get(`/classes/${id}/lessons`),
+      ]);
+      setCls(classData);
+      setLessons(lessonsData);
     } catch (e: any) {
       setError(e.message);
     } finally {
@@ -75,7 +88,7 @@ export function ClassDetailPage() {
   };
 
   useEffect(() => {
-    loadClass();
+    loadAll();
   }, [id]);
 
   const loadAllStudents = async () => {
@@ -98,7 +111,7 @@ export function ClassDetailPage() {
     setError('');
     try {
       await api.post(`/classes/${id}/students/${studentId}/assign`);
-      await loadClass();
+      await loadAll();
       await loadAllStudents();
     } catch (e: any) {
       setError(e.message);
@@ -107,81 +120,69 @@ export function ClassDetailPage() {
     }
   };
 
-  const handleUnassignStudent = async (studentId: string, name: string) => {
-    if (!confirm(`Remove "${name}" from this class?`)) return;
-    try {
-      await api.delete(`/classes/${id}/students/${studentId}/unassign`);
-      if (selectedStudent?.id === studentId) setSelectedStudent(null);
-      await loadClass();
-    } catch (e: any) {
-      setError(e.message);
-    }
-  };
-
-  const handleCsvImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setImporting(true);
-    setImportResult(null);
-    setError('');
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
-      const res = await fetch(`/api/classes/${id}/students/import`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${localStorage.getItem('accessToken')}` },
-        body: formData,
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Import failed');
-      setImportResult(data);
-      await loadClass();
-    } catch (e: any) {
-      setError(e.message);
-    } finally {
-      setImporting(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
-    }
-  };
-
-  const handleAssignProfile = async (studentId: string, profileType: string) => {
-    try {
-      await api.post(`/students/${studentId}/profiles`, { profileType });
-      await loadClass();
-      const updated = (await api.get(`/classes/${id}`)) as ClassDetail;
-      setCls(updated);
-      const found = updated.students.find((cs) => cs.student.id === studentId);
-      setSelectedStudent(found?.student || null);
-    } catch (e: any) {
-      setError(e.message);
-    }
-  };
-
-  const handleRemoveProfile = async (studentId: string, profileType: string) => {
-    try {
-      await api.delete(`/students/${studentId}/profiles/${profileType}`);
-      await loadClass();
-      const updated = (await api.get(`/classes/${id}`)) as ClassDetail;
-      setCls(updated);
-      const found = updated.students.find((cs) => cs.student.id === studentId);
-      setSelectedStudent(found?.student || null);
-    } catch (e: any) {
-      setError(e.message);
-    }
-  };
-
-
   const handleUpdateClass = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     try {
       await api.patch(`/classes/${id}`, classForm);
       setEditingClass(false);
-      await loadClass();
+      await loadAll();
     } catch (e: any) {
       setError(e.message);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleLessonUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setError('');
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('classId', id!);
+      const res = await fetch('/api/lessons/upload', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${localStorage.getItem('accessToken')}` },
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Upload failed');
+      setShowLessonForm(false);
+      await loadAll();
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setUploading(false);
+      if (lessonFileRef.current) lessonFileRef.current.value = '';
+    }
+  };
+
+  const handleLessonPaste = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setUploading(true);
+    setError('');
+    try {
+      await api.post('/lessons/text', { classId: id, ...pasteForm });
+      setPasteForm({ title: '', text: '' });
+      setShowLessonForm(false);
+      await loadAll();
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleDeleteLesson = async (lessonId: string, title: string) => {
+    if (!confirm(`Delete lesson "${title}"?`)) return;
+    try {
+      await api.delete(`/lessons/${lessonId}`);
+      await loadAll();
+    } catch (e: any) {
+      setError(e.message);
     }
   };
 
@@ -196,9 +197,6 @@ export function ClassDetailPage() {
       s.studentCode.toLowerCase().includes(q)
     );
   });
-
-  // Extract actual student objects from class data
-  const students = cls?.students.map((cs) => cs.student) || [];
 
   if (loading) {
     return (
@@ -255,7 +253,7 @@ export function ClassDetailPage() {
               <>
                 <h2 className="text-2xl font-semibold text-gray-900">{cls.name}</h2>
                 <p className="text-gray-500">
-                  Grade {cls.grade} &middot; {cls.subject} &middot; {students.length} students
+                  Grade {cls.grade} &middot; {cls.subject} &middot; {cls.students.length} students &middot; {lessons.length} lessons
                   <button
                     onClick={() => {
                       setClassForm({ name: cls.name, grade: cls.grade, subject: cls.subject });
@@ -271,58 +269,29 @@ export function ClassDetailPage() {
           </div>
           <div className="flex gap-2">
             <Link
-              to={`/app/classes/${id}/lessons`}
-              className="border border-gray-300 text-gray-700 px-4 py-2 rounded-xl text-sm font-medium hover:bg-gray-50 transition"
-            >
-              Lessons {cls._count.lessons > 0 && `(${cls._count.lessons})`}
-            </Link>
-            <Link
               to={`/app/classes/${id}/analytics`}
               className="border border-gray-300 text-gray-700 px-4 py-2 rounded-xl text-sm font-medium hover:bg-gray-50 transition"
             >
               Analytics
             </Link>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".csv"
-              onChange={handleCsvImport}
-              className="hidden"
-            />
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              disabled={importing}
-              className="border border-gray-300 text-gray-700 px-4 py-2 rounded-xl text-sm font-medium hover:bg-gray-50 transition"
-            >
-              {importing ? 'Importing...' : 'Import CSV'}
-            </button>
             <button
               onClick={handleOpenAssignPicker}
-              className="flex items-center gap-1.5 bg-lumi-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-lumi-600 transition"
+              className="flex items-center gap-1.5 border border-gray-300 text-gray-700 px-4 py-2 rounded-xl text-sm font-medium hover:bg-gray-50 transition"
             >
               <UserPlus className="size-4" />
               Assign Student
+            </button>
+            <button
+              onClick={() => setShowLessonForm((v) => !v)}
+              className="bg-lumi-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-lumi-600 transition"
+            >
+              {showLessonForm ? 'Cancel' : '+ New Lesson'}
             </button>
           </div>
         </div>
       </div>
 
-      {error && (
-        <div className="bg-red-50 text-red-600 text-sm p-3 rounded-xl mb-4">{error}</div>
-      )}
-
-      {importResult && (
-        <div className="bg-lumi-50 text-lumi-700 text-sm p-3 rounded-xl mb-4">
-          <p>Imported {importResult.imported} students.</p>
-          {importResult.errors.length > 0 && (
-            <ul className="mt-1 list-disc list-inside text-red-600">
-              {importResult.errors.map((err, i) => (
-                <li key={i}>{err}</li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
+      {error && <div className="bg-red-50 text-red-600 text-sm p-3 rounded-xl mb-4">{error}</div>}
 
       {/* Assign student picker */}
       {showAssignPicker && (
@@ -334,7 +303,7 @@ export function ClassDetailPage() {
             </button>
           </div>
           <div className="relative mb-3">
-            <Search className="absolute left-3 top-1/2 -transtone-y-1/2 size-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-gray-400" />
             <input
               value={assignSearch}
               onChange={(e) => setAssignSearch(e.target.value)}
@@ -374,146 +343,125 @@ export function ClassDetailPage() {
         </div>
       )}
 
-      {/* Content: student table + detail panel */}
-      <div className="flex gap-6">
-        {/* Student roster */}
-        <div className={`${selectedStudent ? 'w-2/3' : 'w-full'} transition-all`}>
-          {students.length === 0 ? (
-            <div className="bg-white rounded-xl shadow-sm border p-8 text-center text-gray-500">
-              <p>No students yet. Assign existing students or import a CSV file.</p>
-              <p className="text-xs mt-2 text-gray-400">
-                CSV columns: firstName, lastName, studentCode, pin (optional), l1Language (optional)
-              </p>
+      {/* Lesson upload form */}
+      {showLessonForm && (
+        <div className="bg-white rounded-xl shadow-sm border p-6 mb-6">
+          <div className="flex gap-2 mb-4">
+            <button onClick={() => setLessonTab('upload')} className={`px-3 py-1.5 rounded-xl text-sm font-medium ${lessonTab === 'upload' ? 'bg-lumi-100 text-lumi-700' : 'text-gray-600 hover:bg-gray-100'}`}>
+              Upload File
+            </button>
+            <button onClick={() => setLessonTab('paste')} className={`px-3 py-1.5 rounded-xl text-sm font-medium ${lessonTab === 'paste' ? 'bg-lumi-100 text-lumi-700' : 'text-gray-600 hover:bg-gray-100'}`}>
+              Paste Text
+            </button>
+          </div>
+
+          {lessonTab === 'upload' ? (
+            <div>
+              <input
+                ref={lessonFileRef}
+                type="file"
+                accept=".pdf,.doc,.docx,.rtf,.odt,.ppt,.pptx,.xls,.xlsx,.csv,.tsv,.txt,.md,.html,.json,.xml,.jpg,.jpeg,.png"
+                onChange={handleLessonUpload}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => lessonFileRef.current?.click()}
+                disabled={uploading}
+                className="w-full border-2 border-dashed border-gray-300 rounded-xl p-12 text-center cursor-pointer hover:border-lumi-400 hover:bg-lumi-50 transition disabled:opacity-50"
+              >
+                {uploading ? (
+                  <div className="flex flex-col items-center gap-2">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-lumi-500" />
+                    <p className="text-gray-600">Uploading and extracting…</p>
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-gray-600 text-lg font-medium">Drop a file here or click to upload</p>
+                    <p className="text-gray-400 text-sm mt-1">PDF, DOC/DOCX, PPT/PPTX, XLS/XLSX, TXT, image, etc.</p>
+                  </>
+                )}
+              </button>
             </div>
           ) : (
-            <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
-              <table className="w-full text-sm">
-                <thead className="bg-gray-50 border-b">
-                  <tr>
-                    <th scope="col" className="text-left px-4 py-3 font-medium text-gray-600">Name</th>
-                    <th scope="col" className="text-left px-4 py-3 font-medium text-gray-600">Code</th>
-                    <th scope="col" className="text-left px-4 py-3 font-medium text-gray-600">Profiles</th>
-                    <th scope="col" className="text-left px-4 py-3 font-medium text-gray-600">L1</th>
-                    <th scope="col" className="px-4 py-3"></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {students.map((student) => (
-                    <tr
-                      key={student.id}
-                      className={`hover:bg-gray-50 cursor-pointer transition ${
-                        selectedStudent?.id === student.id ? 'bg-lumi-50' : ''
-                      }`}
-                      onClick={() => setSelectedStudent(student)}
-                    >
-                      <td className="px-4 py-3 font-medium text-gray-900">
-                        {student.firstName} {student.lastName}
-                      </td>
-                      <td className="px-4 py-3 text-gray-500 font-mono text-xs">
-                        {student.studentCode}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex gap-1 flex-wrap">
-                          {student.profiles.map((p) => (
-                            <span
-                              key={p.profile.type}
-                              className={`text-xs px-2 py-0.5 rounded-full ${PROFILE_COLORS[p.profile.type] || 'bg-gray-100 text-gray-600'}`}
-                            >
-                              {p.profile.type}
-                            </span>
-                          ))}
-                          {student.profiles.length === 0 && (
-                            <span className="text-xs text-gray-400">None</span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-gray-500 text-xs">
-                        English
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleUnassignStudent(student.id, `${student.firstName} ${student.lastName}`);
-                          }}
-                          className="text-gray-400 hover:text-red-500 text-xs"
-                        >
-                          Unassign
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <form onSubmit={handleLessonPaste} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Lesson Title</label>
+                <input
+                  value={pasteForm.title}
+                  onChange={(e) => setPasteForm((f) => ({ ...f, title: e.target.value }))}
+                  className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-lumi-500 outline-none"
+                  placeholder="e.g. Photosynthesis"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Lesson Content</label>
+                <textarea
+                  value={pasteForm.text}
+                  onChange={(e) => setPasteForm((f) => ({ ...f, text: e.target.value }))}
+                  className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-lumi-500 outline-none h-48 font-mono text-sm"
+                  placeholder="Paste your lesson text here..."
+                  required
+                />
+              </div>
+              <button type="submit" disabled={uploading} className="bg-lumi-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-lumi-600 disabled:opacity-50 transition">
+                {uploading ? 'Creating…' : 'Create Lesson'}
+              </button>
+            </form>
           )}
         </div>
+      )}
 
-        {/* Student detail panel */}
-        {selectedStudent && (
-          <div className="w-1/3">
-            <div className="bg-white rounded-xl shadow-sm border p-5 sticky top-4">
-              <div className="flex justify-between items-start mb-4">
-                <div>
-                  <h3 className="font-semibold text-gray-900">
-                    {selectedStudent.firstName} {selectedStudent.lastName}
-                  </h3>
-                  <p className="text-sm text-gray-500 font-mono">{selectedStudent.studentCode}</p>
+      {/* Lessons list */}
+      <div className="space-y-3">
+        {lessons.length === 0 ? (
+          <div className="bg-white rounded-xl shadow-sm border p-8 text-center text-gray-500">
+            <p className="text-lg">No lessons yet</p>
+            <p className="mt-1 text-sm">Click "+ New Lesson" to upload your first lesson and adapt it for your students.</p>
+          </div>
+        ) : (
+          lessons.map((lesson) => (
+            <div key={lesson.id} className="bg-white rounded-xl shadow-sm border p-5 flex justify-between items-center hover:shadow-md transition">
+              <div className="flex-1 min-w-0">
+                <Link to={`/app/lessons/${lesson.id}`} className="text-lg font-medium text-gray-900 hover:text-lumi-600 transition">
+                  {lesson.title}
+                </Link>
+                <div className="flex items-center gap-3 mt-1">
+                  <span className={`text-xs px-2 py-0.5 rounded-full ${STATUS_COLORS[lesson.status] || 'bg-gray-100'}`}>
+                    {lesson.status}
+                  </span>
+                  <span className="text-xs text-gray-400">
+                    {new Date(lesson.createdAt).toLocaleDateString()}
+                  </span>
+                  <span className="text-xs text-gray-400">
+                    {lesson._count.adaptations} adaptation{lesson._count.adaptations === 1 ? '' : 's'}
+                  </span>
                 </div>
-                <button
-                  onClick={() => setSelectedStudent(null)}
-                  className="text-gray-400 hover:text-gray-600"
+              </div>
+              <div className="flex items-center gap-2">
+                <Link
+                  to={`/app/lessons/${lesson.id}`}
+                  className="text-sm border border-gray-300 text-gray-700 px-3 py-1.5 rounded-xl hover:bg-gray-50 transition"
                 >
-                  <X className="size-5" />
+                  View / Edit
+                </Link>
+                <Link
+                  to={`/app/lessons/${lesson.id}/adapt`}
+                  className="text-sm bg-lumi-500 text-white px-3 py-1.5 rounded-xl hover:bg-lumi-600 transition"
+                >
+                  Adapt
+                </Link>
+                <button
+                  onClick={() => handleDeleteLesson(lesson.id, lesson.title)}
+                  className="text-gray-400 hover:text-red-500 p-1.5"
+                  aria-label={`Delete ${lesson.title}`}
+                >
+                  <Trash2 className="size-4" />
                 </button>
               </div>
-
-              {/* L1 Language (locked to English) */}
-              <div className="mb-5">
-                <label className="block text-sm font-medium text-gray-700 mb-1">L1 Language</label>
-                <p className="w-full px-3 py-2 border rounded-xl text-sm bg-gray-50 text-gray-600">English</p>
-              </div>
-
-              {/* Learner Profiles */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Learner Profiles</label>
-                <div className="space-y-2">
-                  {PROFILE_TYPES.map((type) => {
-                    const assigned = selectedStudent.profiles.find((p) => p.profile.type === type);
-                    return (
-                      <div
-                        key={type}
-                        className={`flex items-center justify-between px-3 py-2 rounded-xl border text-sm ${
-                          assigned ? 'border-lumi-200 bg-lumi-50' : 'border-gray-200'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className={`size-2 rounded-full ${assigned ? 'bg-lumi-500' : 'bg-gray-300'}`} />
-                          <span className={assigned ? 'text-gray-900 font-medium' : 'text-gray-500'}>
-                            {type}
-                          </span>
-                        </div>
-                        <button
-                          onClick={() =>
-                            assigned
-                              ? handleRemoveProfile(selectedStudent.id, type)
-                              : handleAssignProfile(selectedStudent.id, type)
-                          }
-                          className={`text-xs px-2 py-1 rounded ${
-                            assigned
-                              ? 'text-red-600 hover:bg-red-50'
-                              : 'text-lumi-600 hover:bg-lumi-100'
-                          }`}
-                        >
-                          {assigned ? 'Remove' : 'Assign'}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
             </div>
-          </div>
+          ))
         )}
       </div>
     </div>

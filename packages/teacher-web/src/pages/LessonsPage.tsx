@@ -129,12 +129,12 @@ export function LessonsPage() {
 
           {tab === 'upload' ? (
             <div>
-              <input ref={fileRef} type="file" accept=".pdf,.docx,.txt" onChange={handleFileUpload} className="hidden" />
+              <input ref={fileRef} type="file" accept=".pdf,.doc,.docx,.rtf,.odt,.ppt,.pptx,.xls,.xlsx,.csv,.tsv,.txt,.md,.html,.json,.xml,.jpg,.jpeg,.png" onChange={handleFileUpload} className="hidden" />
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 className="w-full border-2 border-dashed border-gray-300 rounded-xl p-12 text-center cursor-pointer hover:border-lumi-400 hover:bg-lumi-50 transition"
-                aria-label="Upload a file — PDF, DOCX, or TXT"
+                aria-label="Upload a lesson file — PDF, DOCX, PPTX, XLSX, image, or other"
               >
                 {uploading ? (
                   <div className="flex flex-col items-center gap-2">

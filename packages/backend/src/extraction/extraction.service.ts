@@ -25,9 +25,48 @@ export class ExtractionService {
       case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
         return this.extractDocx(buffer, originalName);
       case 'text/plain':
+      case 'text/markdown':
+      case 'text/csv':
+      case 'text/tab-separated-values':
+      case 'application/json':
+      case 'text/html':
+      case 'text/xml':
         return this.extractText(buffer, originalName);
       default:
         throw new BadRequestException(`Unsupported file type: ${mimeType}`);
+    }
+  }
+
+  /**
+   * Best-effort extraction. Returns a placeholder canonical for types we can't
+   * parse locally — the actual file will still be sent to the LLM at adapt time.
+   */
+  async tryExtract(
+    buffer: Buffer,
+    mimeType: string,
+    originalName: string,
+  ): Promise<{ canonical: CanonicalLesson; extractionFailed: boolean; error?: string }> {
+    try {
+      return { canonical: await this.extract(buffer, mimeType, originalName), extractionFailed: false };
+    } catch (err: any) {
+      const title = originalName.replace(/\.[^/.]+$/, '').replace(/[_-]/g, ' ');
+      return {
+        canonical: {
+          title,
+          sections: [
+            {
+              heading: '',
+              paragraphs: [
+                `Preview unavailable — local extraction could not parse this ${mimeType} file. The original file is stored and will be read directly by the AI when you adapt this lesson.`,
+              ],
+              images: [],
+              lists: [],
+            },
+          ],
+        },
+        extractionFailed: true,
+        error: String(err.message || err).slice(0, 300),
+      };
     }
   }
 
@@ -35,10 +74,24 @@ export class ExtractionService {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { PDFParse } = require('pdf-parse');
     const parser = new PDFParse({ data: buffer });
-    // Use internal API to extract text
-    const info = await parser.getInfo();
-    const textResult = await parser.getText();
-    const text = typeof textResult === 'string' ? textResult : String(textResult);
+    const result: any = await parser.getText();
+
+    // pdf-parse v2 returns an object — pull text out of every shape we've seen
+    const text = typeof result === 'string'
+      ? result
+      : typeof result?.text === 'string'
+      ? result.text
+      : Array.isArray(result?.pages)
+      ? result.pages.map((p: any) => p?.text ?? '').join('\n\n')
+      : Array.isArray(result?.text)
+      ? result.text.join('\n\n')
+      : '';
+
+    if (!text.trim()) {
+      this.logger.warn(`PDF extraction produced no text. Result keys: ${Object.keys(result || {}).join(', ')}`);
+      throw new BadRequestException('Could not extract text from this PDF. Try DOCX or paste-text.');
+    }
+
     return this.textToCanonical(text, name);
   }
 
