@@ -56,7 +56,7 @@ The system has **three sides** connected through a central API:
         │         │  │  MinIO  │  │ APIs     │
         │- Users  │  │         │  │          │
         │- Classes│  │- Files  │  │- OpenAI  │
-        │- Profs  │  │- Audio  │  │- WhisperX│
+        │- Profs  │  │- Audio  │  │-ElevenLab│
         │- Adapts │  │- PDFs   │  │          │
         └─────────┘  └─────────┘  └──────────┘
 ```
@@ -71,7 +71,7 @@ The system has **three sides** connected through a central API:
 - **ORM:** Prisma 5.x
 - **Auth:** Passport + JWT (access + refresh tokens)
 - **File Storage:** MinIO (S3-compatible, runs in Docker) — swappable for AWS S3 in prod
-- **Queue:** BullMQ + Redis (for async LLM/TTS jobs)
+- **File Processing:** Synchronous extraction (PDF, DOCX, TXT)
 - **Validation:** class-validator + class-transformer
 - **Docs:** Swagger/OpenAPI auto-generated
 
@@ -89,7 +89,7 @@ The system has **three sides** connected through a central API:
 - **OCR:** Tesseract.js (client or worker-side, free)
 
 ### Infrastructure
-- **Local dev:** Docker Compose (postgres, redis, minio, backend, teacher-web, student-web)
+- **Local dev:** Docker Compose (postgres, minio, backend, teacher-web, student-web)
 - **Production (future):** Any VPS or Railway/Render — keep it swappable
 
 ### Project Structure (monorepo)
@@ -113,11 +113,10 @@ learnbridge/
 │   │   │   ├── profiles/
 │   │   │   ├── lessons/
 │   │   │   ├── adaptations/
-│   │   │   ├── llm/              # Claude integration
+│   │   │   ├── llm/              # OpenAI GPT-4o integration
 │   │   │   ├── tts/              # ElevenLabs integration
 │   │   │   ├── extraction/       # PDF/DOCX parsing
 │   │   │   ├── storage/          # MinIO abstraction
-│   │   │   ├── queue/            # BullMQ jobs
 │   │   │   └── common/
 │   │   ├── prisma/
 │   │   │   ├── schema.prisma
@@ -138,10 +137,6 @@ learnbridge/
 │       │   ├── types/
 │       │   └── constants/
 │       └── package.json
-│   └── whisperx-sidecar/             # WhisperX alignment API
-│       ├── main.py
-│       ├── requirements.txt
-│       └── Dockerfile
 └── prompts/                      # Profile adaptation prompts
     ├── dyslexia.md
     ├── adhd.md
@@ -390,11 +385,10 @@ Each profile defines: **rationale**, **content transformation rules**, **visual/
 - Triggers TTS job if profile requires audio
 
 **TTS pipeline**
-- Queued via BullMQ
 - Calls ElevenLabs TTS with profile-specific voice
+- ElevenLabs returns audio + character-level timestamps in one call
 - Stores audio files in MinIO
-- Returns signed URL to frontend
-- Enqueues WhisperX alignment job for word-level timestamps
+- Converts character timestamps to word-level alignment
 - Stores alignment data on Adaptation record
 
 **Analytics**
@@ -522,8 +516,8 @@ Admin / audit
 
 **Tasks:**
 1. Initialize monorepo structure (`packages/backend`, `packages/teacher-web`, `packages/student-web`, `packages/shared`)
-2. Set up `docker-compose.yml` with: postgres, redis, minio, backend, teacher-web, student-web
-3. Create NestJS backend skeleton with health check endpoint (`GET /health` returns `{status: 'ok', services: {db, redis, minio}}`)
+2. Set up `docker-compose.yml` with: postgres, minio, backend, teacher-web, student-web
+3. Create NestJS backend skeleton with health check endpoint (`GET /health` returns `{status: 'ok', services: {db, minio}}`)
 4. Create Vite + React skeletons for both teacher-web (port 5173) and student-web (port 5174) with Tailwind configured
 5. Set up `shared` package with basic types export
 6. Create `.env.example` with every needed variable documented
@@ -580,7 +574,7 @@ Admin / audit
 2. Backend: `ExtractionModule` with handlers for PDF (pdf-parse), DOCX (mammoth), TXT, image (Tesseract worker)
 3. Normalize all outputs to canonical JSON: `{title, sections: [{heading, paragraphs[], images[], lists[]}]}`
 4. Backend: `LessonsModule` with upload endpoint (multipart), text-paste endpoint, get endpoint, extraction-preview endpoint, extraction-edit endpoint
-5. Queue extraction as BullMQ job (large files shouldn't block request)
+5. Run extraction synchronously (move to background processing in future)
 6. Teacher-web: Upload page with drag-drop zone, paste-text tab, file-type validation
 7. Teacher-web: Extraction preview page — shows parsed content with ability to edit before adaptation
 
@@ -598,9 +592,9 @@ Admin / audit
    - Gives transformation rules
    - Specifies strict output JSON schema
    - Includes 1-2 few-shot examples
-2. Backend: `LlmModule` wrapping Google GenAI SDK (`@google/genai`) with retry/error handling, supporting both AI Studio and Vertex AI backends via env flag
+2. Backend: `LlmModule` wrapping OpenAI SDK (`openai`) with retry/error handling, JSON mode, token usage tracking
 3. Backend: `AdaptationsModule` — receives lesson + profile, runs LLM, validates response, stores
-4. Queue adaptations as BullMQ jobs (parallel across profiles)
+4. Run adaptations sequentially per profile (move to background processing in future)
 5. Progress tracking: frontend can poll or subscribe for completion
 6. Schema validation on LLM output (Zod) — if invalid, retry once with error feedback in prompt
 6b. Use OpenAI's `response_format: { type: 'json_object' }` for structured output enforcement, with Zod as safety net
@@ -637,15 +631,13 @@ Admin / audit
 **Goal:** Audio narration works for profiles that need it (dyslexia, visual impairment, ESL).
 
 **Tasks:**
-1. Backend: `TtsModule` wrapping ElevenLabs TTS (eleven_multilingual_v2) with profile-specific voices and built-in character-level timestamps
-2. Voice config per profile (Kore/Puck/Charon/Aoede/Iapetus per profile type), style prompts for pacing/tone
-3. Multilingual support for ESL (L1 audio for key terms)
-4. Audio generation queued after adaptation complete (BullMQ)
-4b. Stand up WhisperX sidecar in docker-compose.yml with FastAPI wrapper exposing POST /align
-4c. Implement AlignmentModule that calls WhisperX sidecar post-TTS and stores audioAlignment on Adaptation, with proportional-timing fallback
-5. Store audio in MinIO, return signed URL
-6. Student-web: audio player component with play/pause/speed controls
-7. Word-level highlighting sync driven by WhisperX forced-alignment timestamps (audioAlignment JSON on Adaptation record) with sub-100ms accuracy
+1. Backend: `TtsModule` wrapping ElevenLabs TTS (eleven_multilingual_v2) with profile-specific voices
+2. Voice config per profile (Sarah/Liam/Chris/Alice/Daniel), auto-generated per adaptation
+3. ElevenLabs returns audio + character-level timestamps in one API call — no separate alignment step
+4. Audio generation runs inline after adaptation (auto-triggered, TTS failure non-blocking)
+5. Store audio MP3 in MinIO, serve via authenticated proxy endpoint
+6. Student-web: claymorphism audio player with play/pause/speed controls
+7. Word-level highlighting driven by ElevenLabs character-to-word timestamp conversion
 
 **Deliverable:** Dyslexia student hits play → hears ElevenLabs TTS narration with words highlighting as spoken, driven by built-in character-level timestamps. ESL student hears English with word-synced highlighting.
 

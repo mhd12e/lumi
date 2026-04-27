@@ -88,8 +88,8 @@
 ## Key Points to Emphasize for Judges
 
 - **Innovation (25%)**: 6 research-backed learner profiles with distinct UI themes and content transformations
-- **Technical Execution (25%)**: Full-stack NestJS + React + GPT-4o + WhisperX, Docker Compose, 49 API endpoints
-- **Creative Tool Use (20%)**: GPT-4o for both LLM adaptation AND TTS, WhisperX for word-level alignment, structured JSON output
+- **Technical Execution (25%)**: Full-stack NestJS + React + GPT-4o + ElevenLabs, Docker Compose, 49 API endpoints
+- **Creative Tool Use (20%)**: GPT-4o for LLM adaptation, ElevenLabs for TTS with word-level highlighting, structured JSON output
 - **Ethics (20%)**: Human-in-the-loop, full audit trail, GDPR compliance, bias monitoring, no training on student data
 - **Presentation (10%)**: Live end-to-end demo, real AI-generated content, installable PWA
 

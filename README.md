@@ -22,25 +22,13 @@ cd LearnBridge
 
 # 2. Copy environment variables
 cp .env.example .env
+# Edit .env — set OPENAI_API_KEY and ELEVENLABS_API_KEY
 
 # 3. Start all services
 docker compose up --build
 
 # 4. Verify everything is running
 curl http://localhost:3000/health
-```
-
-You should see:
-
-```json
-{
-  "status": "ok",
-  "services": {
-    "db": "connected",
-    "redis": "connected",
-    "minio": "connected"
-  }
-}
 ```
 
 ### Access Points
@@ -53,7 +41,12 @@ You should see:
 | Teacher Portal  | http://localhost:5173         |
 | Student Portal  | http://localhost:5174         |
 | MinIO Console   | http://localhost:9001         |
-| WhisperX Sidecar| http://localhost:8000/health  |
+
+### First-Time Setup
+
+1. Open the Teacher Portal at http://localhost:5173
+2. You'll be redirected to `/app/setup` — create your admin account and school
+3. Create classes, add students, upload lessons, and adapt them
 
 ### Development Mode
 
@@ -82,31 +75,33 @@ npm -w packages/teacher-web run dev
 npm -w packages/student-web run dev
 ```
 
-Requires local PostgreSQL, Redis, and MinIO instances running.
+Requires local PostgreSQL and MinIO instances running.
 
-### OpenAI API Setup
+### API Keys
 
-LearnBridge uses OpenAI (GPT-4o) for content adaptation. Set `OPENAI_API_KEY` in `.env` with your API key from [platform.openai.com](https://platform.openai.com). Optionally set `OPENAI_MODEL` to use a different model (default: `gpt-4o`).
+| Service | Env Variable | Purpose | Get it from |
+|---------|-------------|---------|-------------|
+| OpenAI | `OPENAI_API_KEY` | Content adaptation (GPT-4o) | [platform.openai.com](https://platform.openai.com) |
+| ElevenLabs | `ELEVENLABS_API_KEY` | Text-to-speech with word timestamps | [elevenlabs.io](https://elevenlabs.io) |
 
 ## Project Structure
 
 ```
 LearnBridge/
-├── docker-compose.yml          # Production-like Docker setup
-├── docker-compose.dev.yml      # Development with hot-reload
+├── docker-compose.yml          # Docker setup
 ├── .env.example                # Environment variable template
 ├── packages/
 │   ├── backend/                # NestJS API server
 │   ├── teacher-web/            # React teacher portal (Vite)
 │   ├── student-web/            # React student portal (Vite PWA)
-│   ├── shared/                 # Shared types and constants
-│   └── whisperx-sidecar/       # WhisperX alignment API (Python)
-└── prompts/                    # LLM adaptation prompt templates
+│   └── shared/                 # Shared types and constants
+└── prompts/                    # LLM adaptation prompt templates (6 profiles)
 ```
 
 ## Tech Stack
 
-- **Backend:** NestJS, Prisma, PostgreSQL, Redis, BullMQ, MinIO
-- **Frontend:** React 18, Vite, Tailwind CSS, TanStack Query, Zustand
-- **AI:** OpenAI GPT-4o (content adaptation), ElevenLabs (TTS with word-level timestamps), Tesseract.js OCR
-- **Infrastructure:** Docker Compose
+- **Backend:** NestJS 10, Prisma 5, PostgreSQL 16, MinIO (S3-compatible storage)
+- **Frontend:** React 18, Vite, Tailwind CSS, TanStack React Query, Zustand
+- **AI:** OpenAI GPT-4o (content adaptation), ElevenLabs (TTS with word-level timestamps)
+- **Auth:** JWT with bcrypt, dual login flows (teacher email/password, student code/PIN)
+- **Infrastructure:** Docker Compose, multi-stage builds
