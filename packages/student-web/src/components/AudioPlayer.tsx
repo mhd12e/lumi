@@ -144,7 +144,7 @@ export function AudioPlayer({ audioUrl, alignment, onWordHighlight }: AudioPlaye
             width: '20px',
             height: '20px',
             border: '2px solid transparent',
-            borderBottomColor: '#22c55e',
+            borderBottomColor: '#F97316',
             borderRadius: '50%',
             animation: 'spin 1s linear infinite',
           }}
@@ -204,7 +204,7 @@ export function AudioPlayer({ audioUrl, alignment, onWordHighlight }: AudioPlaye
               appearance: 'none',
               WebkitAppearance: 'none',
               cursor: 'pointer',
-              accentColor: '#22c55e',
+              accentColor: '#F97316',
               background: '#d5d0c8',
               border: '2px solid #c2bdb5',
             }}

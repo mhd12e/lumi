@@ -5,7 +5,7 @@ import { Flame, CheckCircle2, BookOpen, Activity, ArrowLeft } from 'lucide-react
 
 const EVENT_COLORS: Record<string, string> = {
   Opened: '#8b5cf6',
-  Completed: '#10b981',
+  Completed: '#FB923C',
   'Answered checkpoint': '#f59e0b',
   'Gave feedback': '#3b82f6',
 };
@@ -39,9 +39,9 @@ export function ProgressPage() {
       icon: <CheckCircle2 size={28} />,
       value: progress?.completed || 0,
       label: 'Lessons Done',
-      color: '#10b981',
+      color: '#FB923C',
       bg: '#d1fae5',
-      borderColor: '#6ee7b7',
+      borderColor: '#FDBA74',
     },
     {
       icon: <BookOpen size={28} />,
@@ -96,9 +96,9 @@ export function ProgressPage() {
           <div
             className="clay-lg p-6 mb-8 text-center"
             style={{
-              background: '#059669',
-              border: '2px solid #047857',
-              boxShadow: '6px 6px 0px #047857',
+              background: '#F97316',
+              border: '2px solid #EA580C',
+              boxShadow: '6px 6px 0px #EA580C',
               color: '#fff',
             }}
           >
@@ -112,7 +112,7 @@ export function ProgressPage() {
                 ? 'Great job keeping it up!'
                 : 'Nice start! Keep going!'}
             </p>
-            <p className="text-sm mt-2 font-semibold" style={{ color: '#bbf7d0' }}>
+            <p className="text-sm mt-2 font-semibold" style={{ color: '#FDBA74' }}>
               {progress.streak} day{progress.streak !== 1 ? 's' : ''} in a row
             </p>
           </div>
@@ -121,7 +121,7 @@ export function ProgressPage() {
         {/* Recent Activity */}
         <div className="clay-lg overflow-hidden">
           <div className="px-6 py-4 flex items-center gap-3" style={{ borderBottom: '2px solid #e5e7eb' }}>
-            <Activity size={20} className="text-green-600" />
+            <Activity size={20} className="text-lumi-600" />
             <h3 className="font-extrabold text-gray-900 text-lg">Recent Activity</h3>
           </div>
           {!progress?.recentActivity?.length ? (
@@ -159,7 +159,7 @@ export function ProgressPage() {
                         <p className="text-xs text-gray-500 font-medium">{activity.lessonTitle}</p>
                       </div>
                     </div>
-                    <span className="clay-sm px-3 py-1 rounded-lg text-xs text-gray-500 font-bold" style={{ background: '#faf8f5' }}>
+                    <span className="clay-sm px-3 py-1 rounded-lg text-xs text-gray-500 font-bold" style={{ background: '#FFFBF5' }}>
                       {new Date(activity.date).toLocaleDateString()}
                     </span>
                   </div>

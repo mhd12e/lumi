@@ -31,12 +31,11 @@ export function SetupPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-blue-50 flex items-center justify-center p-4">
+    <div className="min-h-dvh bg-lumi-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-xl shadow-lg p-8 w-full max-w-lg">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">
-            Learn<span className="text-blue-600">Bridge</span>
-          </h1>
+          <img src="/logo.png" alt="Lumi" className="h-12 w-12 rounded-lg mx-auto mb-3" />
+          <h1 className="text-3xl font-bold text-lumi-700">Lumi</h1>
           <p className="text-gray-500 mt-2">Initial Setup</p>
           <p className="text-sm text-gray-400 mt-1">Create your administrator account and school</p>
         </div>
@@ -47,15 +46,15 @@ export function SetupPage() {
             <div className="space-y-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-                <input type="text" value={form.name} onChange={update('name')} autoComplete="name" className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" required minLength={2} />
+                <input type="text" value={form.name} onChange={update('name')} autoComplete="name" className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lumi-500 focus:border-lumi-500 outline-none" required minLength={2} />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                <input type="email" value={form.email} onChange={update('email')} autoComplete="email" className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" required />
+                <input type="email" value={form.email} onChange={update('email')} autoComplete="email" className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lumi-500 focus:border-lumi-500 outline-none" required />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                <input type="password" value={form.password} onChange={update('password')} autoComplete="new-password" className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" required minLength={8} />
+                <input type="password" value={form.password} onChange={update('password')} autoComplete="new-password" className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lumi-500 focus:border-lumi-500 outline-none" required minLength={8} />
               </div>
             </div>
           </div>
@@ -65,11 +64,11 @@ export function SetupPage() {
             <div className="space-y-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">School Name</label>
-                <input type="text" value={form.schoolName} onChange={update('schoolName')} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="e.g. Al Noor International Academy" required />
+                <input type="text" value={form.schoolName} onChange={update('schoolName')} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lumi-500 focus:border-lumi-500 outline-none" placeholder="e.g. Al Noor International Academy" required />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">School Code</label>
-                <input type="text" value={form.schoolCode} onChange={update('schoolCode')} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="e.g. ALNOOR-2026" required />
+                <input type="text" value={form.schoolCode} onChange={update('schoolCode')} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lumi-500 focus:border-lumi-500 outline-none" placeholder="e.g. ALNOOR-2026" required />
                 <p className="text-xs text-gray-400 mt-1">A unique identifier for your school</p>
               </div>
             </div>
@@ -77,7 +76,7 @@ export function SetupPage() {
 
           {error && <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg">{error}</div>}
 
-          <button type="submit" disabled={loading} className="w-full bg-blue-600 text-white py-2.5 rounded-lg font-medium hover:bg-blue-700 disabled:opacity-50 transition">
+          <button type="submit" disabled={loading} className="w-full bg-lumi-500 text-white py-2.5 rounded-lg font-medium hover:bg-lumi-600 disabled:opacity-50 transition">
             {loading ? 'Setting up...' : 'Complete Setup'}
           </button>
         </form>

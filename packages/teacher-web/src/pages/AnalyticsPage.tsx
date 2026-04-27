@@ -39,7 +39,7 @@ export function AnalyticsPage() {
   }, [classId]);
 
   if (loading) {
-    return <div className="flex justify-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" role="status" aria-label="Loading" /></div>;
+    return <div className="flex justify-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-lumi-500" role="status" aria-label="Loading" /></div>;
   }
 
   if (error || !data) {
@@ -48,7 +48,7 @@ export function AnalyticsPage() {
 
   return (
     <div>
-      <Link to={`/app/classes/${classId}`} className="text-sm text-blue-600 hover:underline">&larr; Back to Class</Link>
+      <Link to={`/app/classes/${classId}`} className="text-sm text-lumi-600 hover:underline">&larr; Back to Class</Link>
       <h2 className="text-2xl font-semibold text-gray-900 mt-2 mb-1">{data.className} — Analytics</h2>
       <p className="text-sm text-gray-500 mb-6">Engagement and completion tracking</p>
 

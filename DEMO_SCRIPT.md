@@ -1,4 +1,4 @@
-# LearnBridge Demo Script (3 Minutes)
+# Lumi Demo Script (3 Minutes)
 
 ## Setup
 - Open two browser tabs: Teacher Portal (localhost:5173) and Student Portal (localhost:5174)
@@ -15,7 +15,7 @@
 
 ## Act 2: Teacher Uploads a Lesson (45 seconds)
 
-**In Teacher Portal (teacher1@learnbridge.demo / password123):**
+**In Teacher Portal (teacher1@lumi.demo / password123):**
 
 1. Show the dashboard — 3 classes, 20 students, lessons overview
 2. Navigate to **8A Science** class — show the student roster with profile badges
@@ -24,7 +24,7 @@
 5. Paste a short science paragraph about the water cycle
 6. Show the **extraction preview** — structured sections, headings, paragraphs
 
-**Say:** "Any teacher can upload a PDF, Word doc, or paste text. LearnBridge automatically structures the content."
+**Say:** "Any teacher can upload a PDF, Word doc, or paste text. Lumi automatically structures the content."
 
 ---
 
@@ -81,7 +81,7 @@
 
 ## Closing (10 seconds)
 
-**Say:** "LearnBridge: every lesson, adapted for every learner — automatically. Built for the Safe AI Cup 2026."
+**Say:** "Lumi: every lesson, adapted for every learner — automatically. Built for the Safe AI Cup 2026."
 
 ---
 
@@ -97,9 +97,9 @@
 
 | Portal   | Credential | Password/PIN |
 |----------|-----------|-------------|
-| Teacher  | teacher1@learnbridge.demo | password123 |
-| Admin    | teacher2@learnbridge.demo | password123 |
-| Teacher  | teacher3@learnbridge.demo | password123 |
+| Teacher  | teacher1@lumi.demo | password123 |
+| Admin    | teacher2@lumi.demo | password123 |
+| Teacher  | teacher3@lumi.demo | password123 |
 | Student  | STU-001 through STU-020   | PIN: 1234   |
 
 School code for registration: **DEMO-2026**

@@ -1,5 +1,5 @@
 {
-  "name": "@learnbridge/teacher-web",
+  "name": "@lumi/teacher-web",
   "version": "0.1.0",
   "private": true,
   "type": "module",

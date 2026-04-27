@@ -3,7 +3,7 @@ import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
 import { MinioService } from '../minio/minio.service';
-import { HealthCheckResponse } from '@learnbridge/shared';
+import { HealthCheckResponse } from '@lumi/shared';
 
 @ApiTags('Health')
 @Controller('health')

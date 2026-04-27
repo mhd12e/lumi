@@ -37,7 +37,7 @@ export function AppShell() {
   }, [pathname]);
 
   return (
-    <div className="min-h-dvh" style={{ background: '#faf8f5', fontFamily: 'Nunito, sans-serif' }}>
+    <div className="min-h-dvh" style={{ background: '#FFFBF5', fontFamily: 'Nunito, sans-serif' }}>
       <LoadingBar />
       <StudentNav />
       <Outlet />

@@ -31,6 +31,7 @@
 
 html {
   overflow-y: scroll;
+  color-scheme: light;
 }
 
 body {
@@ -38,14 +39,14 @@ body {
   font-family: 'Nunito', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #faf8f5;
+  background: #FFFBF5;
 }
 
 /* Claymorphism utilities */
 .clay {
   background: #fff;
-  border: 2px solid #d1d5db;
-  box-shadow: 6px 6px 0px #d1d5db, inset 0 2px 0 rgba(255,255,255,0.8);
+  border: 2px solid #FED7AA;
+  box-shadow: 6px 6px 0px #FED7AA, inset 0 2px 0 rgba(255,255,255,0.8);
   border-radius: 16px;
 }
 
@@ -58,14 +59,14 @@ body {
 
 .clay-lg {
   background: #fff;
-  border: 2px solid #d1d5db;
-  box-shadow: 8px 8px 0px #d1d5db, inset 0 2px 0 rgba(255,255,255,0.8);
+  border: 2px solid #FED7AA;
+  box-shadow: 8px 8px 0px #FED7AA, inset 0 2px 0 rgba(255,255,255,0.8);
   border-radius: 20px;
 }
 
 .clay-btn {
-  --clay-shadow: #d1d5db;
-  border: 2px solid #d1d5db;
+  --clay-shadow: #FED7AA;
+  border: 2px solid #FED7AA;
   box-shadow: 3px 3px 0px var(--clay-shadow);
   border-radius: 12px;
   transition: transform 0.1s, box-shadow 0.1s;
@@ -77,22 +78,22 @@ body {
 }
 
 .clay-green {
-  background: #059669;
-  border: 2px solid #047857;
-  box-shadow: 4px 4px 0px #047857;
+  background: #F97316;
+  border: 2px solid #EA580C;
+  box-shadow: 4px 4px 0px #EA580C;
   color: white;
   border-radius: 12px;
 }
 
 .clay-green:active {
   transform: translateY(2px);
-  box-shadow: 1px 1px 0px #047857;
+  box-shadow: 1px 1px 0px #EA580C;
 }
 
 /* Universal tactile press — add to any interactive element.
    Set --press-shadow-color to customize the shadow color (default: gray). */
 .clay-press {
-  --press-shadow-color: #d1d5db;
+  --press-shadow-color: #FED7AA;
   box-shadow: 3px 3px 0px var(--press-shadow-color);
   transition: transform 0.1s, box-shadow 0.1s;
 }
@@ -103,7 +104,7 @@ body {
 
 /* Green variant for primary actions */
 .clay-press-green {
-  --press-shadow-color: #047857;
+  --press-shadow-color: #EA580C;
   box-shadow: 3px 3px 0px var(--press-shadow-color);
   transition: transform 0.1s, box-shadow 0.1s;
 }
@@ -173,7 +174,7 @@ input[type="range"].clay-range::-moz-range-track {
 
 /* Focus visible styles for keyboard navigation */
 *:focus-visible {
-  outline: 3px solid #10b981;
+  outline: 3px solid #F97316;
   outline-offset: 2px;
 }
 

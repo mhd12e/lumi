@@ -116,12 +116,12 @@ export function AdaptationPage() {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" role="status" aria-label="Loading" /></div>;
+    return <div className="flex justify-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-lumi-500" role="status" aria-label="Loading" /></div>;
   }
 
   return (
     <div>
-      <Link to={`/app/lessons/${lessonId}`} className="text-sm text-blue-600 hover:underline">&larr; Back to Lesson</Link>
+      <Link to={`/app/lessons/${lessonId}`} className="text-sm text-lumi-600 hover:underline">&larr; Back to Lesson</Link>
       <h2 className="text-2xl font-semibold text-gray-900 mt-2 mb-1">{lesson?.title} — Adaptations</h2>
       <p className="text-sm text-gray-500 mb-6">Generate adapted versions for different learner profiles</p>
 
@@ -154,7 +154,7 @@ export function AdaptationPage() {
         <button
           onClick={handleAdapt}
           disabled={adapting || selectedProfiles.length === 0}
-          className="bg-blue-600 text-white px-6 py-2.5 rounded-lg font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+          className="bg-lumi-500 text-white px-6 py-2.5 rounded-lg font-medium hover:bg-lumi-600 disabled:opacity-50 disabled:cursor-not-allowed transition"
         >
           {adapting ? 'Adapting... (this may take a minute)' : `Adapt for ${selectedProfiles.length} Profile${selectedProfiles.length !== 1 ? 's' : ''}`}
         </button>
@@ -178,7 +178,7 @@ export function AdaptationPage() {
                     setEditContent(JSON.stringify(a.adaptedContent, null, 2));
                   }}
                   className={`bg-white rounded-xl shadow-sm border p-4 cursor-pointer hover:shadow-md transition ${
-                    selectedAdaptation?.id === a.id ? 'ring-2 ring-blue-500' : ''
+                    selectedAdaptation?.id === a.id ? 'ring-2 ring-lumi-500' : ''
                   }`}
                 >
                   <div className="flex justify-between items-center">
@@ -221,7 +221,7 @@ export function AdaptationPage() {
                     </button>
                   )}
                   {selectedAdaptation.status === 'APPROVED' && (
-                    <button onClick={() => handleDistribute(selectedAdaptation.id)} className="text-sm bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700">
+                    <button onClick={() => handleDistribute(selectedAdaptation.id)} className="text-sm bg-lumi-500 text-white px-3 py-1.5 rounded-lg hover:bg-lumi-600">
                       Distribute
                     </button>
                   )}
@@ -240,9 +240,9 @@ export function AdaptationPage() {
                   <textarea
                     value={editContent}
                     onChange={(e) => setEditContent(e.target.value)}
-                    className="w-full h-96 px-3 py-2 border rounded-lg font-mono text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                    className="w-full h-96 px-3 py-2 border rounded-lg font-mono text-sm focus:ring-2 focus:ring-lumi-500 outline-none"
                   />
-                  <button onClick={handleSaveEdit} className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700">
+                  <button onClick={handleSaveEdit} className="bg-lumi-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-lumi-600">
                     Save Changes
                   </button>
                 </div>
@@ -267,10 +267,10 @@ export function AdaptationPage() {
                         </div>
                       )}
                       {section.checkpoints?.length > 0 && (
-                        <div className="mt-3 bg-blue-50 rounded-lg p-3">
-                          <p className="text-xs font-medium text-blue-700 mb-1">Checkpoint</p>
+                        <div className="mt-3 bg-lumi-50 rounded-lg p-3">
+                          <p className="text-xs font-medium text-lumi-700 mb-1">Checkpoint</p>
                           {section.checkpoints.map((cp: any, ci: number) => (
-                            <div key={ci} className="text-xs text-blue-800">
+                            <div key={ci} className="text-xs text-lumi-800">
                               <p className="font-medium">{cp.question}</p>
                               <ul className="ml-4 mt-1">
                                 {cp.options?.map((opt: string, oi: number) => (

@@ -17,7 +17,7 @@ export function HomePage() {
       <main id="main-content" className="max-w-3xl mx-auto px-4 py-6">
         {/* Hero */}
         <div className="mb-8">
-          <p className="text-sm text-emerald-600 font-semibold mb-1">{greeting}</p>
+          <p className="text-sm text-lumi-600 font-semibold mb-1">{greeting}</p>
           <h2 className="text-3xl font-black text-gray-900 text-balance">
             {student?.firstName}
           </h2>
@@ -33,7 +33,7 @@ export function HomePage() {
             <p className="text-xs text-gray-500 font-semibold">Streak</p>
           </div>
           <div className="clay-sm p-4 text-center">
-            <CheckCircle2 size={24} className="mx-auto text-emerald-500 mb-1" />
+            <CheckCircle2 size={24} className="mx-auto text-lumi-500 mb-1" />
             <p className="text-2xl font-black text-gray-900 tabular-nums">
               {loadingProgress ? '--' : progress?.completed ?? 0}
             </p>
@@ -110,7 +110,7 @@ export function HomePage() {
                       </div>
                       <PrefetchLink
                         to={`/class/${cls.classId}`}
-                        className="clay-btn text-xs font-bold px-3 py-1.5 inline-flex items-center gap-1 text-emerald-700 bg-emerald-50 hover:bg-emerald-100"
+                        className="clay-btn text-xs font-bold px-3 py-1.5 inline-flex items-center gap-1 text-lumi-700 bg-lumi-50 hover:bg-lumi-100"
                       >
                         Enter Class <ArrowRight size={12} />
                       </PrefetchLink>
@@ -127,7 +127,7 @@ export function HomePage() {
                         style={{ background: '#e5e7eb', border: '1px solid #d1d5db' }}
                       >
                         <div
-                          className="h-full rounded-full bg-emerald-500 transition-all duration-700"
+                          className="h-full rounded-full bg-lumi-500 transition-all duration-700"
                           style={{ width: `${pct}%` }}
                         />
                       </div>

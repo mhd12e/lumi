@@ -42,8 +42,8 @@ async function bootstrap() {
   app.useGlobalFilters(new PrismaExceptionFilter());
 
   const config = new DocumentBuilder()
-    .setTitle('LearnBridge API')
-    .setDescription('Adaptive Learning Platform for Inclusive Education')
+    .setTitle('Lumi API')
+    .setDescription('Lumi — Adaptive Learning Platform')
     .setVersion('0.1.0')
     .addBearerAuth()
     .build();
@@ -52,6 +52,6 @@ async function bootstrap() {
 
   const port = process.env.PORT || 3000;
   await app.listen(port);
-  console.log(`LearnBridge API running on port ${port}`);
+  console.log(`Lumi API running on port ${port}`);
 }
 bootstrap();

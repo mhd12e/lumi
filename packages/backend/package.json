@@ -1,5 +1,5 @@
 {
-  "name": "@learnbridge/backend",
+  "name": "@lumi/backend",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -39,7 +39,7 @@
     "uuid": "^14.0.0"
   },
   "devDependencies": {
-    "@learnbridge/shared": "*",
+    "@lumi/shared": "*",
     "@nestjs/cli": "^10.3.0",
     "@nestjs/schematics": "^10.1.0",
     "@types/bcrypt": "^6.0.0",

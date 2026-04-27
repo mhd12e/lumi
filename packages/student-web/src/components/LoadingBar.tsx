@@ -46,11 +46,11 @@ export function LoadingBar() {
       style={{ opacity: visible ? 1 : 0, transition: 'opacity 0.2s' }}
     >
       <div
-        className="h-full bg-emerald-500"
+        className="h-full bg-lumi-500"
         style={{
           width: `${progress}%`,
           transition: progress === 100 ? 'width 0.15s ease-out' : 'width 0.3s ease-out',
-          boxShadow: '0 0 8px rgba(16, 185, 129, 0.4)',
+          boxShadow: '0 0 8px rgba(249, 115, 22, 0.4)',
         }}
       />
     </div>

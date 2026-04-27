@@ -44,7 +44,7 @@ export function AdminTeachersPage() {
     try { await api.patch(`/admin/teachers/${id}/role`, { role: newRole }); await load(); } catch (err: any) { setError(err.message); }
   };
 
-  if (loading) return <div className="flex justify-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" role="status" aria-label="Loading" /></div>;
+  if (loading) return <div className="flex justify-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-lumi-500" role="status" aria-label="Loading" /></div>;
 
   return (
     <div>
@@ -53,7 +53,7 @@ export function AdminTeachersPage() {
           <h2 className="text-2xl font-semibold text-gray-900">Teachers</h2>
           <p className="text-sm text-gray-500">{teachers.length} teacher{teachers.length !== 1 ? 's' : ''} in your school</p>
         </div>
-        <button onClick={() => setShowAdd(!showAdd)} className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition">
+        <button onClick={() => setShowAdd(!showAdd)} className="bg-lumi-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-lumi-600 transition">
           {showAdd ? 'Cancel' : '+ Add Teacher'}
         </button>
       </div>
@@ -66,18 +66,18 @@ export function AdminTeachersPage() {
           <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-              <input value={form.name} onChange={(e) => setForm(f => ({...f, name: e.target.value}))} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" required />
+              <input value={form.name} onChange={(e) => setForm(f => ({...f, name: e.target.value}))} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lumi-500 outline-none" required />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-              <input type="email" value={form.email} onChange={(e) => setForm(f => ({...f, email: e.target.value}))} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" required />
+              <input type="email" value={form.email} onChange={(e) => setForm(f => ({...f, email: e.target.value}))} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lumi-500 outline-none" required />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-              <input type="password" value={form.password} onChange={(e) => setForm(f => ({...f, password: e.target.value}))} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" required minLength={8} />
+              <input type="password" value={form.password} onChange={(e) => setForm(f => ({...f, password: e.target.value}))} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lumi-500 outline-none" required minLength={8} />
             </div>
           </div>
-          <button type="submit" disabled={saving} className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50 transition">
+          <button type="submit" disabled={saving} className="bg-lumi-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-lumi-600 disabled:opacity-50 transition">
             {saving ? 'Adding...' : 'Add Teacher'}
           </button>
         </form>
@@ -101,14 +101,14 @@ export function AdminTeachersPage() {
                 <td className="px-4 py-3 font-medium text-gray-900">{t.name}</td>
                 <td className="px-4 py-3 text-gray-500">{t.email}</td>
                 <td className="px-4 py-3">
-                  <button onClick={() => handleRoleToggle(t.id, t.role)} className={`text-xs px-2 py-0.5 rounded-full cursor-pointer hover:opacity-80 ${t.role === 'ADMIN' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
+                  <button onClick={() => handleRoleToggle(t.id, t.role)} className={`text-xs px-2 py-0.5 rounded-full cursor-pointer hover:opacity-80 ${t.role === 'ADMIN' ? 'bg-purple-100 text-purple-700' : 'bg-lumi-100 text-lumi-700'}`}>
                     {t.role}
                   </button>
                 </td>
                 <td className="px-4 py-3 text-center text-gray-500">{t._count.classes}</td>
                 <td className="px-4 py-3 text-center text-gray-500">{t._count.lessons}</td>
                 <td className="px-4 py-3 text-right space-x-2">
-                  <Link to={`/app/admin/activity/teachers/${t.id}`} className="text-blue-600 hover:underline text-xs">Activity</Link>
+                  <Link to={`/app/admin/activity/teachers/${t.id}`} className="text-lumi-600 hover:underline text-xs">Activity</Link>
                   <button onClick={() => handleDelete(t.id, t.name)} className="text-red-500 hover:underline text-xs">Delete</button>
                 </td>
               </tr>

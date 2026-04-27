@@ -1,10 +1,10 @@
-# LearnBridge
+# Lumi
 
 **Adaptive Learning Platform for Inclusive Education**
 
 Every lesson, adapted for every learner — automatically.
 
-LearnBridge lets teachers upload any lesson material and instantly generates adapted versions tailored to each student's learning profile (dyslexia, ADHD, autism, ESL, visual impairment, hearing impairment).
+Lumi lets teachers upload any lesson material and instantly generates adapted versions tailored to each student's learning profile (dyslexia, ADHD, autism, ESL, visual impairment, hearing impairment).
 
 ## Quick Start
 
@@ -18,7 +18,7 @@ LearnBridge lets teachers upload any lesson material and instantly generates ada
 ```bash
 # 1. Clone the repository
 git clone <repo-url>
-cd LearnBridge
+cd Lumi
 
 # 2. Copy environment variables
 cp .env.example .env
@@ -87,7 +87,7 @@ Requires local PostgreSQL and MinIO instances running.
 ## Project Structure
 
 ```
-LearnBridge/
+Lumi/
 ├── docker-compose.yml          # Docker setup
 ├── .env.example                # Environment variable template
 ├── packages/

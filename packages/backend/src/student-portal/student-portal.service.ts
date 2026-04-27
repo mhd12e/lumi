@@ -1,9 +1,15 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { RedisService } from '../redis/redis.service';
 
 @Injectable()
 export class StudentPortalService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(StudentPortalService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redis: RedisService,
+  ) {}
 
   async getMyLessons(studentId: string, classId?: string) {
     const student = await this.prisma.student.findUnique({
@@ -289,5 +295,55 @@ export class StudentPortalService {
         date: e.createdAt.toISOString(),
       })),
     };
+  }
+
+  async searchImage(query: string): Promise<{ image: string | null; photographer: string | null; photographerUrl: string | null }> {
+    const word = (query || '').trim().toLowerCase().slice(0, 50);
+    if (!word) return { image: null, photographer: null, photographerUrl: null };
+
+    const cacheKey = `pexels:${word}`;
+    const client = this.redis.getClient();
+
+    // Check cache
+    try {
+      const cached = await client.get(cacheKey);
+      if (cached) return JSON.parse(cached);
+    } catch {
+      // Redis down — proceed without cache
+    }
+
+    // Fetch from Pexels
+    const apiKey = process.env.PEXELS_API_KEY;
+    if (!apiKey) return { image: null, photographer: null, photographerUrl: null };
+
+    try {
+      const res = await fetch(
+        `https://api.pexels.com/v1/search?query=${encodeURIComponent(word)}&orientation=landscape&size=small&per_page=1`,
+        { headers: { Authorization: apiKey }, signal: AbortSignal.timeout(8000) },
+      );
+
+      if (!res.ok) {
+        this.logger.warn(`Pexels API returned ${res.status} for "${word}"`);
+        return { image: null, photographer: null, photographerUrl: null };
+      }
+
+      const data = await res.json();
+      const photo = data.photos?.[0];
+      const result = photo
+        ? { image: photo.src.small, photographer: photo.photographer, photographerUrl: photo.photographer_url }
+        : { image: null, photographer: null, photographerUrl: null };
+
+      // Cache in Redis (24h TTL)
+      try {
+        await client.setex(cacheKey, 86400, JSON.stringify(result));
+      } catch {
+        // Cache write failed — non-critical
+      }
+
+      return result;
+    } catch (err: any) {
+      this.logger.warn(`Pexels fetch failed for "${word}": ${err.message}`);
+      return { image: null, photographer: null, photographerUrl: null };
+    }
   }
 }

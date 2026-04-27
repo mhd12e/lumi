@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { usePrefsStore } from '../stores/prefs.store';
 import { useAuthStore } from '../stores/auth.store';
-import { Volume2, Paintbrush, Accessibility, RotateCcw, Play, Type, Sun, Moon, Contrast, BookOpen, Eye } from 'lucide-react';
+import { Volume2, Paintbrush, Accessibility, RotateCcw, Play, Type, Sun, BookOpen, Eye } from 'lucide-react';
 
 type Tab = 'audio' | 'display' | 'accessibility';
 
@@ -19,8 +19,8 @@ function ClayToggle({ enabled, onToggle, label }: { enabled: boolean; onToggle: 
         width: 52,
         height: 28,
         borderRadius: 999,
-        background: enabled ? '#059669' : '#e5e7eb',
-        border: `2px solid ${enabled ? '#047857' : '#d1d5db'}`,
+        background: enabled ? '#F97316' : '#e5e7eb',
+        border: `2px solid ${enabled ? '#EA580C' : '#d1d5db'}`,
         boxShadow: enabled ? 'none' : '3px 3px 0px #d1d5db',
         transition: 'all 0.15s ease',
       }}
@@ -57,8 +57,6 @@ export function SettingsPage() {
   const themeOptions = [
     { key: 'profile' as const, label: 'Auto', bg: '#f3f4f6', text: '#1f2937', border: '#d1d5db', icon: <Sun size={20} /> },
     { key: 'light' as const, label: 'Light', bg: '#ffffff', text: '#1f2937', border: '#e5e7eb', icon: <Sun size={20} /> },
-    { key: 'dark' as const, label: 'Dark', bg: '#1f2937', text: '#f9fafb', border: '#374151', icon: <Moon size={20} /> },
-    { key: 'high-contrast' as const, label: 'High Contrast', bg: '#000000', text: '#ffffff', border: '#ffffff', icon: <Contrast size={20} /> },
     { key: 'cream' as const, label: 'Cream', bg: '#FBF0D9', text: '#1a1a1a', border: '#d4a574', icon: <BookOpen size={20} /> },
   ];
 
@@ -79,9 +77,9 @@ export function SettingsPage() {
                 aria-selected={active}
                 className={`flex-1 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 ${active ? 'clay-press-green' : 'clay-press'}`}
                 style={{
-                  background: active ? '#059669' : 'transparent',
+                  background: active ? '#F97316' : 'transparent',
                   color: active ? '#fff' : '#6b7280',
-                  border: `2px solid ${active ? '#047857' : 'transparent'}`,
+                  border: `2px solid ${active ? '#EA580C' : 'transparent'}`,
                   boxShadow: active ? 'none' : 'transparent 4px 4px 0px',
                   transition: 'all 0.15s ease',
                 }}
@@ -101,7 +99,7 @@ export function SettingsPage() {
               <div className="flex justify-between items-center mb-4">
                 <div className="flex items-center gap-3">
                   <div className="clay-sm p-2 rounded-xl">
-                    <Play size={20} className="text-green-600" />
+                    <Play size={20} className="text-lumi-600" />
                   </div>
                   <div>
                     <p className="font-bold text-gray-900">Playback Speed</p>
@@ -109,7 +107,7 @@ export function SettingsPage() {
                   </div>
                 </div>
                 <span
-                  className="clay-sm px-4 py-2 rounded-xl text-2xl font-extrabold text-green-600"
+                  className="clay-sm px-4 py-2 rounded-xl text-2xl font-extrabold text-lumi-600"
                 >
                   {prefs.playbackSpeed}x
                 </span>
@@ -132,7 +130,7 @@ export function SettingsPage() {
             <div className="clay p-6 flex justify-between items-center">
               <div className="flex items-center gap-3">
                 <div className="clay-sm p-2 rounded-xl">
-                  <Volume2 size={20} className="text-green-600" />
+                  <Volume2 size={20} className="text-lumi-600" />
                 </div>
                 <div>
                   <p className="font-bold text-gray-900">Auto-play Audio</p>
@@ -146,7 +144,7 @@ export function SettingsPage() {
             <div className="clay p-6 flex justify-between items-center">
               <div className="flex items-center gap-3">
                 <div className="clay-sm p-2 rounded-xl">
-                  <Type size={20} className="text-green-600" />
+                  <Type size={20} className="text-lumi-600" />
                 </div>
                 <div>
                   <p className="font-bold text-gray-900">Word Highlighting</p>
@@ -166,7 +164,7 @@ export function SettingsPage() {
               <div className="flex justify-between items-center mb-4">
                 <div className="flex items-center gap-3">
                   <div className="clay-sm p-2 rounded-xl">
-                    <Type size={20} className="text-green-600" />
+                    <Type size={20} className="text-lumi-600" />
                   </div>
                   <div>
                     <p className="font-bold text-gray-900">Font Size Adjustment</p>
@@ -189,7 +187,7 @@ export function SettingsPage() {
                   className="clay-range"
                 />
               </div>
-              <div className="clay-sm mt-4 p-4 rounded-2xl" style={{ background: '#faf8f5' }}>
+              <div className="clay-sm mt-4 p-4 rounded-2xl" style={{ background: '#FFFBF5' }}>
                 <p style={{ fontSize: `${16 + prefs.fontSizeAdjust}px` }} className="text-gray-700 font-medium">
                   Preview: This is how your text will look.
                 </p>
@@ -200,14 +198,14 @@ export function SettingsPage() {
             <div className="clay p-6">
               <div className="flex items-center gap-3 mb-4">
                 <div className="clay-sm p-2 rounded-xl">
-                  <Sun size={20} className="text-green-600" />
+                  <Sun size={20} className="text-lumi-600" />
                 </div>
                 <div>
                   <p className="font-bold text-gray-900">Color Theme</p>
                   <p className="text-sm text-gray-500">Choose how lessons look</p>
                 </div>
               </div>
-              <div className="grid grid-cols-5 gap-3">
+              <div className="grid grid-cols-3 gap-3">
                 {themeOptions.map((t) => {
                   const active = prefs.theme === t.key;
                   return (
@@ -219,12 +217,12 @@ export function SettingsPage() {
                       style={{
                         backgroundColor: t.bg,
                         color: t.text,
-                        borderColor: active ? '#059669' : t.border,
+                        borderColor: active ? '#F97316' : t.border,
                         boxShadow: active ? 'none' : undefined,
                       }}
                     >
                       {active && (
-                        <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center" style={{ border: '2px solid #fff', boxShadow: '1px 1px 0px #047857' }}>
+                        <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-lumi-500 flex items-center justify-center" style={{ border: '2px solid #fff', boxShadow: '1px 1px 0px #EA580C' }}>
                           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
                         </span>
                       )}
@@ -240,7 +238,7 @@ export function SettingsPage() {
             <div className="clay p-6">
               <div className="flex items-center gap-3 mb-4">
                 <div className="clay-sm p-2 rounded-xl">
-                  <Eye size={20} className="text-green-600" />
+                  <Eye size={20} className="text-lumi-600" />
                 </div>
                 <div>
                   <p className="font-bold text-gray-900">Line Spacing</p>
@@ -261,13 +259,13 @@ export function SettingsPage() {
                     aria-pressed={active}
                     className="clay-btn p-4 rounded-2xl transition-all relative"
                     style={{
-                      background: active ? '#ecfdf5' : '#fff',
-                      borderColor: active ? '#059669' : undefined,
+                      background: active ? '#FFF7ED' : '#fff',
+                      borderColor: active ? '#F97316' : undefined,
                       boxShadow: active ? 'none' : undefined,
                     }}
                   >
                     {active && (
-                      <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center" style={{ border: '2px solid #fff', boxShadow: '1px 1px 0px #047857' }}>
+                      <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-lumi-500 flex items-center justify-center" style={{ border: '2px solid #fff', boxShadow: '1px 1px 0px #EA580C' }}>
                         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
                       </span>
                     )}
@@ -289,7 +287,7 @@ export function SettingsPage() {
             <div className="clay p-6 flex justify-between items-center">
               <div className="flex items-center gap-3">
                 <div className="clay-sm p-2 rounded-xl">
-                  <BookOpen size={20} className="text-green-600" />
+                  <BookOpen size={20} className="text-lumi-600" />
                 </div>
                 <div>
                   <p className="font-bold text-gray-900">Glossary Underlines</p>
@@ -302,7 +300,7 @@ export function SettingsPage() {
             <div className="clay p-6 flex justify-between items-center">
               <div className="flex items-center gap-3">
                 <div className="clay-sm p-2 rounded-xl">
-                  <Eye size={20} className="text-green-600" />
+                  <Eye size={20} className="text-lumi-600" />
                 </div>
                 <div>
                   <p className="font-bold text-gray-900">Reduce Motion</p>

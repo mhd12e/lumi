@@ -68,7 +68,7 @@ export function LessonDetailPage() {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" role="status" aria-label="Loading" /></div>;
+    return <div className="flex justify-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-lumi-500" role="status" aria-label="Loading" /></div>;
   }
 
   if (!lesson) return <div className="text-center text-red-500 py-12" role="alert">Lesson not found</div>;
@@ -78,9 +78,9 @@ export function LessonDetailPage() {
   return (
     <div>
       {lesson.classId ? (
-        <Link to={`/app/classes/${lesson.classId}/lessons`} className="text-sm text-blue-600 hover:underline">&larr; Back to Lessons</Link>
+        <Link to={`/app/classes/${lesson.classId}/lessons`} className="text-sm text-lumi-600 hover:underline">&larr; Back to Lessons</Link>
       ) : (
-        <button onClick={() => window.history.back()} className="text-sm text-blue-600 hover:underline">&larr; Back</button>
+        <button onClick={() => window.history.back()} className="text-sm text-lumi-600 hover:underline">&larr; Back</button>
       )}
 
       <div className="flex justify-between items-start mt-2 mb-6">
@@ -91,7 +91,7 @@ export function LessonDetailPage() {
         <div className="flex gap-2">
           <Link
             to={`/app/lessons/${id}/adapt`}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition"
+            className="bg-lumi-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-lumi-600 transition"
           >
             Adapt
           </Link>
@@ -113,7 +113,7 @@ export function LessonDetailPage() {
             <input
               value={editTitle}
               onChange={(e) => setEditTitle(e.target.value)}
-              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lumi-500 outline-none"
             />
           </div>
           <div>
@@ -121,13 +121,13 @@ export function LessonDetailPage() {
             <textarea
               value={editContent}
               onChange={(e) => setEditContent(e.target.value)}
-              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none h-96 font-mono text-sm"
+              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lumi-500 outline-none h-96 font-mono text-sm"
             />
           </div>
           <button
             onClick={handleSave}
             disabled={saving}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50 transition"
+            className="bg-lumi-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-lumi-600 disabled:opacity-50 transition"
           >
             {saving ? 'Saving...' : 'Save Changes'}
           </button>

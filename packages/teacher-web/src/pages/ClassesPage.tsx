@@ -63,7 +63,7 @@ export function ClassesPage() {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" role="status" aria-label="Loading" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-lumi-500" role="status" aria-label="Loading" />
       </div>
     );
   }
@@ -74,7 +74,7 @@ export function ClassesPage() {
         <h2 className="text-2xl font-semibold text-gray-900">Classes</h2>
         <button
           onClick={() => setShowCreate(!showCreate)}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition"
+          className="bg-lumi-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-lumi-600 transition"
         >
           {showCreate ? 'Cancel' : '+ New Class'}
         </button>
@@ -94,7 +94,7 @@ export function ClassesPage() {
                 type="text"
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lumi-500 outline-none"
                 placeholder="e.g. 8A Science"
                 required
               />
@@ -107,7 +107,7 @@ export function ClassesPage() {
                 max="13"
                 value={form.grade}
                 onChange={(e) => setForm((f) => ({ ...f, grade: e.target.value }))}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lumi-500 outline-none"
                 placeholder="e.g. 8"
                 required
               />
@@ -118,7 +118,7 @@ export function ClassesPage() {
                 type="text"
                 value={form.subject}
                 onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lumi-500 outline-none"
                 placeholder="e.g. Science"
                 required
               />
@@ -127,7 +127,7 @@ export function ClassesPage() {
           <button
             type="submit"
             disabled={saving}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50 transition"
+            className="bg-lumi-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-lumi-600 disabled:opacity-50 transition"
           >
             {saving ? 'Creating...' : 'Create Class'}
           </button>
@@ -147,7 +147,7 @@ export function ClassesPage() {
                 <div>
                   <Link
                     to={`/app/classes/${cls.id}`}
-                    className="text-lg font-semibold text-gray-900 hover:text-blue-600 transition"
+                    className="text-lg font-semibold text-gray-900 hover:text-lumi-600 transition"
                   >
                     {cls.name}
                   </Link>

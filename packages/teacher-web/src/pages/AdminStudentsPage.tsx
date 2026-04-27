@@ -40,7 +40,7 @@ export function AdminStudentsPage() {
     return !q || `${s.firstName} ${s.lastName}`.toLowerCase().includes(q) || s.studentCode.toLowerCase().includes(q) || s.class?.name.toLowerCase().includes(q);
   });
 
-  if (loading) return <div className="flex justify-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" role="status" aria-label="Loading" /></div>;
+  if (loading) return <div className="flex justify-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-lumi-500" role="status" aria-label="Loading" /></div>;
 
   return (
     <div>
@@ -49,7 +49,7 @@ export function AdminStudentsPage() {
           <h2 className="text-2xl font-semibold text-gray-900">Students</h2>
           <p className="text-sm text-gray-500">{students.length} student{students.length !== 1 ? 's' : ''} across all classes</p>
         </div>
-        <input value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search students" placeholder="Search by name, code, or class..." className="px-3 py-2 border rounded-lg text-sm w-64 focus:ring-2 focus:ring-blue-500 outline-none" />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search students" placeholder="Search by name, code, or class..." className="px-3 py-2 border rounded-lg text-sm w-64 focus:ring-2 focus:ring-lumi-500 outline-none" />
       </div>
 
       {error && <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg mb-4">{error}</div>}
@@ -84,7 +84,7 @@ export function AdminStudentsPage() {
                   </td>
                   <td className="px-4 py-3 text-center text-gray-500">{s._count.events}</td>
                   <td className="px-4 py-3 text-right space-x-2">
-                    <Link to={`/app/admin/activity/students/${s.id}`} className="text-blue-600 hover:underline text-xs">Activity</Link>
+                    <Link to={`/app/admin/activity/students/${s.id}`} className="text-lumi-600 hover:underline text-xs">Activity</Link>
                     <button onClick={() => handleDelete(s.id, `${s.firstName} ${s.lastName}`)} className="text-red-500 hover:underline text-xs">Delete</button>
                   </td>
                 </tr>

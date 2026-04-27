@@ -38,21 +38,19 @@ export function LoginPage() {
   const clearPin = () => setPin('');
 
   return (
-    <div className="min-h-dvh flex items-center justify-center p-4" style={{ background: '#faf8f5' }}>
+    <div className="min-h-dvh flex items-center justify-center p-4" style={{ background: '#FFFBF5' }}>
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center size-16 rounded-2xl mb-4 bg-emerald-600 text-white text-2xl font-black" style={{ boxShadow: '4px 4px 0px #059669' }} aria-hidden="true">
-            LB
-          </div>
+          <img src="/logo.png" alt="Lumi" className="h-16 w-16 rounded-2xl mb-4 inline-block" />
           <h1 className="text-3xl font-black text-gray-900">
-            Learn<span className="text-emerald-500">Bridge</span>
+            <span className="text-lumi-500">Lumi</span>
           </h1>
           <p className="text-gray-500 mt-1">Student Portal</p>
         </div>
 
         {/* Login card — claymorphism */}
-        <div className="rounded-2xl p-6" style={{ background: '#fff', boxShadow: '8px 8px 0px #d1d5db', border: '2px solid #d1d5db' }}>
+        <div className="rounded-2xl p-6" style={{ background: '#fff', boxShadow: '8px 8px 0px #FED7AA', border: '2px solid #FED7AA' }}>
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label className="block text-sm font-bold text-gray-700 mb-2">Your Student Code</label>
@@ -61,8 +59,8 @@ export function LoginPage() {
                 value={studentCode}
                 onChange={(e) => setStudentCode(e.target.value.toUpperCase())}
                 autoComplete="username"
-                className="w-full px-4 py-3 text-xl text-center rounded-xl font-mono focus:ring-2 focus:ring-emerald-400 outline-none"
-                style={{ border: '2px solid #d1d5db', background: '#faf8f5' }}
+                className="w-full px-4 py-3 text-xl text-center rounded-xl font-mono focus:ring-2 focus:ring-lumi-400 outline-none"
+                style={{ border: '2px solid #FED7AA', background: '#FFFBF5' }}
                 placeholder="STU-001"
                 required
                 {...(error ? { 'aria-describedby': 'login-error' } : {})}
@@ -78,10 +76,10 @@ export function LoginPage() {
                     key={i}
                     className="w-12 h-14 rounded-xl flex items-center justify-center text-2xl font-bold transition-all"
                     style={{
-                      border: `2px solid ${pin[i] ? '#10b981' : '#d1d5db'}`,
-                      background: pin[i] ? '#ecfdf5' : '#faf8f5',
-                      boxShadow: pin[i] ? '3px 3px 0px #6ee7b7' : '3px 3px 0px #e5e7eb',
-                      color: '#059669',
+                      border: `2px solid ${pin[i] ? '#FB923C' : '#FED7AA'}`,
+                      background: pin[i] ? '#FFF7ED' : '#FFFBF5',
+                      boxShadow: pin[i] ? '3px 3px 0px #FDBA74' : '3px 3px 0px #e5e7eb',
+                      color: '#F97316',
                     }}
                   >
                     {pin[i] ? '\u2022' : ''}
@@ -125,7 +123,7 @@ export function LoginPage() {
               disabled={loading || pin.length < 4}
               aria-busy={loading}
               className="clay-press-green w-full py-4 rounded-xl text-xl font-black text-white disabled:opacity-50"
-              style={{ background: '#059669', boxShadow: '4px 4px 0px #047857', border: '2px solid #047857' }}
+              style={{ background: '#F97316', boxShadow: '4px 4px 0px #EA580C', border: '2px solid #EA580C' }}
             >
               {loading ? 'Logging in...' : <span className="inline-flex items-center gap-2">Go! <Rocket size={20} /></span>}
             </button>

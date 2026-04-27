@@ -99,7 +99,7 @@ export function AuditLogPage() {
         <div className={selectedEntry ? 'w-2/3' : 'w-full'}>
           <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
             {loading ? (
-              <div className="p-8 text-center"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto" /></div>
+              <div className="p-8 text-center"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-lumi-500 mx-auto" /></div>
             ) : !logs?.data.length ? (
               <div className="p-8 text-center text-gray-500">No audit entries found</div>
             ) : (
@@ -117,7 +117,7 @@ export function AuditLogPage() {
                     {logs.data.map((entry) => (
                       <tr
                         key={entry.id}
-                        className={`hover:bg-gray-50 cursor-pointer ${selectedEntry?.id === entry.id ? 'bg-blue-50' : ''}`}
+                        className={`hover:bg-gray-50 cursor-pointer ${selectedEntry?.id === entry.id ? 'bg-lumi-50' : ''}`}
                         onClick={() => setSelectedEntry(entry)}
                       >
                         <td className="px-4 py-3 text-gray-500 text-xs whitespace-nowrap">
@@ -145,7 +145,7 @@ export function AuditLogPage() {
                     <button
                       disabled={filters.page <= 1}
                       onClick={() => setFilters((f) => ({ ...f, page: f.page - 1 }))}
-                      className="text-sm text-blue-600 disabled:text-gray-400"
+                      className="text-sm text-lumi-600 disabled:text-gray-400"
                     >
                       Previous
                     </button>
@@ -153,7 +153,7 @@ export function AuditLogPage() {
                     <button
                       disabled={filters.page >= logs.totalPages}
                       onClick={() => setFilters((f) => ({ ...f, page: f.page + 1 }))}
-                      className="text-sm text-blue-600 disabled:text-gray-400"
+                      className="text-sm text-lumi-600 disabled:text-gray-400"
                     >
                       Next
                     </button>

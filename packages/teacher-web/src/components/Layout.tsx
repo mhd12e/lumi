@@ -16,13 +16,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <div className="min-h-dvh bg-gray-50">
+    <div className="min-h-dvh bg-[#FFFBF5]">
       <nav className="bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-8">
-              <Link to="/app" className="text-xl font-bold text-gray-900">
-                Learn<span className="text-blue-600">Bridge</span>
+              <Link to="/app" className="flex items-center gap-2">
+                <img src="/logo.png" alt="Lumi" className="h-8 w-8 rounded-lg" />
+                <span className="text-xl font-bold text-lumi-700">Lumi</span>
               </Link>
               <div className="flex gap-1">
                 {navItems.map((item) => (
@@ -31,7 +32,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     to={item.path}
                     className={`px-3 py-2 rounded-lg text-sm font-medium transition ${
                       location.pathname === item.path || (item.path !== '/app' && location.pathname.startsWith(item.path))
-                        ? 'bg-blue-50 text-blue-700'
+                        ? 'bg-lumi-50 text-lumi-700'
                         : 'text-gray-600 hover:bg-gray-100'
                     }`}
                   >
@@ -42,7 +43,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </div>
             <div className="flex items-center gap-4">
               <span className="text-sm text-gray-600">{user?.name}</span>
-              <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
+              <span className="text-xs bg-lumi-100 text-lumi-700 px-2 py-1 rounded-full">
                 {user?.role}
               </span>
               <button

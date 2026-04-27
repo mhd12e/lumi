@@ -50,7 +50,7 @@ const PROFILE_COLOR: Record<string, string> = {
   DYSLEXIA: 'bg-amber-500',
   ADHD: 'bg-blue-500',
   AUTISM: 'bg-purple-500',
-  ESL: 'bg-emerald-500',
+  ESL: 'bg-lumi-500',
   VISUAL: 'bg-red-500',
   HEARING: 'bg-teal-500',
 };
@@ -68,7 +68,7 @@ export function ClassLessonsPage() {
         <div className="mb-6">
           <PrefetchLink
             to="/"
-            className="clay-btn inline-flex items-center gap-1 text-sm font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 mb-3 hover:bg-emerald-100"
+            className="clay-btn inline-flex items-center gap-1 text-sm font-bold text-lumi-700 bg-lumi-50 px-3 py-1.5 mb-3 hover:bg-lumi-100"
           >
             <ArrowLeft size={14} /> Back to Dashboard
           </PrefetchLink>
@@ -145,7 +145,7 @@ export function ClassLessonsPage() {
                             </div>
                           </div>
                           {isDone && (
-                            <span className="clay-sm text-xs font-bold px-2.5 py-1 text-emerald-700 bg-emerald-50 flex items-center gap-1">
+                            <span className="clay-sm text-xs font-bold px-2.5 py-1 text-lumi-700 bg-lumi-50 flex items-center gap-1">
                               <CheckCircle2 size={12} /> Done
                             </span>
                           )}
@@ -166,7 +166,7 @@ export function ClassLessonsPage() {
                               <Volume2 size={12} /> Audio
                             </span>
                           )}
-                          <span className="ml-auto text-xs font-bold text-emerald-500 flex items-center gap-1">
+                          <span className="ml-auto text-xs font-bold text-lumi-500 flex items-center gap-1">
                             {isDone ? 'Review' : isNew ? 'Start' : 'Continue'}{' '}
                             <ArrowRight size={12} />
                           </span>

@@ -48,8 +48,8 @@ const PROFILE_THEMES: Record<string, Record<string, string>> = {
     '--lineHeight': '1.7',
     '--letterSpacing': '0',
     '--maxWidth': '70ch',
-    '--accent': '#059669',
-    '--accentBg': '#d1fae5',
+    '--accent': '#F97316',
+    '--accentBg': '#FFF7ED',
   },
   VISUAL: {
     '--bg': '#000000',
@@ -153,7 +153,7 @@ export function LessonViewerPage() {
   if (loading) {
     return (
       <div className="min-h-dvh flex items-center justify-center" style={{ background: theme['--bg'] }}>
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-green-600" />
+        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-lumi-600" />
       </div>
     );
   }
@@ -163,7 +163,7 @@ export function LessonViewerPage() {
       <div className="min-h-dvh flex items-center justify-center bg-gray-50">
         <div className="text-center">
           <p className="text-red-500 mb-4">{error || 'Lesson not found'}</p>
-          <button onClick={() => navigate('/')} className="text-green-600 hover:underline active:translate-y-0.5 transition-transform">Go Home</button>
+          <button onClick={() => navigate('/')} className="text-lumi-600 hover:underline active:translate-y-0.5 transition-transform">Go Home</button>
         </div>
       </div>
     );
@@ -195,16 +195,17 @@ export function LessonViewerPage() {
       } as React.CSSProperties}
     >
       {/* Lesson Nav — same layout as StudentNav but with A-/A+ instead of analytics/settings/logout */}
-      <nav className="sticky top-0 z-nav backdrop-blur-md border-b border-gray-200" style={{ background: 'rgba(250,248,245,0.9)', fontFamily: 'Nunito, sans-serif', fontSize: '16px', letterSpacing: '0', lineHeight: '1.5' }}>
+      <nav className="sticky top-0 z-nav backdrop-blur-md border-b border-gray-200" style={{ background: 'rgba(255,251,245,0.9)', fontFamily: 'Nunito, sans-serif', fontSize: '16px', letterSpacing: '0', lineHeight: '1.5' }}>
         <div className="max-w-3xl mx-auto px-4 py-3 flex justify-between items-center">
-          <Link to="/" className="text-xl font-black text-gray-900">
-            Learn<span className="text-emerald-500">Bridge</span>
+          <Link to="/" className="flex items-center gap-2">
+            <img src="/logo.png" alt="Lumi" className="h-8 w-8 rounded-lg" />
+            <span className="text-xl font-bold text-lumi-700">Lumi</span>
           </Link>
           <div className="flex items-center gap-2">
-            <button onClick={() => prefs.set('fontSizeAdjust', Math.max(fontSizeAdjust - 2, -8))} aria-label="Decrease font size" className="clay-btn p-2 bg-white text-gray-500 hover:text-emerald-600 text-sm font-bold">
+            <button onClick={() => prefs.set('fontSizeAdjust', Math.max(fontSizeAdjust - 2, -8))} aria-label="Decrease font size" className="clay-btn p-2 bg-white text-gray-500 hover:text-lumi-600 text-sm font-bold">
               A-
             </button>
-            <button onClick={() => prefs.set('fontSizeAdjust', Math.min(fontSizeAdjust + 2, 16))} aria-label="Increase font size" className="clay-btn p-2 bg-white text-gray-500 hover:text-emerald-600 text-sm font-bold">
+            <button onClick={() => prefs.set('fontSizeAdjust', Math.min(fontSizeAdjust + 2, 16))} aria-label="Increase font size" className="clay-btn p-2 bg-white text-gray-500 hover:text-lumi-600 text-sm font-bold">
               A+
             </button>
           </div>
@@ -219,10 +220,10 @@ export function LessonViewerPage() {
             top: 64.5,
             background: `repeating-linear-gradient(
               -45deg,
-              #059669,
-              #059669 10px,
-              #047857 10px,
-              #047857 20px
+              #F97316,
+              #F97316 10px,
+              #EA580C 10px,
+              #EA580C 20px
             )`,
             letterSpacing: '0.1em',
             textShadow: '0 1px 2px rgba(0,0,0,0.2)',
@@ -344,7 +345,7 @@ export function LessonViewerPage() {
                           const isCorrect = opt === cp.answer;
                           let btnStyle = { background: theme['--text'] + '08', borderColor: theme['--text'] + '20' };
                           if (answered) {
-                            if (isCorrect) btnStyle = { background: '#dcfce7', borderColor: '#22c55e' };
+                            if (isCorrect) btnStyle = { background: '#FFF7ED', borderColor: '#F97316' };
                             else if (isSelected) btnStyle = { background: '#fee2e2', borderColor: '#ef4444' };
                           }
                           return (
@@ -361,7 +362,7 @@ export function LessonViewerPage() {
                         })}
                       </div>
                       {answered && (
-                        <p className={`text-sm mt-2 font-medium ${correct ? 'text-green-600' : 'text-red-500'}`}>
+                        <p className={`text-sm mt-2 font-medium ${correct ? 'text-lumi-600' : 'text-red-500'}`}>
                           {correct ? 'Correct!' : `The answer is: ${cp.answer}`}
                         </p>
                       )}
@@ -397,7 +398,7 @@ export function LessonViewerPage() {
               <button
                 onClick={handleComplete}
                 className="clay-press-green px-5 py-2.5 rounded-xl font-medium text-white"
-                style={{ background: '#22c55e' }}
+                style={{ background: '#F97316' }}
               >
                 Complete Lesson
               </button>
@@ -411,7 +412,7 @@ export function LessonViewerPage() {
             <button
               onClick={handleComplete}
               className="clay-press-green px-8 py-3 rounded-xl font-medium text-white text-lg"
-              style={{ background: '#22c55e' }}
+              style={{ background: '#F97316' }}
             >
               Mark as Complete
             </button>
@@ -441,7 +442,7 @@ export function LessonViewerPage() {
                   <button
                     onClick={() => handleFeedback('up')}
                     className="clay-press-green px-6 py-3 rounded-xl border-2 text-lg"
-                    style={{ borderColor: '#22c55e' }}
+                    style={{ borderColor: '#F97316' }}
                   >
                     Yes
                   </button>

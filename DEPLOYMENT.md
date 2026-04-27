@@ -1,10 +1,10 @@
-# LearnBridge Deployment Guide
+# Lumi Deployment Guide
 
 ## Quick Start (Development)
 
 ```bash
 git clone <repo-url>
-cd LearnBridge
+cd Lumi
 cp .env.example .env
 # Edit .env — set OPENAI_API_KEY at minimum
 docker compose up --build
@@ -24,7 +24,7 @@ docker compose up --build
 1. **Clone and configure:**
    ```bash
    git clone <repo-url>
-   cd LearnBridge
+   cd Lumi
    cp .env.example .env
    ```
 
@@ -52,16 +52,16 @@ docker compose up --build
    ```nginx
    server {
        listen 80;
-       server_name learnbridge.example.com;
+       server_name lumi.example.com;
        return 301 https://$server_name$request_uri;
    }
 
    server {
        listen 443 ssl http2;
-       server_name learnbridge.example.com;
+       server_name lumi.example.com;
 
-       ssl_certificate /etc/letsencrypt/live/learnbridge.example.com/fullchain.pem;
-       ssl_certificate_key /etc/letsencrypt/live/learnbridge.example.com/privkey.pem;
+       ssl_certificate /etc/letsencrypt/live/lumi.example.com/fullchain.pem;
+       ssl_certificate_key /etc/letsencrypt/live/lumi.example.com/privkey.pem;
 
        # Teacher portal
        location / {
@@ -91,7 +91,7 @@ docker compose up --build
 
 6. **SSL with Let's Encrypt:**
    ```bash
-   certbot --nginx -d learnbridge.example.com
+   certbot --nginx -d lumi.example.com
    ```
 
 ### Backup Strategy
@@ -109,9 +109,9 @@ docker compose exec -T postgres psql -U learnbridge learnbridge < backup_2026042
 
 ### Monitoring
 
-- Health check: `curl https://learnbridge.example.com/health`
+- Health check: `curl https://lumi.example.com/health`
 - MinIO console: port 9001 (internal only)
-- Swagger docs: `https://learnbridge.example.com/api/docs`
+- Swagger docs: `https://lumi.example.com/api/docs`
 
 ### Environment Variables Reference
 

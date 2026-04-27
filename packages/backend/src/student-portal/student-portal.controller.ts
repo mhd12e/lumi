@@ -50,6 +50,12 @@ export class StudentPortalController {
     return this.portal.getMyProgress(req.user.sub);
   }
 
+  @Get('image-search')
+  @ApiOperation({ summary: 'Search Pexels for a word image' })
+  searchImage(@Query('q') query: string) {
+    return this.portal.searchImage(query);
+  }
+
   @Get('lessons/:id/audio')
   @ApiOperation({ summary: 'Stream lesson audio' })
   async getAudio(@Param('id') id: string, @Request() req: any, @Res() res: Response) {

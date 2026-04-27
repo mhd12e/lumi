@@ -68,8 +68,8 @@ export function DashboardPage() {
             </div>
           </div>
           <div className="flex gap-3">
-            <Link to="/app/admin/teachers" className="text-sm bg-blue-50 text-blue-700 px-4 py-2 rounded-lg hover:bg-blue-100 transition font-medium">Manage Teachers</Link>
-            <Link to="/app/admin/students" className="text-sm bg-blue-50 text-blue-700 px-4 py-2 rounded-lg hover:bg-blue-100 transition font-medium">Manage Students</Link>
+            <Link to="/app/admin/teachers" className="text-sm bg-lumi-50 text-lumi-700 px-4 py-2 rounded-lg hover:bg-lumi-100 transition font-medium">Manage Teachers</Link>
+            <Link to="/app/admin/students" className="text-sm bg-lumi-50 text-lumi-700 px-4 py-2 rounded-lg hover:bg-lumi-100 transition font-medium">Manage Students</Link>
           </div>
         </div>
       )}
@@ -77,13 +77,13 @@ export function DashboardPage() {
       {/* Recent Classes */}
       {loading ? (
         <div className="flex justify-center py-8">
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" role="status" aria-label="Loading" />
+          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-lumi-500" role="status" aria-label="Loading" />
         </div>
       ) : classes.length === 0 ? (
         <div className="bg-white rounded-xl shadow-sm border p-8 text-center text-gray-500">
           <p className="text-lg">No classes yet</p>
           <p className="mt-2">
-            <Link to="/app/classes" className="text-blue-600 hover:underline">
+            <Link to="/app/classes" className="text-lumi-600 hover:underline">
               Create your first class
             </Link>{' '}
             to get started.

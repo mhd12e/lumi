@@ -36,7 +36,7 @@ interface ClassDetail {
 const PROFILE_TYPES = ['DYSLEXIA', 'ADHD', 'AUTISM', 'ESL', 'VISUAL', 'HEARING'];
 const PROFILE_COLORS: Record<string, string> = {
   DYSLEXIA: 'bg-amber-100 text-amber-700',
-  ADHD: 'bg-blue-100 text-blue-700',
+  ADHD: 'bg-lumi-100 text-lumi-700',
   AUTISM: 'bg-purple-100 text-purple-700',
   ESL: 'bg-green-100 text-green-700',
   VISUAL: 'bg-red-100 text-red-700',
@@ -203,7 +203,7 @@ export function ClassDetailPage() {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" role="status" aria-label="Loading" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-lumi-500" role="status" aria-label="Loading" />
       </div>
     );
   }
@@ -216,7 +216,7 @@ export function ClassDetailPage() {
     <div>
       {/* Header */}
       <div className="mb-6">
-        <Link to="/app/classes" className="text-sm text-blue-600 hover:underline mb-2 inline-block">
+        <Link to="/app/classes" className="text-sm text-lumi-600 hover:underline mb-2 inline-block">
           &larr; Back to Classes
         </Link>
         <div className="flex justify-between items-start">
@@ -244,7 +244,7 @@ export function ClassDetailPage() {
                   className="px-2 py-1 border rounded"
                   placeholder="Subject"
                 />
-                <button type="submit" disabled={saving} className="text-sm bg-blue-600 text-white px-3 py-1.5 rounded">
+                <button type="submit" disabled={saving} className="text-sm bg-lumi-500 text-white px-3 py-1.5 rounded">
                   Save
                 </button>
                 <button type="button" onClick={() => setEditingClass(false)} className="text-sm text-gray-500">
@@ -261,7 +261,7 @@ export function ClassDetailPage() {
                       setClassForm({ name: cls.name, grade: cls.grade, subject: cls.subject });
                       setEditingClass(true);
                     }}
-                    className="ml-2 text-blue-600 text-sm hover:underline"
+                    className="ml-2 text-lumi-600 text-sm hover:underline"
                   >
                     Edit
                   </button>
@@ -298,7 +298,7 @@ export function ClassDetailPage() {
             </button>
             <button
               onClick={handleOpenAssignPicker}
-              className="flex items-center gap-1.5 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition"
+              className="flex items-center gap-1.5 bg-lumi-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-lumi-600 transition"
             >
               <UserPlus className="size-4" />
               Assign Student
@@ -312,7 +312,7 @@ export function ClassDetailPage() {
       )}
 
       {importResult && (
-        <div className="bg-blue-50 text-blue-700 text-sm p-3 rounded-lg mb-4">
+        <div className="bg-lumi-50 text-lumi-700 text-sm p-3 rounded-lg mb-4">
           <p>Imported {importResult.imported} students.</p>
           {importResult.errors.length > 0 && (
             <ul className="mt-1 list-disc list-inside text-red-600">
@@ -339,7 +339,7 @@ export function ClassDetailPage() {
               value={assignSearch}
               onChange={(e) => setAssignSearch(e.target.value)}
               placeholder="Search students by name or code..."
-              className="w-full pl-9 pr-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+              className="w-full pl-9 pr-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-lumi-500 outline-none"
               autoFocus
             />
           </div>
@@ -363,7 +363,7 @@ export function ClassDetailPage() {
                   <button
                     onClick={() => handleAssignStudent(s.id)}
                     disabled={assigning}
-                    className="text-xs bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 disabled:opacity-50 transition"
+                    className="text-xs bg-lumi-500 text-white px-3 py-1 rounded hover:bg-lumi-600 disabled:opacity-50 transition"
                   >
                     Assign
                   </button>
@@ -402,7 +402,7 @@ export function ClassDetailPage() {
                     <tr
                       key={student.id}
                       className={`hover:bg-gray-50 cursor-pointer transition ${
-                        selectedStudent?.id === student.id ? 'bg-blue-50' : ''
+                        selectedStudent?.id === student.id ? 'bg-lumi-50' : ''
                       }`}
                       onClick={() => setSelectedStudent(student)}
                     >
@@ -484,11 +484,11 @@ export function ClassDetailPage() {
                       <div
                         key={type}
                         className={`flex items-center justify-between px-3 py-2 rounded-lg border text-sm ${
-                          assigned ? 'border-blue-200 bg-blue-50' : 'border-gray-200'
+                          assigned ? 'border-lumi-200 bg-lumi-50' : 'border-gray-200'
                         }`}
                       >
                         <div className="flex items-center gap-2">
-                          <span className={`size-2 rounded-full ${assigned ? 'bg-blue-500' : 'bg-gray-300'}`} />
+                          <span className={`size-2 rounded-full ${assigned ? 'bg-lumi-500' : 'bg-gray-300'}`} />
                           <span className={assigned ? 'text-gray-900 font-medium' : 'text-gray-500'}>
                             {type}
                           </span>
@@ -502,7 +502,7 @@ export function ClassDetailPage() {
                           className={`text-xs px-2 py-1 rounded ${
                             assigned
                               ? 'text-red-600 hover:bg-red-50'
-                              : 'text-blue-600 hover:bg-blue-100'
+                              : 'text-lumi-600 hover:bg-lumi-100'
                           }`}
                         >
                           {assigned ? 'Remove' : 'Assign'}

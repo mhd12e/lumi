@@ -30,7 +30,7 @@ interface SchoolClass {
 const PROFILE_TYPES = ['DYSLEXIA', 'ADHD', 'AUTISM', 'ESL', 'VISUAL', 'HEARING'];
 const PROFILE_COLORS: Record<string, string> = {
   DYSLEXIA: 'bg-amber-100 text-amber-700',
-  ADHD: 'bg-blue-100 text-blue-700',
+  ADHD: 'bg-lumi-100 text-lumi-700',
   AUTISM: 'bg-purple-100 text-purple-700',
   ESL: 'bg-green-100 text-green-700',
   VISUAL: 'bg-red-100 text-red-700',
@@ -177,7 +177,7 @@ export function StudentsPage() {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" role="status" aria-label="Loading" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-lumi-500" role="status" aria-label="Loading" />
       </div>
     );
   }
@@ -200,12 +200,12 @@ export function StudentsPage() {
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Search students"
               placeholder="Search by name or code..."
-              className="pl-9 pr-3 py-2 border rounded-lg text-sm w-64 focus:ring-2 focus:ring-blue-500 outline-none"
+              className="pl-9 pr-3 py-2 border rounded-lg text-sm w-64 focus:ring-2 focus:ring-lumi-500 outline-none"
             />
           </div>
           <button
             onClick={() => setShowAddForm(!showAddForm)}
-            className="flex items-center gap-1.5 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition"
+            className="flex items-center gap-1.5 bg-lumi-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-lumi-600 transition"
           >
             <Plus className="size-4" />
             {showAddForm ? 'Cancel' : 'Add Student'}
@@ -227,7 +227,7 @@ export function StudentsPage() {
               <input
                 value={studentForm.firstName}
                 onChange={(e) => setStudentForm((f) => ({ ...f, firstName: e.target.value }))}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lumi-500 outline-none"
                 required
               />
             </div>
@@ -236,7 +236,7 @@ export function StudentsPage() {
               <input
                 value={studentForm.lastName}
                 onChange={(e) => setStudentForm((f) => ({ ...f, lastName: e.target.value }))}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lumi-500 outline-none"
                 required
               />
             </div>
@@ -250,7 +250,7 @@ export function StudentsPage() {
                   const v = e.target.value.replace(/\D/g, '').slice(0, 4);
                   setStudentForm((f) => ({ ...f, pin: v }));
                 }}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none font-mono tracking-widest text-center"
+                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lumi-500 outline-none font-mono tracking-widest text-center"
                 maxLength={4}
                 pattern="\d{4}"
                 placeholder="1234"
@@ -261,7 +261,7 @@ export function StudentsPage() {
           <button
             type="submit"
             disabled={saving}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50 transition"
+            className="bg-lumi-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-lumi-600 disabled:opacity-50 transition"
           >
             {saving ? 'Adding...' : 'Add Student'}
           </button>
@@ -293,7 +293,7 @@ export function StudentsPage() {
                     <tr
                       key={s.id}
                       className={`hover:bg-gray-50 cursor-pointer transition ${
-                        selectedStudent?.id === s.id ? 'bg-blue-50' : ''
+                        selectedStudent?.id === s.id ? 'bg-lumi-50' : ''
                       }`}
                       onClick={() => setSelectedStudent(s)}
                     >
@@ -341,7 +341,7 @@ export function StudentsPage() {
                           <Link
                             to={`/app/admin/activity/students/${s.id}`}
                             onClick={(e) => e.stopPropagation()}
-                            className="text-blue-600 hover:underline text-xs"
+                            className="text-lumi-600 hover:underline text-xs"
                           >
                             Activity
                           </Link>
@@ -400,11 +400,11 @@ export function StudentsPage() {
                       <div
                         key={cls.id}
                         className={`flex items-center justify-between px-3 py-2 rounded-lg border text-sm ${
-                          assigned ? 'border-blue-200 bg-blue-50' : 'border-gray-200'
+                          assigned ? 'border-lumi-200 bg-lumi-50' : 'border-gray-200'
                         }`}
                       >
                         <div className="flex items-center gap-2">
-                          <span className={`size-2 rounded-full ${assigned ? 'bg-blue-500' : 'bg-gray-300'}`} />
+                          <span className={`size-2 rounded-full ${assigned ? 'bg-lumi-500' : 'bg-gray-300'}`} />
                           <span className={assigned ? 'text-gray-900 font-medium' : 'text-gray-500'}>
                             {cls.name}
                           </span>
@@ -418,7 +418,7 @@ export function StudentsPage() {
                           className={`text-xs px-2 py-1 rounded ${
                             assigned
                               ? 'text-red-600 hover:bg-red-50'
-                              : 'text-blue-600 hover:bg-blue-100'
+                              : 'text-lumi-600 hover:bg-lumi-100'
                           }`}
                         >
                           {assigned ? 'Remove' : 'Assign'}
@@ -442,11 +442,11 @@ export function StudentsPage() {
                       <div
                         key={type}
                         className={`flex items-center justify-between px-3 py-2 rounded-lg border text-sm ${
-                          assigned ? 'border-blue-200 bg-blue-50' : 'border-gray-200'
+                          assigned ? 'border-lumi-200 bg-lumi-50' : 'border-gray-200'
                         }`}
                       >
                         <div className="flex items-center gap-2">
-                          <span className={`size-2 rounded-full ${assigned ? 'bg-blue-500' : 'bg-gray-300'}`} />
+                          <span className={`size-2 rounded-full ${assigned ? 'bg-lumi-500' : 'bg-gray-300'}`} />
                           <span className={assigned ? 'text-gray-900 font-medium' : 'text-gray-500'}>
                             {type}
                           </span>
@@ -460,7 +460,7 @@ export function StudentsPage() {
                           className={`text-xs px-2 py-1 rounded ${
                             assigned
                               ? 'text-red-600 hover:bg-red-50'
-                              : 'text-blue-600 hover:bg-blue-100'
+                              : 'text-lumi-600 hover:bg-lumi-100'
                           }`}
                         >
                           {assigned ? 'Remove' : 'Assign'}

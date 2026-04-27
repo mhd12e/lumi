@@ -574,38 +574,38 @@ export function LandingPage() {
       {/* ── Nav ── */}
       <nav className="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-gray-100">
         <div className="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
-          <span className="text-xl font-bold text-gray-900">Learn<span className="text-blue-600">Bridge</span></span>
+          <span className="flex items-center gap-2"><img src="/logo.png" alt="Lumi" className="h-8 w-8 rounded-lg" /><span className="text-xl font-bold text-lumi-700">Lumi</span></span>
           <div className="flex gap-3">
             <a href="#research" className="text-sm text-gray-600 px-3 py-2 hover:bg-gray-100 rounded-lg transition">Research</a>
             <a href="#demo" className="text-sm text-gray-600 px-3 py-2 hover:bg-gray-100 rounded-lg transition">Try It</a>
-            <Link to={ctaLink} className="text-sm bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">Get Started</Link>
+            <Link to={ctaLink} className="text-sm bg-lumi-500 text-white px-4 py-2 rounded-lg hover:bg-lumi-600 transition">Get Started</Link>
           </div>
         </div>
       </nav>
 
       {/* ── Hero ── */}
-      <header className="bg-blue-50 pt-20 pb-16">
+      <header className="bg-lumi-50 pt-20 pb-16">
         <div className="max-w-4xl mx-auto px-4 text-center">
           <h1 className="text-5xl md:text-6xl font-bold text-gray-900 leading-tight">
             Every lesson, adapted for<br />
-            <span className="text-blue-600">every learner</span>
+            <span className="text-lumi-600">every learner</span>
           </h1>
           <p className="text-xl text-gray-600 mt-6 max-w-2xl mx-auto">
             AI-powered content adaptation backed by peer-reviewed research in special education, linguistics, and accessibility science.
           </p>
           <div className="flex justify-center gap-6 mt-10">
             <div className="bg-white rounded-xl shadow-sm border px-6 py-4 text-center">
-              <p className="text-3xl font-bold text-blue-600">1 in 5</p>
+              <p className="text-3xl font-bold text-lumi-600">1 in 5</p>
               <p className="text-sm text-gray-500 mt-1">students have a learning difference</p>
               <p className="text-xs text-gray-400 mt-1">CDC, 2023</p>
             </div>
             <div className="bg-white rounded-xl shadow-sm border px-6 py-4 text-center">
-              <p className="text-3xl font-bold text-blue-600">6</p>
+              <p className="text-3xl font-bold text-lumi-600">6</p>
               <p className="text-sm text-gray-500 mt-1">research-backed learner profiles</p>
               <p className="text-xs text-gray-400 mt-1">Distinct adaptations</p>
             </div>
             <div className="bg-white rounded-xl shadow-sm border px-6 py-4 text-center">
-              <p className="text-3xl font-bold text-blue-600">&lt;60s</p>
+              <p className="text-3xl font-bold text-lumi-600">&lt;60s</p>
               <p className="text-sm text-gray-500 mt-1">to adapt any lesson</p>
               <p className="text-xs text-gray-400 mt-1">All 6 profiles at once</p>
             </div>
@@ -614,7 +614,7 @@ export function LandingPage() {
       </header>
 
       {/* ── Live Demo ── */}
-      <section id="demo" className="py-20 bg-gray-50">
+      <section id="demo" className="py-20 bg-[#FFFBF5]">
         <div className="max-w-6xl mx-auto px-4">
           <h2 className="text-3xl font-bold text-center text-gray-900 mb-2">See the Difference</h2>
           <p className="text-center text-gray-600 mb-10 max-w-2xl mx-auto">
@@ -666,7 +666,7 @@ export function LandingPage() {
         <div className="max-w-4xl mx-auto px-4">
           <h2 className="text-3xl font-bold text-center text-gray-900 mb-2">Backed by Research</h2>
           <p className="text-center text-gray-600 mb-16 max-w-2xl mx-auto">
-            Every adaptation rule in LearnBridge is grounded in peer-reviewed research from education science, cognitive psychology, linguistics, and accessibility studies.
+            Every adaptation rule in Lumi is grounded in peer-reviewed research from education science, cognitive psychology, linguistics, and accessibility studies.
           </p>
 
           <div className="space-y-20">
@@ -702,7 +702,7 @@ export function LandingPage() {
 
                 {/* Our approach */}
                 <div className="bg-white rounded-xl border p-5 mb-6">
-                  <p className="text-sm font-semibold mb-3" style={{ color: profile.color }}>How LearnBridge Adapts</p>
+                  <p className="text-sm font-semibold mb-3" style={{ color: profile.color }}>How Lumi Adapts</p>
                   <ul className="space-y-2">
                     {profile.approach.map((item, i) => {
                       const icons: Record<ProfileKey, string[]> = {
@@ -744,13 +744,13 @@ export function LandingPage() {
       </section>
 
       {/* ── How it works ── */}
-      <section className="py-20 bg-gray-50">
+      <section className="py-20 bg-[#FFFBF5]">
         <div className="max-w-4xl mx-auto px-4">
           <h2 className="text-3xl font-bold text-center text-gray-900 mb-12">How It Works</h2>
           <div className="grid md:grid-cols-3 gap-8">
             <div className="text-center">
-              <div className="size-14 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl font-bold text-blue-600">1</span>
+              <div className="size-14 bg-lumi-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <span className="text-2xl font-bold text-lumi-600">1</span>
               </div>
               <h4 className="text-lg font-semibold text-gray-900 mb-2">Upload</h4>
               <p className="text-gray-600 text-sm">Upload any lesson — PDF, Word, or text. AI extracts and structures the content automatically.</p>
@@ -782,9 +782,9 @@ export function LandingPage() {
               <h4 className="font-semibold text-green-800 mb-2">Human-in-the-Loop</h4>
               <p className="text-green-700 text-sm">Every AI adaptation requires teacher review and approval. No content reaches students without human oversight.</p>
             </div>
-            <div className="bg-blue-50 rounded-xl p-6">
-              <h4 className="font-semibold text-blue-800 mb-2">Full Audit Trail</h4>
-              <p className="text-blue-700 text-sm">Every prompt, response, and action is logged. Complete transparency for bias review and accountability.</p>
+            <div className="bg-lumi-50 rounded-xl p-6">
+              <h4 className="font-semibold text-lumi-800 mb-2">Full Audit Trail</h4>
+              <p className="text-lumi-700 text-sm">Every prompt, response, and action is logged. Complete transparency for bias review and accountability.</p>
             </div>
             <div className="bg-purple-50 rounded-xl p-6">
               <h4 className="font-semibold text-purple-800 mb-2">GDPR/FERPA Compliant</h4>
@@ -802,16 +802,16 @@ export function LandingPage() {
       <section className="py-20 bg-gray-900 text-white">
         <div className="max-w-3xl mx-auto px-4 text-center">
           <h2 className="text-3xl font-bold mb-4">Ready to transform your classroom?</h2>
-          <p className="text-gray-400 mb-8">Set up LearnBridge in under 2 minutes. No credit card required.</p>
-          <Link to={ctaLink} className="inline-block bg-blue-600 text-white px-10 py-4 rounded-xl text-lg font-medium hover:bg-blue-700 shadow-lg shadow-blue-900/30 transition">
+          <p className="text-gray-400 mb-8">Set up Lumi in under 2 minutes. No credit card required.</p>
+          <Link to={ctaLink} className="inline-block bg-lumi-500 text-white px-10 py-4 rounded-xl text-lg font-medium hover:bg-lumi-600 shadow-lg shadow-lumi-900/30 transition">
             {needsSetup ? 'Start Setup' : 'Sign In'}
           </Link>
         </div>
       </section>
 
       {/* ── Footer ── */}
-      <footer className="py-8 bg-gray-50 text-center text-sm text-gray-500">
-        <p>LearnBridge &mdash; Adaptive Learning Platform for Inclusive Education</p>
+      <footer className="py-8 bg-[#FFFBF5] text-center text-sm text-gray-500">
+        <p>Lumi &mdash; Adaptive Learning Platform for Inclusive Education</p>
         <p className="mt-1">Every lesson, adapted for every learner</p>
       </footer>
     </div>

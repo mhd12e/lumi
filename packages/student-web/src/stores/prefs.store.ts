@@ -20,7 +20,7 @@ interface PrefsState {
   reset: () => void;
 }
 
-const STORAGE_KEY = 'learnbridge_prefs';
+const STORAGE_KEY = 'lumi_prefs';
 
 const DEFAULTS = {
   playbackSpeed: 1,

@@ -23,7 +23,7 @@ export class ErrorBoundary extends Component<Props, State> {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: '#faf8f5',
+            backgroundColor: '#FFFBF5',
             padding: '16px',
             fontFamily: 'Nunito, sans-serif',
           }}
