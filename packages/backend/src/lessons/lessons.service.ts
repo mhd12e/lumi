@@ -57,7 +57,7 @@ export class LessonsService {
       },
     });
 
-    // Best-effort extraction — file is stored regardless. The LLM will read the
+    // Best-effort extraction - file is stored regardless. The LLM will read the
     // raw file directly at adapt time, so this is purely for the teacher's preview.
     const { canonical, extractionFailed, error } = await this.extraction.tryExtract(
       file.buffer,

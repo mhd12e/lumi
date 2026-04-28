@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { api } from '../lib/api';
 
 interface StudentSummary {
@@ -48,8 +49,10 @@ export function AnalyticsPage() {
 
   return (
     <div>
-      <Link to={`/app/classes/${classId}`} className="text-sm text-lumi-600 hover:underline">&larr; Back to Class</Link>
-      <h2 className="text-2xl font-semibold text-gray-900 mt-2 mb-1">{data.className} — Analytics</h2>
+      <Link to={`/app/classes/${classId}`} className="inline-flex items-center gap-1 text-sm text-lumi-600 hover:underline">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to Class
+      </Link>
+      <h2 className="text-2xl font-semibold text-gray-900 mt-2 mb-1">{data.className} - Analytics</h2>
       <p className="text-sm text-gray-500 mb-6">Engagement and completion tracking</p>
 
       {/* Summary Cards */}
@@ -124,7 +127,7 @@ export function AnalyticsPage() {
                         {student.positiveFeedback} pos / {student.feedbackCount} total
                       </span>
                     ) : (
-                      <span className="text-gray-400">—</span>
+                      <span className="text-gray-400">-</span>
                     )}
                   </td>
                   <td className="px-4 py-3 text-center text-gray-500">{student.totalEvents}</td>

@@ -12,7 +12,7 @@ export default defineConfig({
       manifest: {
         name: 'Lumi Student Portal',
         short_name: 'Lumi',
-        description: 'Your lessons, your way — adaptive learning for every student',
+        description: 'Your lessons, your way - adaptive learning for every student',
         theme_color: '#F97316',
         background_color: '#FFFBF5',
         display: 'standalone',
@@ -75,11 +75,11 @@ export default defineConfig({
     host: '0.0.0.0',
     proxy: {
       '/api': {
-        target: 'http://backend:3000',
+        target: 'http://localhost:3000',
         changeOrigin: true,
       },
       '/health': {
-        target: 'http://backend:3000',
+        target: 'http://localhost:3000',
         changeOrigin: true,
       },
     },

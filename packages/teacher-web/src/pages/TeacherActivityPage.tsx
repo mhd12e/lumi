@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { api } from '../lib/api';
 
 export function TeacherActivityPage() {
@@ -14,7 +15,9 @@ export function TeacherActivityPage() {
 
   return (
     <div>
-      <Link to="/app/admin/teachers" className="text-sm text-lumi-600 hover:underline">&larr; Back to Teachers</Link>
+      <Link to="/app/admin/teachers" className="inline-flex items-center gap-1 text-sm text-lumi-600 hover:underline">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to Teachers
+      </Link>
       <h2 className="text-2xl font-semibold text-gray-900 mt-2 mb-1">{data.teacher.name}</h2>
       <p className="text-sm text-gray-500 mb-6">{data.teacher.email} &middot; {data.teacher.role}</p>
 

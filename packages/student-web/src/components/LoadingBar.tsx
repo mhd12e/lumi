@@ -12,7 +12,7 @@ export function LoadingBar() {
 
   useEffect(() => {
     if (isFetching > 0) {
-      // 200ms grace period — most navs finish before the bar appears
+      // 200ms grace period - most navs finish before the bar appears
       timerRef.current = setTimeout(() => {
         setVisible(true);
         setProgress(15);

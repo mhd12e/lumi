@@ -49,7 +49,7 @@ export function LoginPage() {
           <p className="text-gray-500 mt-1">Student Portal</p>
         </div>
 
-        {/* Login card — claymorphism */}
+        {/* Login card - claymorphism */}
         <div className="rounded-2xl p-6" style={{ background: '#fff', boxShadow: '8px 8px 0px #FED7AA', border: '2px solid #FED7AA' }}>
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
@@ -88,7 +88,7 @@ export function LoginPage() {
               </div>
               <span className="sr-only" aria-live="polite">{pin.length} of 4 digits entered</span>
 
-              {/* Numpad — claymorphism buttons */}
+              {/* Numpad - claymorphism buttons */}
               <div className="grid grid-cols-3 gap-2">
                 {['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'C'].map((digit) =>
                   digit === '' ? (

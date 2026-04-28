@@ -12,12 +12,19 @@ interface AudioPlayerProps {
   audioUrl: string;
   alignment?: {
     method: string;
-    words: AlignmentWord[];
+    words?: AlignmentWord[];
+    sections?: Array<{
+      audioUrl: string | null;
+      words: AlignmentWord[];
+      structure: any;
+    }>;
   };
+  sectionIdx?: number;
   onWordHighlight?: (wordIndex: number) => void;
+  onSectionEnd?: () => void;
 }
 
-export function AudioPlayer({ audioUrl, alignment, onWordHighlight }: AudioPlayerProps) {
+export function AudioPlayer({ audioUrl, alignment, sectionIdx = 0, onWordHighlight, onSectionEnd }: AudioPlayerProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -30,27 +37,47 @@ export function AudioPlayer({ audioUrl, alignment, onWordHighlight }: AudioPlaye
   const { playbackSpeed, autoPlay, highlightWords } = usePrefsStore();
   const prefs = usePrefsStore();
 
+  const isV2 = alignment?.method === 'elevenlabs_v2';
+  const currentSection = isV2 ? alignment?.sections?.[sectionIdx] : null;
+
+  // The URL we actually fetch: either the section-specific one or the root one.
+  // audioUrl is shaped `/api/me/lessons/{adaptationId}/audio` (set by the
+  // student-portal getLesson endpoint). Strip any existing query and append
+  // ?section=N for v2 alignment.
+  const baseAudioUrl = audioUrl.split('?')[0];
+  const fetchUrl = isV2 ? `${baseAudioUrl}?section=${sectionIdx}` : baseAudioUrl;
+
   // Fetch audio with auth header
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
+    setLoadError(false);
+    
     const token = localStorage.getItem('accessToken');
-    fetch(audioUrl, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+    fetch(fetchUrl, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
       .then((res) => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.blob(); })
       .then((blob) => {
         if (cancelled) return;
+        if (blobUrl) URL.revokeObjectURL(blobUrl);
         setBlobUrl(URL.createObjectURL(blob));
         setLoading(false);
       })
-      .catch(() => { if (!cancelled) { setLoadError(true); setLoading(false); } });
+      .catch((err) => { 
+        if (!cancelled) { 
+          console.error('Audio load error:', err);
+          setLoadError(true); 
+          setLoading(false); 
+        } 
+      });
     return () => { cancelled = true; };
-  }, [audioUrl]);
+  }, [fetchUrl]);
 
-  // Auto-play when audio loads
+  // Auto-play when audio loads OR when sectionIdx changes
   useEffect(() => {
-    if (blobUrl && autoPlay && audioRef.current && !playing) {
+    if (blobUrl && autoPlay && audioRef.current) {
       audioRef.current.play().then(() => {
         setPlaying(true);
-        animFrameRef.current = requestAnimationFrame(tick);
+        if (!animFrameRef.current) animFrameRef.current = requestAnimationFrame(tick);
       }).catch(() => {});
     }
   }, [blobUrl, autoPlay]);
@@ -64,11 +91,14 @@ export function AudioPlayer({ audioUrl, alignment, onWordHighlight }: AudioPlaye
     if (!audioRef.current || audioRef.current.paused) return;
     const time = audioRef.current.currentTime;
     setCurrentTime(time);
-    if (highlightWords && alignment?.words && alignment.words.length > 0) {
-      let idx = alignment.words.findIndex((w) => time >= w.start && time < w.end);
+    
+    const words = isV2 ? currentSection?.words : alignment?.words;
+
+    if (highlightWords && words && words.length > 0) {
+      let idx = words.findIndex((w) => time >= w.start && time < w.end);
       if (idx === -1) {
-        for (let i = alignment.words.length - 1; i >= 0; i--) {
-          if (time >= alignment.words[i].start) { idx = i; break; }
+        for (let i = words.length - 1; i >= 0; i--) {
+          if (time >= words[i].start) { idx = i; break; }
         }
       }
       if (idx >= 0) onWordHighlight?.(idx);
@@ -76,7 +106,7 @@ export function AudioPlayer({ audioUrl, alignment, onWordHighlight }: AudioPlaye
       onWordHighlight?.(-1);
     }
     animFrameRef.current = requestAnimationFrame(tick);
-  }, [alignment, onWordHighlight, highlightWords]);
+  }, [alignment, currentSection, onWordHighlight, highlightWords, isV2]);
 
   const togglePlay = async () => {
     if (!audioRef.current || !blobUrl) return;
@@ -98,6 +128,7 @@ export function AudioPlayer({ audioUrl, alignment, onWordHighlight }: AudioPlaye
     setPlaying(false);
     if (!highlightWords) onWordHighlight?.(-1);
     if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+    onSectionEnd?.();
   };
 
   const seek = (e: React.ChangeEvent<HTMLInputElement>) => {

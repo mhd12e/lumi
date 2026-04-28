@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { api } from '../lib/api';
 
 interface Lesson {
@@ -103,7 +104,9 @@ export function LessonsPage() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <div>
-          <Link to={`/app/classes/${classId}`} className="text-sm text-lumi-600 hover:underline">&larr; Back to Class</Link>
+          <Link to={`/app/classes/${classId}`} className="inline-flex items-center gap-1 text-sm text-lumi-600 hover:underline">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to Class
+          </Link>
           <h2 className="text-2xl font-semibold text-gray-900 mt-1">Lessons</h2>
         </div>
         <button
@@ -134,7 +137,7 @@ export function LessonsPage() {
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 className="w-full border-2 border-dashed border-gray-300 rounded-xl p-12 text-center cursor-pointer hover:border-lumi-400 hover:bg-lumi-50 transition"
-                aria-label="Upload a lesson file — PDF, DOCX, PPTX, XLSX, image, or other"
+                aria-label="Upload a lesson file - PDF, DOCX, PPTX, XLSX, image, or other"
               >
                 {uploading ? (
                   <div className="flex flex-col items-center gap-2">

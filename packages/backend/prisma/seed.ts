@@ -36,7 +36,7 @@ const DEMO_STUDENTS: DemoStudent[] = [
     pin: '1234',
     profile: 'DYSLEXIA',
     teacherNotes:
-      'Sara responds well to lessons broken into 3 mini-quests with small wins. She loses focus with abstract analogies — keep examples concrete (cooking, sports). Reads slowly but understands deeply. Loves football.',
+      'Sara responds well to lessons broken into 3 mini-quests with small wins. She loses focus with abstract analogies - keep examples concrete (cooking, sports). Reads slowly but understands deeply. Loves football.',
     documents: [
       {
         filename: 'sara-assessment-q3-2025.txt',
@@ -58,7 +58,7 @@ const DEMO_STUDENTS: DemoStudent[] = [
     pin: '1234',
     profile: 'DYSLEXIA',
     teacherNotes:
-      'Maya is a strong oral communicator who freezes at long blocks of text. Best results when each paragraph is 2–3 short sentences and key terms have a syllable-broken glossary. Loves animals — analogies about pets land well.',
+      'Maya is a strong oral communicator who freezes at long blocks of text. Best results when each paragraph is 2-3 short sentences and key terms have a syllable-broken glossary. Loves animals - analogies about pets land well.',
     documents: [
       {
         filename: 'maya-screener-2026.txt',
@@ -121,14 +121,14 @@ async function seedProfiles() {
       create: { type: type as any, config },
       update: { config },
     });
-    console.log(`  ✓ Profile: ${type}`);
+    console.log(`  [OK] Profile: ${type}`);
   }
 }
 
 async function seedDemoStudents() {
   const school = await prisma.school.findFirst();
   if (!school) {
-    console.log('\nNo school yet — register an admin via the teacher portal, then re-run seed to populate demo students.');
+    console.log('\nNo school yet - register an admin via the teacher portal, then re-run seed to populate demo students.');
     return;
   }
 
@@ -136,7 +136,7 @@ async function seedDemoStudents() {
     (await prisma.user.findFirst({ where: { schoolId: school.id, role: 'TEACHER' } })) ||
     (await prisma.user.findFirst({ where: { schoolId: school.id } }));
   if (!teacher) {
-    console.log(`\nSchool "${school.name}" has no users — skipping student seed.`);
+    console.log(`\nSchool "${school.name}" has no users - skipping student seed.`);
     return;
   }
 
@@ -154,7 +154,7 @@ async function seedDemoStudents() {
         subject: 'Science',
       },
     });
-    console.log(`  ✓ Class: ${demoClass.name}`);
+    console.log(`  [OK] Class: ${demoClass.name}`);
   } else {
     console.log(`  • Class already exists: ${demoClass.name}`);
   }
@@ -178,7 +178,7 @@ async function seedDemoStudents() {
           teacherNotes: ds.teacherNotes,
         },
       });
-      console.log(`  ✓ Student: ${student.firstName} ${student.lastName} (${code})`);
+      console.log(`  [OK] Student: ${student.firstName} ${student.lastName} (${code})`);
     } else {
       // Update notes (so re-seeds refresh content)
       student = await prisma.student.update({
@@ -209,7 +209,7 @@ async function seedDemoStudents() {
       }
     }
 
-    // Documents — store extractedText only (no MinIO file). originalFileUrl points
+    // Documents - store extractedText only (no MinIO file). originalFileUrl points
     // at a sentinel path that wouldn't actually serve. The LLM only consumes extractedText.
     for (const doc of ds.documents) {
       const exists = await prisma.studentDocument.findFirst({

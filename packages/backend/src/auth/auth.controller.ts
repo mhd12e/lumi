@@ -19,7 +19,7 @@ export class AuthController {
   }
 
   @Post('register')
-  @ApiOperation({ summary: 'Initial setup — create admin account and school (only works when no users exist)' })
+  @ApiOperation({ summary: 'Initial setup - create admin account and school (only works when no users exist)' })
   register(@Body() dto: RegisterDto) {
     return this.auth.register(dto);
   }

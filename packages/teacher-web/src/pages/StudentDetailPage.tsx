@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, Check, FileText, PencilLine } from 'lucide-react';
 import { api } from '../lib/api';
 
 interface DocItem {
@@ -168,8 +169,8 @@ export function StudentDetailPage() {
 
   return (
     <div>
-      <Link to="/app/students" className="text-sm text-lumi-600 hover:underline">
-        &larr; Back to students
+      <Link to="/app/students" className="inline-flex items-center gap-1 text-sm text-lumi-600 hover:underline">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to students
       </Link>
 
       <header className="mt-3 mb-6 flex items-center gap-4">
@@ -193,13 +194,14 @@ export function StudentDetailPage() {
               <button
                 key={type}
                 onClick={() => (assigned ? handleRemoveProfile(type) : handleAssignProfile(type))}
-                className={`px-3 py-1 rounded-full text-xs font-medium border transition ${
+                className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium border transition ${
                   assigned
                     ? 'bg-amber-100 text-amber-700 border-amber-300'
                     : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50'
                 }`}
               >
-                {assigned ? `✓ ${type}` : type}
+                {assigned && <Check className="h-3 w-3" aria-hidden="true" />}
+                {type}
               </button>
             );
           })}
@@ -211,7 +213,9 @@ export function StudentDetailPage() {
       <div className="grid md:grid-cols-2 gap-5 mb-6">
         {/* Documents card */}
         <section className="bg-white rounded-xl shadow-sm border p-5">
-          <h3 className="font-semibold text-gray-900 mb-3">📄 Documents ({docs.length})</h3>
+          <h3 className="inline-flex items-center gap-2 font-semibold text-gray-900 mb-3">
+            <FileText className="h-4 w-4" aria-hidden="true" /> Documents ({docs.length})
+          </h3>
           <label
             className={`block rounded-xl border-2 border-dashed p-5 text-center cursor-pointer transition ${
               uploading ? 'bg-gray-50 border-gray-200' : 'border-lumi-200 hover:border-lumi-400 hover:bg-lumi-50/40'
@@ -226,14 +230,14 @@ export function StudentDetailPage() {
               disabled={uploading}
             />
             <span className="text-sm text-gray-600">
-              {uploading ? 'Uploading…' : 'Click to upload assessment, IEP, or other context'}
+              {uploading ? 'Uploading...' : 'Click to upload assessment, IEP, or other context'}
             </span>
             <p className="text-xs text-gray-400 mt-1">PDF, DOC/DOCX/RTF/ODT, PPT/PPTX, XLS/XLSX, CSV/TSV, TXT/MD/HTML, JPG/PNG (max 10MB)</p>
           </label>
 
           {docs.length === 0 ? (
             <p className="text-sm text-gray-500 mt-4 text-center italic">
-              Nothing yet — upload an assessment or IEP so the AI understands {student.firstName}.
+              Nothing yet - upload an assessment or IEP so the AI understands {student.firstName}.
             </p>
           ) : (
             <ul className="mt-4 space-y-2">
@@ -279,9 +283,11 @@ export function StudentDetailPage() {
         {/* Notes card */}
         <section className="bg-white rounded-xl shadow-sm border p-5 flex flex-col">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-gray-900">✍️ Teacher notes</h3>
+            <h3 className="inline-flex items-center gap-2 font-semibold text-gray-900">
+              <PencilLine className="h-4 w-4" aria-hidden="true" /> Teacher notes
+            </h3>
             <span className="text-xs text-gray-400">
-              {notesStatus === 'saving' && 'Saving…'}
+              {notesStatus === 'saving' && 'Saving...'}
               {notesStatus === 'saved' && notesSavedAt && `Saved ${formatRelative(notesSavedAt)}`}
               {notesStatus === 'error' && 'Save failed'}
             </span>
@@ -290,7 +296,7 @@ export function StudentDetailPage() {
             value={notesDraft}
             onChange={(e) => handleNotesChange(e.target.value)}
             onBlur={handleNotesBlur}
-            placeholder={`What works for ${student.firstName}? What should the AI know?\n\nExample: "${student.firstName} responds well to lessons broken into 3 mini-quests with small wins. They lose focus with abstract analogies — keep examples concrete."`}
+            placeholder={`What works for ${student.firstName}? What should the AI know?\n\nExample: "${student.firstName} responds well to lessons broken into 3 mini-quests with small wins. They lose focus with abstract analogies - keep examples concrete."`}
             className="flex-1 min-h-[300px] px-3 py-2 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-lumi-500 outline-none resize-none"
           />
           <p className="text-xs text-gray-400 mt-2">

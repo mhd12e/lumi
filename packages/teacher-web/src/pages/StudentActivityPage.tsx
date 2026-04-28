@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { api } from '../lib/api';
 
 const EVENT_LABELS: Record<string, string> = { VIEW: 'Viewed', COMPLETE: 'Completed', CHECKPOINT_ANSWER: 'Answered', FEEDBACK: 'Feedback' };
@@ -16,7 +17,9 @@ export function StudentActivityPage() {
 
   return (
     <div>
-      <Link to="/app/admin/students" className="text-sm text-lumi-600 hover:underline">&larr; Back to Students</Link>
+      <Link to="/app/admin/students" className="inline-flex items-center gap-1 text-sm text-lumi-600 hover:underline">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to Students
+      </Link>
       <h2 className="text-2xl font-semibold text-gray-900 mt-2 mb-1">{data.student.firstName} {data.student.lastName}</h2>
       <p className="text-sm text-gray-500 mb-2">{data.student.studentCode} &middot; {data.student.className || 'No class'}</p>
       <div className="flex gap-2 mb-6">

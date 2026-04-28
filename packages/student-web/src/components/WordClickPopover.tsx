@@ -19,7 +19,7 @@ interface WordClickPopoverProps {
   interactive?: boolean;
 }
 
-/** A rendered segment — either a glossary term (possibly multi-word) or a plain word. */
+/** A rendered segment - either a glossary term (possibly multi-word) or a plain word. */
 interface Segment {
   text: string;
   glossaryTerm: string | null; // the full glossary term this segment matches, or null
@@ -28,8 +28,8 @@ interface Segment {
 }
 
 /**
- * Lightweight singular/plural-aware match. Catches "earthquakes" ↔ "earthquake",
- * "volcanoes" ↔ "volcano", "stories" ↔ "story", "buses" ↔ "bus", etc — without
+ * Lightweight singular/plural-aware match. Catches "earthquakes" / "earthquake",
+ * "volcanoes" / "volcano", "stories" / "story", "buses" / "bus", etc - without
  * pulling in a stemming library.
  */
 function termMatches(word: string, term: string): boolean {
@@ -38,11 +38,11 @@ function termMatches(word: string, term: string): boolean {
 
   const variants = (s: string): string[] => {
     const v = new Set<string>([s]);
-    if (s.endsWith('ies') && s.length > 3) v.add(s.slice(0, -3) + 'y'); // berries → berry
-    if (s.endsWith('es') && s.length > 2) v.add(s.slice(0, -2));         // volcanoes → volcano
-    if (s.endsWith('s') && s.length > 1) v.add(s.slice(0, -1));          // earthquakes → earthquake
-    if (s.endsWith('ed') && s.length > 2) v.add(s.slice(0, -2));         // shaked → shak (rough)
-    if (s.endsWith('ing') && s.length > 3) v.add(s.slice(0, -3));        // shaking → shak
+    if (s.endsWith('ies') && s.length > 3) v.add(s.slice(0, -3) + 'y'); // berries -> berry
+    if (s.endsWith('es') && s.length > 2) v.add(s.slice(0, -2));         // volcanoes -> volcano
+    if (s.endsWith('s') && s.length > 1) v.add(s.slice(0, -1));          // earthquakes -> earthquake
+    if (s.endsWith('ed') && s.length > 2) v.add(s.slice(0, -2));         // shaked -> shak (rough)
+    if (s.endsWith('ing') && s.length > 3) v.add(s.slice(0, -3));        // shaking -> shak
     return Array.from(v);
   };
 
@@ -58,7 +58,7 @@ function termMatches(word: string, term: string): boolean {
 
 /**
  * Tokenize text into segments, grouping consecutive words that form a glossary term.
- * E.g. "The climate change affects us" with glossary ["climate change"] →
+ * E.g. "The climate change affects us" with glossary ["climate change"] ->
  *   [{text:"The", term:null}, {text:" "}, {text:"climate change", term:"climate change"}, ...]
  */
 function tokenize(text: string, glossary: GlossaryEntry[] | undefined): Segment[] {
@@ -75,7 +75,7 @@ function tokenize(text: string, glossary: GlossaryEntry[] | undefined): Segment[
   while (i < words.length) {
     const token = words[i];
 
-    // Whitespace — pass through
+    // Whitespace - pass through
     if (/^\s+$/.test(token)) {
       segments.push({ text: token, glossaryTerm: null, wordStart: wordIdx, wordCount: 0 });
       i++;
@@ -124,7 +124,7 @@ function tokenize(text: string, glossary: GlossaryEntry[] | undefined): Segment[
 
     if (matched) continue;
 
-    // Single word — check if it matches a single-word glossary term (with plural awareness)
+    // Single word - check if it matches a single-word glossary term (with plural awareness)
     const cleaned = token.replace(/[^a-zA-Z''\-]/g, '').toLowerCase();
     const singleMatch = terms.find((t) => !t.includes(' ') && termMatches(cleaned, t));
     segments.push({
@@ -169,7 +169,7 @@ export function WordClickPopover({ text, glossary, profileType, accentColor, hig
     justClickedWord.current = true;
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const containerRect = containerRef.current?.getBoundingClientRect();
-    // Estimated popover height — image (~90px) + attribution + def + padding
+    // Estimated popover height - image (~90px) + attribution + def + padding
     const popoverHeight = 280;
     const placement: 'above' | 'below' =
       rect.top >= popoverHeight + 16 ? 'above' : 'below';

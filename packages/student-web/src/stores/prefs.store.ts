@@ -4,7 +4,13 @@ interface PrefsState {
   // Audio
   playbackSpeed: number;
   autoPlay: boolean;
+  autoPlayNextSection: boolean;
   highlightWords: boolean;
+
+  // Focus & Focus Timer
+  pomodoroMode: boolean | undefined;
+  pomodoroFocusMinutes: number;
+  pomodoroBreakMinutes: number;
 
   // Display
   fontSizeAdjust: number;
@@ -25,7 +31,11 @@ const STORAGE_KEY = 'lumi_prefs';
 const DEFAULTS = {
   playbackSpeed: 1,
   autoPlay: false,
+  autoPlayNextSection: false,
   highlightWords: true,
+  pomodoroMode: undefined,
+  pomodoroFocusMinutes: 25,
+  pomodoroBreakMinutes: 5,
   fontSizeAdjust: 0,
   theme: 'profile' as const,
   lineSpacing: 'normal' as const,
@@ -61,7 +71,11 @@ export const usePrefsStore = create<PrefsState>((set, get) => {
       saveToStorage({
         playbackSpeed: s.playbackSpeed,
         autoPlay: s.autoPlay,
+        autoPlayNextSection: s.autoPlayNextSection,
         highlightWords: s.highlightWords,
+        pomodoroMode: s.pomodoroMode,
+        pomodoroFocusMinutes: s.pomodoroFocusMinutes,
+        pomodoroBreakMinutes: s.pomodoroBreakMinutes,
         fontSizeAdjust: s.fontSizeAdjust,
         theme: s.theme,
         lineSpacing: s.lineSpacing,

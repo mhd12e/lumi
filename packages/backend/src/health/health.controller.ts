@@ -15,7 +15,7 @@ export class HealthController {
   ) {}
 
   @Get()
-  @ApiOperation({ summary: 'Health check — reports status of all services' })
+  @ApiOperation({ summary: 'Health check - reports status of all services' })
   async check(): Promise<HealthCheckResponse> {
     const [db, redisOk, minioOk] = await Promise.all([
       this.prisma.isConnected(),

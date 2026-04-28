@@ -39,7 +39,7 @@ export class ExtractionService {
 
   /**
    * Best-effort extraction. Returns a placeholder canonical for types we can't
-   * parse locally — the actual file will still be sent to the LLM at adapt time.
+   * parse locally - the actual file will still be sent to the LLM at adapt time.
    */
   async tryExtract(
     buffer: Buffer,
@@ -57,7 +57,7 @@ export class ExtractionService {
             {
               heading: '',
               paragraphs: [
-                `Preview unavailable — local extraction could not parse this ${mimeType} file. The original file is stored and will be read directly by the AI when you adapt this lesson.`,
+                `Preview unavailable - local extraction could not parse this ${mimeType} file. The original file is stored and will be read directly by the AI when you adapt this lesson.`,
               ],
               images: [],
               lists: [],
@@ -76,7 +76,7 @@ export class ExtractionService {
     const parser = new PDFParse({ data: buffer });
     const result: any = await parser.getText();
 
-    // pdf-parse v2 returns an object — pull text out of every shape we've seen
+    // pdf-parse v2 returns an object - pull text out of every shape we've seen
     const text = typeof result === 'string'
       ? result
       : typeof result?.text === 'string'
@@ -176,7 +176,7 @@ export class ExtractionService {
         continue;
       }
 
-      // Regular text — accumulate into paragraph
+      // Regular text - accumulate into paragraph
       currentParagraph += (currentParagraph ? ' ' : '') + trimmed;
     }
 

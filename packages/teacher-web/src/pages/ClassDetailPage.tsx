@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api } from '../lib/api';
-import { Search, UserPlus, X, Trash2 } from 'lucide-react';
+import { Search, UserPlus, X, Trash2, ArrowLeft } from 'lucide-react';
 
 interface Profile {
   profile: { id: string; type: string };
@@ -214,8 +214,8 @@ export function ClassDetailPage() {
     <div>
       {/* Header */}
       <div className="mb-6">
-        <Link to="/app/classes" className="text-sm text-lumi-600 hover:underline mb-2 inline-block">
-          &larr; Back to Classes
+        <Link to="/app/classes" className="inline-flex items-center gap-1 text-sm text-lumi-600 hover:underline mb-2">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to Classes
         </Link>
         <div className="flex justify-between items-start">
           <div>

@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuthStore } from '../stores/auth.store';
-import { BookOpen, Focus } from 'lucide-react';
+import { BookOpen, Focus, CheckCircle2 } from 'lucide-react';
 
-// ─── Sample text for live demos ─────────────────────────────────────────────
-const ORIGINAL_TEXT = `Photosynthesis is the complex biological process through which green plants, algae, and certain bacteria convert light energy — usually from the sun — into chemical energy stored in glucose. This remarkable transformation occurs primarily in the chloroplasts, tiny organelles that contain the green pigment chlorophyll. The process can be summarized by the equation: 6CO₂ + 6H₂O + light energy → C₆H₁₂O₆ + 6O₂. In essence, plants "eat" sunlight and "breathe out" the very oxygen we depend on — a perfect example of nature's elegant engineering.`;
+// Sample text for live demos
+const ORIGINAL_TEXT = `Photosynthesis is the complex biological process through which green plants, algae, and certain bacteria convert light energy - usually from the sun - into chemical energy stored in glucose. This remarkable transformation occurs primarily in the chloroplasts, tiny organelles that contain the green pigment chlorophyll. The process can be summarized by the equation: 6CO₂ + 6H₂O + light energy -> C₆H₁₂O₆ + 6O₂. In essence, plants "eat" sunlight and "breathe out" the very oxygen we depend on - a perfect example of nature's elegant engineering.`;
 
 const DYSLEXIA_TEXT = `Plants make their own food.\nThey use sunlight to do this.\n\nThis is called photosynthesis.\nIt happens in plant cells.\n\nA part called the chloroplast does the work.\nChlorophyll is the green color inside it.\n\nPlants take in water and carbon dioxide.\nThey use light to turn these into sugar.\nThey also make oxygen we breathe.`;
 
@@ -22,7 +22,7 @@ const DEMO_STYLES: Record<ProfileKey, React.CSSProperties> = {
   ADHD: { fontFamily: 'Inter, sans-serif', fontSize: '16px', lineHeight: '1.6', background: '#ffffff', color: '#1f2937', padding: '24px', borderRadius: '12px', border: '1px solid #e5e7eb' },
 };
 
-// ─── Profile data ────────────────────────────────────────────────────────────
+// Profile data
 const PROFILES: {
   key: ProfileKey;
   name: string;
@@ -42,10 +42,10 @@ const PROFILES: {
     bgColor: '#fef3c7',
     icon: 'Aa',
     prevalence: '15-20% of the population',
-    what: 'A neurological condition affecting reading due to difficulties with phonological processing — the ability to recognize and manipulate the sounds in language.',
+    what: 'A neurological condition affecting reading due to difficulties with phonological processing - the ability to recognize and manipulate the sounds in language.',
     challenge: 'Standard text is visually overwhelming. Long sentences lose comprehension. Complex vocabulary obscures meaning even when the student understands the concept.',
     approach: [
-      'Maximum 12 words per sentence — active voice only',
+      'Maximum 12 words per sentence - active voice only',
       'OpenDyslexic font on cream (#FBF0D9) background to reduce contrast fatigue',
       'Syllable-broken glossary for complex terms (pho-to-syn-the-sis)',
       'Full audio narration with real-time word-by-word highlighting via WhisperX',
@@ -64,13 +64,13 @@ const PROFILES: {
     bgColor: '#dbeafe',
     icon: 'Focus',
     prevalence: '9.8% of children ages 3-17',
-    what: 'Attention-Deficit/Hyperactivity Disorder affects executive function — the brain\'s ability to regulate attention, manage impulses, and organize tasks.',
+    what: 'Attention-Deficit/Hyperactivity Disorder affects executive function - the brain\'s ability to regulate attention, manage impulses, and organize tasks.',
     challenge: 'Long, unbroken content causes attention fatigue. Students lose track of where they are, miss key points, and can\'t sustain focus without engagement cues.',
     approach: [
       'Content chunked into 150-200 word segments (3-5 minute reads)',
       'Each chunk ends with a checkpoint question to maintain engagement',
       'Visual progress bar showing percentage completed',
-      'Clean interface — minimal distractions, one chunk visible at a time',
+      'Clean interface - minimal distractions, one chunk visible at a time',
       'Dense prose converted to bulleted lists',
     ],
     research: [
@@ -81,7 +81,7 @@ const PROFILES: {
   },
 ];
 
-// ─── Glossary data per profile ────────────────────────────────────────────────
+// Glossary data per profile
 const DEMO_GLOSSARY: Record<ProfileKey, { term: string; definition: string }[]> = {
   DYSLEXIA: [
     { term: 'photosynthesis', definition: 'pho-to-syn-the-sis: how plants turn sunlight into food' },
@@ -100,7 +100,7 @@ const DEMO_CHECKPOINT: { question: string; options: string[]; answer: string } =
   answer: 'Glucose and oxygen',
 };
 
-// ─── DemoViewer — mini lesson viewer that mirrors the real student experience ─
+// DemoViewer - mini lesson viewer that mirrors the real student experience
 function DemoViewer({ profile }: { profile: ProfileKey }) {
   const [speaking, setSpeaking] = useState(false);
   const [wordIdx, setWordIdx] = useState(-1);
@@ -192,7 +192,7 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
     }
     audioRef.current.onended = () => {
       setSpeaking(false);
-      // Keep last word highlighted — don't reset to -1
+      // Keep last word highlighted - don't reset to -1
       if (animRef.current) cancelAnimationFrame(animRef.current);
     };
     audioRef.current.play().then(() => {
@@ -202,7 +202,7 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
   }, [speaking, profile, adhdChunk, tick]);
 
   // Render text with proper markdown, word highlighting, and click-to-define
-  // ElevenLabs alignment is 1:1 with the text — direct index matching
+  // ElevenLabs alignment is 1:1 with the text - direct index matching
   const renderText = (content: string) => {
     const lines = content.split('\n');
     let globalWIdx = 0;
@@ -438,7 +438,7 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
   );
 }
 
-// ─── Component ───────────────────────────────────────────────────────────────
+// Component
 export function LandingPage() {
   const { needsSetup, checkSetupStatus } = useAuthStore();
   const [activeProfile, setActiveProfile] = useState<ProfileKey>('DYSLEXIA');
@@ -449,7 +449,7 @@ export function LandingPage() {
 
   return (
     <div className="min-h-dvh bg-white">
-      {/* ── Nav ── */}
+      {/* Nav */}
       <nav className="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-gray-100">
         <div className="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
           <span className="flex items-center gap-2"><img src="/logo.png" alt="Lumi" className="h-8 w-8 rounded-xl" /><span className="text-xl font-bold text-lumi-700">Lumi</span></span>
@@ -461,7 +461,7 @@ export function LandingPage() {
         </div>
       </nav>
 
-      {/* ── Hero ── */}
+      {/* Hero */}
       <header className="bg-lumi-50 pt-20 pb-16">
         <div className="max-w-4xl mx-auto px-4 text-center">
           <h1 className="text-5xl md:text-6xl font-bold text-gray-900 leading-tight">
@@ -491,7 +491,7 @@ export function LandingPage() {
         </div>
       </header>
 
-      {/* ── Live Demo ── */}
+      {/* Live Demo */}
       <section id="demo" className="py-20 bg-[#FFFBF5]">
         <div className="max-w-6xl mx-auto px-4">
           <h2 className="text-3xl font-bold text-center text-gray-900 mb-2">See the Difference</h2>
@@ -517,7 +517,7 @@ export function LandingPage() {
             ))}
           </div>
 
-          {/* Side-by-side: Original → Adapted viewer */}
+          {/* Side-by-side: Original -> Adapted viewer */}
           <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto items-start">
             {/* Original */}
             <div>
@@ -528,10 +528,10 @@ export function LandingPage() {
               </div>
             </div>
 
-            {/* Adapted — rich interactive viewer */}
+            {/* Adapted - rich interactive viewer */}
             <div>
               <p className="text-sm font-medium uppercase mb-2" style={{ color: PROFILES.find((p) => p.key === activeProfile)!.color }}>
-                Student View — {PROFILES.find((p) => p.key === activeProfile)!.name}
+                Student View - {PROFILES.find((p) => p.key === activeProfile)!.name}
               </p>
               <DemoViewer profile={activeProfile} />
             </div>
@@ -539,7 +539,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* ── Research-backed profiles ── */}
+      {/* Research-backed profiles */}
       <section id="research" className="py-20">
         <div className="max-w-4xl mx-auto px-4">
           <h2 className="text-3xl font-bold text-center text-gray-900 mb-2">Backed by Research</h2>
@@ -578,18 +578,17 @@ export function LandingPage() {
                 <div className="bg-white rounded-xl border p-5 mb-6">
                   <p className="text-sm font-semibold mb-3" style={{ color: profile.color }}>How Lumi Adapts</p>
                   <ul className="space-y-2">
-                    {profile.approach.map((item, i) => {
-                      const icons: Record<ProfileKey, string[]> = {
-                        DYSLEXIA: ['\u270F\uFE0F', '\uD83D\uDDA5\uFE0F', '\uD83D\uDCD6', '\uD83D\uDD0A', '\uD83D\uDC46'],
-                        ADHD: ['\u2702\uFE0F', '\u2753', '\uD83D\uDCCA', '\u2728', '\uD83D\uDCDD'],
-                      };
-                      return (
+                    {profile.approach.map((item, i) => (
                       <li key={i} className="flex gap-3 text-sm text-gray-700 items-start">
-                        <span className="shrink-0 text-base mt-0.5">{icons[profile.key]?.[i] || '\u2713'}</span>
+                        <CheckCircle2
+                          className="shrink-0 mt-0.5"
+                          size={16}
+                          style={{ color: profile.color }}
+                          aria-hidden="true"
+                        />
                         {item}
                       </li>
-                      );
-                    })}
+                    ))}
                   </ul>
                 </div>
 
@@ -613,7 +612,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* ── How it works ── */}
+      {/* How it works */}
       <section className="py-20 bg-[#FFFBF5]">
         <div className="max-w-4xl mx-auto px-4">
           <h2 className="text-3xl font-bold text-center text-gray-900 mb-12">How It Works</h2>
@@ -623,7 +622,7 @@ export function LandingPage() {
                 <span className="text-2xl font-bold text-lumi-600">1</span>
               </div>
               <h4 className="text-lg font-semibold text-gray-900 mb-2">Upload</h4>
-              <p className="text-gray-600 text-sm">Upload any lesson — PDF, Word, or text. AI extracts and structures the content automatically.</p>
+              <p className="text-gray-600 text-sm">Upload any lesson - PDF, Word, or text. AI extracts and structures the content automatically.</p>
             </div>
             <div className="text-center">
               <div className="size-14 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
@@ -637,13 +636,13 @@ export function LandingPage() {
                 <span className="text-2xl font-bold text-purple-600">3</span>
               </div>
               <h4 className="text-lg font-semibold text-gray-900 mb-2">Deliver</h4>
-              <p className="text-gray-600 text-sm">Students receive lessons styled for their profile — on any device, even offline, with progress tracking.</p>
+              <p className="text-gray-600 text-sm">Students receive lessons styled for their profile - on any device, even offline, with progress tracking.</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── Ethics ── */}
+      {/* Ethics */}
       <section className="py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
           <h2 className="text-3xl font-bold text-gray-900 mb-8">Ethics First</h2>
@@ -668,7 +667,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* ── CTA ── */}
+      {/* CTA */}
       <section className="py-20 bg-gray-900 text-white">
         <div className="max-w-3xl mx-auto px-4 text-center">
           <h2 className="text-3xl font-bold mb-4">Ready to transform your classroom?</h2>
@@ -679,7 +678,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* ── Footer ── */}
+      {/* Footer */}
       <footer className="py-8 bg-[#FFFBF5] text-center text-sm text-gray-500">
         <p>Lumi &mdash; Adaptive Learning Platform for Inclusive Education</p>
         <p className="mt-1">Every lesson, adapted for every learner</p>

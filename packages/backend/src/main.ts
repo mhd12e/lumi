@@ -43,7 +43,7 @@ async function bootstrap() {
 
   const config = new DocumentBuilder()
     .setTitle('Lumi API')
-    .setDescription('Lumi — Adaptive Learning Platform')
+    .setDescription('Lumi - Adaptive Learning Platform')
     .setVersion('0.1.0')
     .addBearerAuth()
     .build();

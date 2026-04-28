@@ -41,7 +41,7 @@ export class AuthService {
         throw new ForbiddenException('Registration is closed. Contact your administrator.');
       }
 
-      // Bootstrap mode — first user becomes admin
+      // Bootstrap mode - first user becomes admin
       if (!dto.schoolName || !dto.schoolCode) {
         throw new BadRequestException('School name and school code are required for initial setup');
       }

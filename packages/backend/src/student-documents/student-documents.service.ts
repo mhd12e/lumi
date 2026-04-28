@@ -155,7 +155,7 @@ export class StudentDocumentsService {
           data: {
             extractionStatus: ExtractionStatus.COMPLETED,
             extractionError: String(err.message || err).substring(0, 500),
-            extractedText: { kind: 'unparsed', note: 'Local preview unavailable — file will be read by AI directly.' } as any,
+            extractedText: { kind: 'unparsed', note: 'Local preview unavailable - file will be read by AI directly.' } as any,
           },
         });
       }
@@ -164,16 +164,16 @@ export class StudentDocumentsService {
         where: { id: doc.id },
         data: {
           extractionStatus: ExtractionStatus.COMPLETED,
-          extractedText: { kind: 'image', note: 'Image document — visual reference only' } as any,
+          extractedText: { kind: 'image', note: 'Image document - visual reference only' } as any,
         },
       });
     } else {
-      // Other supported formats (DOCX-but-failed, PPTX, XLSX, RTF, etc) — store and let the LLM read the file directly.
+      // Other supported formats (DOCX-but-failed, PPTX, XLSX, RTF, etc) - store and let the LLM read the file directly.
       doc = await this.prisma.studentDocument.update({
         where: { id: doc.id },
         data: {
           extractionStatus: ExtractionStatus.COMPLETED,
-          extractedText: { kind: 'unparsed', note: 'Local preview unavailable — file will be read by AI directly.' } as any,
+          extractedText: { kind: 'unparsed', note: 'Local preview unavailable - file will be read by AI directly.' } as any,
         },
       });
     }
@@ -283,6 +283,6 @@ export class StudentDocumentsService {
 }
 
 function cryptoRandom(): string {
-  // Lightweight unique-id generator — avoids importing uuid in this file.
+  // Lightweight unique-id generator - avoids importing uuid in this file.
   return Math.random().toString(36).slice(2) + Date.now().toString(36);
 }

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useAuthStore } from '../stores/auth.store';
-import { Search, Plus, Trash2, ChevronRight, X } from 'lucide-react';
+import { Search, Plus, Trash2, ChevronRight, X, FileText } from 'lucide-react';
 
 interface ClassEnrollment {
   studentId: string;
@@ -333,13 +333,6 @@ export function StudentsPage() {
                         </div>
                       </td>
                       <td className="px-4 py-3 text-right space-x-3">
-                        <Link
-                          to={`/app/students/${s.id}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="text-lumi-600 hover:underline text-xs font-medium"
-                        >
-                          📄 Docs &amp; notes
-                        </Link>
                         {user?.role === 'ADMIN' && (
                           <Link
                             to={`/app/admin/activity/students/${s.id}`}
@@ -381,11 +374,24 @@ export function StudentsPage() {
                 </div>
                 <button
                   onClick={() => setSelectedStudent(null)}
+                  aria-label="Close student details"
                   className="text-gray-400 hover:text-gray-600"
                 >
                   <X className="size-5" />
                 </button>
               </div>
+
+              {/* Primary action: open student detail page (docs + notes) */}
+              <Link
+                to={`/app/students/${selectedStudent.id}`}
+                className="flex items-center justify-between w-full px-4 py-3 rounded-xl bg-lumi-50 border border-lumi-200 text-lumi-700 hover:bg-lumi-100 hover:border-lumi-300 transition group"
+              >
+                <span className="inline-flex items-center gap-2 text-sm font-semibold">
+                  <FileText className="size-4" aria-hidden="true" />
+                  Docs &amp; notes
+                </span>
+                <ChevronRight className="size-4 text-lumi-500 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+              </Link>
 
               {/* L1 Language (locked to English) */}
               <div>

@@ -1,6 +1,18 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronDown,
+  ChevronRight,
+  FileText,
+  PencilLine,
+  AlertTriangle,
+  Image as ImageIcon,
+  Check,
+} from 'lucide-react';
 import { api } from '../lib/api';
+import { AuthImage } from '../components/AuthImage';
 
 interface ClassStudentItem {
   id: string;
@@ -35,8 +47,6 @@ const STATUS_COLORS: Record<string, string> = {
   DISTRIBUTED: 'bg-emerald-100 text-emerald-700',
 };
 
-type FilterMode = 'all' | 'with_profile' | 'with_context' | 'missing_context';
-
 export function AdaptationPage() {
   const { lessonId } = useParams<{ lessonId: string }>();
   const [lesson, setLesson] = useState<any>(null);
@@ -44,7 +54,7 @@ export function AdaptationPage() {
   const [adaptations, setAdaptations] = useState<Adaptation[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [activeTabStudentId, setActiveTabStudentId] = useState<string | null>(null);
-  const [filterMode, setFilterMode] = useState<FilterMode>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [adapting, setAdapting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -97,18 +107,8 @@ export function AdaptationPage() {
           }),
         );
         setStudents(studs);
-        // Default selection: all students with any context
-        const defaults = new Set(
-          studs
-            .filter(
-              (s) =>
-                s.profiles.length > 0 ||
-                (s.documentCount ?? 0) > 0 ||
-                (s.notesLength ?? 0) > 0,
-            )
-            .map((s) => s.id),
-        );
-        setSelectedIds(defaults);
+        // Default selection: empty
+        setSelectedIds(new Set());
       }
     } catch (e: any) {
       setError(e.message);
@@ -122,21 +122,16 @@ export function AdaptationPage() {
   }, [lessonId]);
 
   const filtered = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
     return students.filter((s) => {
-      const hasProfile = s.profiles.length > 0;
-      const hasContext = (s.documentCount ?? 0) > 0 || (s.notesLength ?? 0) > 0 || hasProfile;
-      switch (filterMode) {
-        case 'with_profile':
-          return hasProfile;
-        case 'with_context':
-          return hasContext;
-        case 'missing_context':
-          return !hasContext;
-        default:
-          return true;
-      }
+      if (!q) return true;
+      return (
+        s.firstName.toLowerCase().includes(q) ||
+        s.lastName.toLowerCase().includes(q) ||
+        s.studentCode.toLowerCase().includes(q)
+      );
     });
-  }, [students, filterMode]);
+  }, [students, searchQuery]);
 
   const selectedWithoutContext = useMemo(() => {
     return students.filter(
@@ -243,11 +238,11 @@ export function AdaptationPage() {
 
   return (
     <div>
-      <Link to={`/app/lessons/${lessonId}`} className="text-sm text-lumi-600 hover:underline">
-        &larr; Back to Lesson
+      <Link to={`/app/lessons/${lessonId}`} className="inline-flex items-center gap-1 text-sm text-lumi-600 hover:underline">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to Lesson
       </Link>
       <h2 className="text-2xl font-semibold text-gray-900 mt-2 mb-1">
-        {lesson?.title} — Personalized adaptations
+        {lesson?.title} - Personalized adaptations
       </h2>
       <p className="text-sm text-gray-500 mb-6">
         Pick which students get a version. Each adaptation is built from that student's profile,
@@ -260,25 +255,27 @@ export function AdaptationPage() {
       <section className="bg-white rounded-xl shadow-sm border p-5 mb-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-semibold text-gray-900">Choose students</h3>
-          <div className="flex gap-2 text-xs">
-            {([
-              ['all', 'All'],
-              ['with_profile', 'With profile'],
-              ['with_context', 'With context'],
-              ['missing_context', 'Missing context'],
-            ] as [FilterMode, string][]).map(([key, label]) => (
-              <button
-                key={key}
-                onClick={() => setFilterMode(key)}
-                className={`px-3 py-1.5 rounded-full border transition ${
-                  filterMode === key
-                    ? 'bg-lumi-500 text-white border-lumi-500'
-                    : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+          <div className="relative w-64">
+            <input
+              type="text"
+              placeholder="Search students..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-9 pr-4 py-1.5 text-sm rounded-full border border-gray-200 focus:outline-none focus:ring-2 focus:ring-lumi-500/20 focus:border-lumi-500 transition"
+            />
+            <svg
+              className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
           </div>
         </div>
 
@@ -288,10 +285,11 @@ export function AdaptationPage() {
           <ul className="divide-y divide-gray-100">
             {filtered.map((s) => {
               const checked = selectedIds.has(s.id);
-              const profile = s.profiles[0]?.profile.type ?? null;
+              const profileTags = (s.profiles ?? []).map((p) => p.profile?.type).filter(Boolean) as string[];
+              const profileLabel = profileTags.length > 0 ? profileTags.join(' + ') : null;
               const docs = s.documentCount ?? 0;
               const hasNotes = (s.notesLength ?? 0) > 0;
-              const hasContext = !!profile || docs > 0 || hasNotes;
+              const hasContext = profileTags.length > 0 || docs > 0 || hasNotes;
               const existing = adaptationByStudent.get(s.id);
               return (
                 <li key={s.id} className="flex items-center justify-between py-3">
@@ -307,21 +305,21 @@ export function AdaptationPage() {
                         {s.firstName} {s.lastName}{' '}
                         <span className="text-xs text-gray-400">{s.studentCode}</span>
                       </p>
-                      <div className="flex gap-2 mt-0.5 text-xs text-gray-500">
-                        <span className={profile ? 'text-amber-700' : 'text-gray-400'}>
-                          {profile ?? '— no profile'}
+                      <div className="flex gap-2 mt-0.5 text-xs text-gray-500 items-center">
+                        <span className={profileLabel ? 'text-amber-700' : 'text-gray-400'}>
+                          {profileLabel ?? '- no profile'}
                         </span>
-                        <span aria-label="Documents" title={`${docs} document${docs === 1 ? '' : 's'}`}>
-                          📄 {docs}
+                        <span className="inline-flex items-center gap-1" aria-label={`${docs} document${docs === 1 ? '' : 's'}`} title={`${docs} document${docs === 1 ? '' : 's'}`}>
+                          <FileText className="h-3.5 w-3.5" aria-hidden="true" /> {docs}
                         </span>
                         {hasNotes && (
-                          <span aria-label="Notes" title={`${s.notesLength} chars of notes`}>
-                            ✍️ Notes
+                          <span className="inline-flex items-center gap-1" aria-label="Has teacher notes" title={`${s.notesLength} chars of notes`}>
+                            <PencilLine className="h-3.5 w-3.5" aria-hidden="true" /> Notes
                           </span>
                         )}
-                        {!profile && docs === 0 && !hasNotes && (
-                          <span className="text-amber-600" title="This student has no profile, documents, or notes">
-                            ⚠️ No context
+                        {profileTags.length === 0 && docs === 0 && !hasNotes && (
+                          <span className="inline-flex items-center gap-1 text-amber-600" title="This student has no profile, documents, or notes">
+                            <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" /> No context
                           </span>
                         )}
                         {existing && (
@@ -339,9 +337,9 @@ export function AdaptationPage() {
                       <Link
                         to={`/app/students/${s.id}`}
                         onClick={(e) => e.stopPropagation()}
-                        className="text-xs text-lumi-600 hover:underline"
+                        className="inline-flex items-center gap-1 text-xs text-lumi-600 hover:underline"
                       >
-                        Add context →
+                        Add context <ArrowRight className="h-3 w-3" aria-hidden="true" />
                       </Link>
                     )}
                   </label>
@@ -352,10 +350,13 @@ export function AdaptationPage() {
         )}
 
         {selectedWithoutContext.length > 0 && (
-          <div className="mt-4 rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-800">
-            ⚠️ {selectedWithoutContext.length} selected student
-            {selectedWithoutContext.length === 1 ? ' has' : 's have'} no profile and no context.
-            The adaptation will be generic. Consider adding notes or documents first.
+          <div className="mt-4 rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-800 flex items-start gap-2">
+            <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" aria-hidden="true" />
+            <span>
+              {selectedWithoutContext.length} selected student
+              {selectedWithoutContext.length === 1 ? ' has' : 's have'} no profile and no context.
+              The adaptation will be generic. Consider adding notes or documents first.
+            </span>
           </div>
         )}
 
@@ -363,11 +364,16 @@ export function AdaptationPage() {
           <button
             onClick={handleAdapt}
             disabled={adapting || selectedIds.size === 0}
-            className="bg-lumi-500 text-white px-6 py-2.5 rounded-xl font-medium hover:bg-lumi-600 disabled:opacity-50 disabled:cursor-not-allowed transition"
+            className="inline-flex items-center gap-2 bg-lumi-500 text-white px-6 py-2.5 rounded-xl font-medium hover:bg-lumi-600 disabled:opacity-50 disabled:cursor-not-allowed transition"
           >
-            {adapting
-              ? 'Adapting (this can take a minute)…'
-              : `Adapt for ${selectedIds.size} student${selectedIds.size === 1 ? '' : 's'} →`}
+            {adapting ? (
+              <>Adapting (this can take a minute)...</>
+            ) : (
+              <>
+                Adapt for {selectedIds.size} student{selectedIds.size === 1 ? '' : 's'}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </>
+            )}
           </button>
         </div>
       </section>
@@ -419,21 +425,32 @@ export function AdaptationPage() {
               {/* Why this version? */}
               <button
                 onClick={() => setShowWhy((v) => !v)}
-                className="text-sm text-lumi-600 hover:underline mb-3"
+                className="inline-flex items-center gap-1 text-sm text-lumi-600 hover:underline mb-3"
+                aria-expanded={showWhy}
               >
-                {showWhy ? '▾' : '▸'} Why this version for{' '}
-                {activeAdaptation.student?.firstName ?? 'this student'}?
+                {showWhy ? (
+                  <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                )}
+                Why this version for {activeAdaptation.student?.firstName ?? 'this student'}?
               </button>
               {showWhy && (
                 <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 mb-4 text-sm text-amber-900 space-y-1">
                   <p>
                     Profile:{' '}
-                    <strong>{activeAdaptation.profileType ?? 'No profile'}</strong>
+                    <strong>
+                      {(() => {
+                        const tags = (activeAdaptation.personalContext?.profileTags ?? []) as string[];
+                        if (tags.length > 0) return tags.join(' + ');
+                        return activeAdaptation.profileType ?? 'No profile';
+                      })()}
+                    </strong>
                   </p>
                   <p>
                     Documents fed in:{' '}
                     {activeAdaptation.personalContext?.documents?.length ?? 0}
-                    {activeAdaptation.personalContext?.documents?.length > 0 && ' —  '}
+                    {activeAdaptation.personalContext?.documents?.length > 0 && ' -  '}
                     {activeAdaptation.personalContext?.documents
                       ?.map((d: any) => `${d.filename} (${d.category})`)
                       .join(', ')}
@@ -448,6 +465,14 @@ export function AdaptationPage() {
                   {activeAdaptation.personalContext?.hint && (
                     <p>
                       One-time hint applied: <em>{activeAdaptation.personalContext.hint}</em>
+                    </p>
+                  )}
+                  {((activeAdaptation as any).generatedImageCount ?? 0) > 0 && (
+                    <p className="inline-flex items-center gap-1">
+                      <ImageIcon className="h-4 w-4" aria-hidden="true" />
+                      Generated {(activeAdaptation as any).generatedImageCount} AI image
+                      {(activeAdaptation as any).generatedImageCount === 1 ? '' : 's'} for this lesson · ${' '}
+                      {Number((activeAdaptation as any).imageGenerationCostUsd ?? 0).toFixed(4)}
                     </p>
                   )}
                 </div>
@@ -484,7 +509,7 @@ export function AdaptationPage() {
                   onClick={() => setShowHintBox((v) => !v)}
                   className="text-sm border border-gray-300 text-gray-700 px-3 py-1.5 rounded-xl hover:bg-gray-50"
                 >
-                  Regenerate with hint…
+                  Regenerate with hint...
                 </button>
               </div>
 
@@ -518,36 +543,34 @@ export function AdaptationPage() {
                 </div>
               )}
 
-              {/* Side-by-side */}
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="rounded-xl border border-gray-200 p-4 bg-gray-50">
-                  <p className="text-xs font-medium text-gray-500 mb-2">ORIGINAL</p>
-                  <div className="text-sm text-gray-700 whitespace-pre-line max-h-[60vh] overflow-y-auto">
-                    {renderOriginal(lesson?.extractedContent)}
+              {/* Personalized adaptation - full width for clear review */}
+              <div className="rounded-xl border border-lumi-200 p-5 bg-lumi-50/40">
+                <p className="text-xs font-medium text-lumi-700 mb-3">
+                  PERSONALIZED FOR {activeAdaptation.student?.firstName?.toUpperCase()}
+                </p>
+                {editing ? (
+                  <div className="space-y-2">
+                    <textarea
+                      value={editContent}
+                      onChange={(e) => setEditContent(e.target.value)}
+                      className="w-full h-72 px-3 py-2 border rounded-xl font-mono text-xs focus:ring-2 focus:ring-lumi-500 outline-none"
+                    />
+                    <button
+                      onClick={handleSaveEdit}
+                      className="bg-lumi-500 text-white px-4 py-2 rounded-xl text-sm hover:bg-lumi-600"
+                    >
+                      Save Changes
+                    </button>
                   </div>
-                </div>
-                <div className="rounded-xl border border-lumi-200 p-4 bg-lumi-50/40">
-                  <p className="text-xs font-medium text-lumi-700 mb-2">
-                    PERSONALIZED FOR {activeAdaptation.student?.firstName?.toUpperCase()}
-                  </p>
-                  {editing ? (
-                    <div className="space-y-2">
-                      <textarea
-                        value={editContent}
-                        onChange={(e) => setEditContent(e.target.value)}
-                        className="w-full h-72 px-3 py-2 border rounded-xl font-mono text-xs focus:ring-2 focus:ring-lumi-500 outline-none"
-                      />
-                      <button
-                        onClick={handleSaveEdit}
-                        className="bg-lumi-500 text-white px-4 py-2 rounded-xl text-sm hover:bg-lumi-600"
-                      >
-                        Save Changes
-                      </button>
-                    </div>
-                  ) : (
-                    <AdaptedView content={activeAdaptation.adaptedContent} />
-                  )}
-                </div>
+                ) : (
+                  <AdaptedView
+                    content={activeAdaptation.adaptedContent}
+                    adaptationId={activeAdaptation.id}
+                    generatedImageCount={(activeAdaptation as any).generatedImageCount ?? 0}
+                    imageCostUsd={Number((activeAdaptation as any).imageGenerationCostUsd ?? 0)}
+                    onRefresh={loadAll}
+                  />
+                )}
               </div>
             </div>
           )}
@@ -557,61 +580,219 @@ export function AdaptationPage() {
   );
 }
 
-function renderOriginal(extractedContent: any): string {
-  if (!extractedContent) return '(no extracted content)';
-  const parts: string[] = [];
-  if (extractedContent.title) parts.push(extractedContent.title);
-  for (const s of extractedContent.sections ?? []) {
-    if (s.heading) parts.push(`\n## ${s.heading}`);
-    for (const p of s.paragraphs ?? []) parts.push(p);
-    for (const list of s.lists ?? []) for (const item of list) parts.push(`- ${item}`);
-  }
-  return parts.join('\n');
-}
-
-function AdaptedView({ content }: { content: any }) {
+function AdaptedView({
+  content,
+  adaptationId,
+  generatedImageCount,
+  imageCostUsd,
+  onRefresh,
+}: {
+  content: any;
+  adaptationId: string;
+  generatedImageCount: number;
+  imageCostUsd: number;
+  onRefresh: () => Promise<void>;
+}) {
   if (!content) return <p className="text-sm text-gray-500">No content yet.</p>;
   return (
     <div className="space-y-4 max-h-[60vh] overflow-y-auto">
-      {content.sections?.map((section: any, idx: number) => (
-        <div key={idx} className="border-b pb-3 last:border-0">
-          {section.heading && <h4 className="font-semibold text-gray-800 mb-2">{section.heading}</h4>}
-          <div className="text-gray-700 text-sm whitespace-pre-line leading-relaxed">{section.content}</div>
-          {section.glossary?.length > 0 && (
-            <div className="mt-2 bg-amber-50 rounded-xl p-2">
-              <p className="text-[11px] font-medium text-amber-700 mb-1">Glossary</p>
-              {section.glossary.map((g: any, gi: number) => (
-                <p key={gi} className="text-xs text-amber-800">
-                  <strong>{g.term}:</strong> {g.definition}
-                </p>
+      {content.sections?.map((section: any, idx: number) => {
+        const sectionImages = Array.isArray(section.images) ? section.images : [];
+        return (
+          <div key={idx} className="border-b pb-3 last:border-0">
+            {section.heading && <h4 className="font-semibold text-gray-800 mb-2">{section.heading}</h4>}
+            {sectionImages
+              .filter((im: any) => im.placement === 'section_top')
+              .map((im: any) => (
+                <GeneratedImageReview key={im.id} image={im} adaptationId={adaptationId} onRefresh={onRefresh} />
               ))}
-            </div>
-          )}
-          {section.checkpoints?.length > 0 && (
-            <div className="mt-2 bg-lumi-50 rounded-xl p-2">
-              <p className="text-[11px] font-medium text-lumi-700 mb-1">Checkpoint</p>
-              {section.checkpoints.map((cp: any, ci: number) => (
-                <div key={ci} className="text-xs text-lumi-800">
-                  <p className="font-medium">{cp.question}</p>
-                  <ul className="ml-4 mt-1">
-                    {cp.options?.map((opt: string, oi: number) => (
-                      <li key={oi} className={opt === cp.answer ? 'font-bold' : ''}>
-                        {opt} {opt === cp.answer && '✓'}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+            <div className="text-gray-700 text-sm whitespace-pre-line leading-relaxed">{section.content}</div>
+            {sectionImages
+              .filter((im: any) => !im.placement || im.placement === 'inline')
+              .map((im: any) => (
+                <GeneratedImageReview key={im.id} image={im} adaptationId={adaptationId} onRefresh={onRefresh} />
               ))}
-            </div>
-          )}
-        </div>
-      ))}
+            {section.glossary?.length > 0 && (
+              <div className="mt-2 bg-amber-50 rounded-xl p-2">
+                <p className="text-[11px] font-medium text-amber-700 mb-1">Glossary</p>
+                {section.glossary.map((g: any, gi: number) => (
+                  <p key={gi} className="text-xs text-amber-800">
+                    <strong>{g.term}:</strong> {g.definition}
+                  </p>
+                ))}
+              </div>
+            )}
+            {section.checkpoints?.length > 0 && (
+              <div className="mt-2 bg-lumi-50 rounded-xl p-2">
+                <p className="text-[11px] font-medium text-lumi-700 mb-1">Checkpoint</p>
+                {section.checkpoints.map((cp: any, ci: number) => (
+                  <div key={ci} className="text-xs text-lumi-800">
+                    <p className="font-medium">{cp.question}</p>
+                    <ul className="ml-4 mt-1">
+                      {cp.options?.map((opt: string, oi: number) => (
+                        <li key={oi} className={opt === cp.answer ? 'font-bold inline-flex items-center gap-1' : ''}>
+                          {opt} {opt === cp.answer && <Check className="h-3.5 w-3.5 text-green-600" aria-label="correct answer" />}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )}
+            {sectionImages
+              .filter((im: any) => im.placement === 'section_bottom')
+              .map((im: any) => (
+                <GeneratedImageReview key={im.id} image={im} adaptationId={adaptationId} onRefresh={onRefresh} />
+              ))}
+          </div>
+        );
+      })}
       {content.metadata && (
         <div className="bg-gray-50 rounded-xl p-2 text-[11px] text-gray-500">
           <p>Reading Level: {content.metadata.readingLevel}</p>
           <p>Est. Time: {content.metadata.estimatedReadingTime}</p>
+          {generatedImageCount > 0 && (
+            <p className="inline-flex items-center gap-1">
+              <ImageIcon className="h-3 w-3" aria-hidden="true" />
+              {generatedImageCount} AI image{generatedImageCount === 1 ? '' : 's'} · ${imageCostUsd.toFixed(4)}
+            </p>
+          )}
         </div>
       )}
     </div>
+  );
+}
+
+function GeneratedImageReview({
+  image,
+  adaptationId,
+  onRefresh,
+}: {
+  image: any;
+  adaptationId: string;
+  onRefresh: () => Promise<void>;
+}) {
+  const [showPrompt, setShowPrompt] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [draftPrompt, setDraftPrompt] = useState<string>(image.generationPrompt ?? '');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
+  const handleRegenerate = async (promptOverride?: string) => {
+    setBusy(true);
+    setErr('');
+    try {
+      await api.post(`/adaptations/${adaptationId}/generated-images/${image.id}/regenerate`, promptOverride ? { prompt: promptOverride } : {});
+      setEditing(false);
+      await onRefresh();
+    } catch (e: any) {
+      setErr(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRemove = async () => {
+    if (!confirm('Remove this image from the lesson?')) return;
+    setBusy(true);
+    try {
+      await api.delete(`/adaptations/${adaptationId}/generated-images/${image.id}`);
+      await onRefresh();
+    } catch (e: any) {
+      setErr(e.message);
+      setBusy(false);
+    }
+  };
+
+  return (
+    <figure className="my-3 rounded-xl border border-gray-200 overflow-hidden bg-white">
+      <AuthImage
+        src={image.url}
+        alt={image.alt}
+        className="w-full"
+        style={{ aspectRatio: '1 / 1', objectFit: 'cover', display: 'block' }}
+      />
+      {image.caption && (
+        <figcaption className="text-xs text-gray-600 px-3 pt-2">{image.caption}</figcaption>
+      )}
+      <div className="flex items-center justify-between px-3 py-2 bg-amber-50 text-[11px] text-amber-900">
+        <button
+          type="button"
+          onClick={() => setShowPrompt((v) => !v)}
+          className="inline-flex items-center gap-1 font-medium hover:underline"
+          aria-expanded={showPrompt}
+        >
+          <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
+          Generated for this student
+          {showPrompt ? (
+            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+          ) : (
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          )}
+        </button>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setEditing((v) => !v)}
+            className="text-amber-800 hover:underline"
+            disabled={busy}
+          >
+            Edit prompt
+          </button>
+          <button
+            type="button"
+            onClick={() => handleRegenerate()}
+            className="text-amber-800 hover:underline disabled:opacity-50"
+            disabled={busy}
+          >
+            {busy ? '...' : 'Regenerate'}
+          </button>
+          <button
+            type="button"
+            onClick={handleRemove}
+            className="text-red-600 hover:underline disabled:opacity-50"
+            disabled={busy}
+          >
+            Remove
+          </button>
+        </div>
+      </div>
+      {showPrompt && (
+        <pre className="text-[11px] text-gray-700 whitespace-pre-wrap p-3 border-t border-amber-100 bg-white">
+          {image.generationPrompt ?? '(no prompt stored)'}
+        </pre>
+      )}
+      {editing && (
+        <div className="p-3 border-t border-amber-100 bg-white">
+          <textarea
+            value={draftPrompt}
+            onChange={(e) => setDraftPrompt(e.target.value)}
+            className="w-full h-32 px-2 py-1 border border-gray-300 rounded text-xs font-mono"
+            placeholder="Describe the image (60-150 words)"
+          />
+          <div className="mt-2 flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setEditing(false);
+                setDraftPrompt(image.generationPrompt ?? '');
+              }}
+              className="text-xs text-gray-500"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => handleRegenerate(draftPrompt)}
+              disabled={busy || draftPrompt.trim().length < 20}
+              className="text-xs bg-lumi-500 text-white px-3 py-1 rounded hover:bg-lumi-600 disabled:opacity-50"
+            >
+              Regenerate with new prompt
+            </button>
+          </div>
+        </div>
+      )}
+      {err && <p className="text-[11px] text-red-600 px-3 pb-2">{err}</p>}
+    </figure>
   );
 }

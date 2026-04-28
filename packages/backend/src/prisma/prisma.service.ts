@@ -10,7 +10,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
       await this.$connect();
       this.logger.log('Database connected');
     } catch (error) {
-      this.logger.warn('Database connection failed — health check will report disconnected');
+      this.logger.warn('Database connection failed - health check will report disconnected');
     }
   }
 

@@ -6,7 +6,7 @@ import { ToastProvider } from './components/Toast';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 
-// Public pages (no split needed — small)
+// Public pages (no split needed - small)
 import { LandingPage } from './pages/LandingPage';
 import { SetupPage } from './pages/SetupPage';
 import { LoginPage } from './pages/LoginPage';
@@ -22,6 +22,7 @@ const AdaptationPage = lazy(() => import('./pages/AdaptationPage').then(m => ({ 
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage').then(m => ({ default: m.AnalyticsPage })));
 const AuditLogPage = lazy(() => import('./pages/AuditLogPage').then(m => ({ default: m.AuditLogPage })));
 const AdminTeachersPage = lazy(() => import('./pages/AdminTeachersPage').then(m => ({ default: m.AdminTeachersPage })));
+const AdminStudentsPage = lazy(() => import('./pages/AdminStudentsPage').then(m => ({ default: m.AdminStudentsPage })));
 const StudentsPage = lazy(() => import('./pages/StudentsPage').then(m => ({ default: m.StudentsPage })));
 const StudentDetailPage = lazy(() => import('./pages/StudentDetailPage').then(m => ({ default: m.StudentDetailPage })));
 const TeacherActivityPage = lazy(() => import('./pages/TeacherActivityPage').then(m => ({ default: m.TeacherActivityPage })));
@@ -59,7 +60,7 @@ function App() {
             <Route path="/app/login" element={<LoginPage />} />
             <Route path="/app/register" element={<RegisterPage />} />
 
-            {/* Protected app routes — persistent shell */}
+            {/* Protected app routes - persistent shell */}
             <Route path="/app" element={<AppShell />}>
               <Route index element={<DashboardPage />} />
               <Route path="classes" element={<ClassesPage />} />
@@ -70,6 +71,7 @@ function App() {
               <Route path="lessons/:lessonId/adapt" element={<AdaptationPage />} />
               <Route path="audit" element={<AuditLogPage />} />
               <Route path="admin/teachers" element={<AdminTeachersPage />} />
+              <Route path="admin/students" element={<AdminStudentsPage />} />
               <Route path="students" element={<StudentsPage />} />
               <Route path="students/:studentId" element={<StudentDetailPage />} />
               <Route path="admin/activity/teachers/:id" element={<TeacherActivityPage />} />

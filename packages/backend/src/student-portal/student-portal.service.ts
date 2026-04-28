@@ -77,7 +77,7 @@ export class StudentPortalService {
     if (!adaptation) throw new NotFoundException('Lesson not found');
     if (adaptation.status !== 'DISTRIBUTED') throw new NotFoundException('Lesson not available');
 
-    // Adaptations are student-targeted — only the assigned student can view this one
+    // Adaptations are student-targeted - only the assigned student can view this one
     if (adaptation.studentId !== studentId) throw new ForbiddenException('Access denied');
 
     const student = await this.prisma.student.findUnique({
@@ -111,10 +111,21 @@ export class StudentPortalService {
       where: { adaptationId, studentId, eventType: 'FEEDBACK' },
     });
 
+    // Surface the full tag set from the personalContext snapshot so the
+    // student app can render correctly when a student has BOTH ADHD and
+    // DYSLEXIA. Falls back to [profileType] for older adaptations.
+    const ctxSnapshot = adaptation.personalContext as any;
+    const profileTags: ('DYSLEXIA' | 'ADHD')[] = Array.isArray(ctxSnapshot?.profileTags)
+      ? ctxSnapshot.profileTags.filter((t: string) => t === 'DYSLEXIA' || t === 'ADHD')
+      : adaptation.profileType
+      ? [adaptation.profileType as 'DYSLEXIA' | 'ADHD']
+      : [];
+
     return {
       id: adaptation.id,
       lessonTitle: adaptation.lesson.title,
       profileType: adaptation.profileType,
+      profileTags,
       adaptedContent: adaptation.adaptedContent,
       audioUrl: adaptation.audioUrl ? `/api/me/lessons/${adaptationId}/audio` : null,
       audioAlignment: adaptation.audioAlignment,
@@ -123,11 +134,24 @@ export class StudentPortalService {
     };
   }
 
-  async getAudioKey(adaptationId: string, studentId: string): Promise<string | null> {
+  async getAudioKey(adaptationId: string, studentId: string, sectionIdx?: number): Promise<string | null> {
     const adaptation = await this.prisma.adaptation.findUnique({
       where: { id: adaptationId },
     });
-    if (!adaptation || !adaptation.audioUrl) return null;
+    if (!adaptation) return null;
+
+    // Backward-compat: if no sectionIdx or legacy alignment, return root audioUrl
+    if (sectionIdx === undefined || !adaptation.audioAlignment) {
+      return adaptation.audioUrl;
+    }
+
+    const alignment = adaptation.audioAlignment as any;
+    // New per-section format: { method: 'elevenlabs_v2', sections: [{ audioUrl, words, structure }, ...] }
+    if (alignment.method === 'elevenlabs_v2' && Array.isArray(alignment.sections)) {
+      const section = alignment.sections[sectionIdx];
+      return section?.audioUrl || null;
+    }
+
     return adaptation.audioUrl;
   }
 
@@ -308,7 +332,7 @@ export class StudentPortalService {
       const cached = await client.get(cacheKey);
       if (cached) return JSON.parse(cached);
     } catch {
-      // Redis down — proceed without cache
+      // Redis down - proceed without cache
     }
 
     // Fetch from Pexels
@@ -336,7 +360,7 @@ export class StudentPortalService {
       try {
         await client.setex(cacheKey, 86400, JSON.stringify(result));
       } catch {
-        // Cache write failed — non-critical
+        // Cache write failed - non-critical
       }
 
       return result;

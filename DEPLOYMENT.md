@@ -6,7 +6,7 @@
 git clone <repo-url>
 cd Lumi
 cp .env.example .env
-# Edit .env — set OPENAI_API_KEY at minimum
+# Edit .env - set OPENAI_API_KEY at minimum
 docker compose up --build
 # Wait for all services to start
 # Run seed: docker compose exec backend npx prisma db seed

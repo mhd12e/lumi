@@ -1,6 +1,6 @@
 # Stack Changes Log
 
-## 2026-04-26: LLM Migration — Gemini → OpenAI GPT-4o
+## 2026-04-26: LLM Migration - Gemini -> OpenAI GPT-4o
 
 **Scope:** LLM content adaptation service
 
@@ -12,18 +12,18 @@
 
 ### Rationale
 
-- Simpler SDK — single API key, no dual-backend (AI Studio vs Vertex AI) complexity
-- Better JSON mode reliability — `response_format: { type: 'json_object' }` with fewer parse failures
-- Token usage tracking — `response.usage` provides prompt/completion/total token counts for cost monitoring
-- Explicit timeout support — `new OpenAI({ timeout: 90_000 })` vs no timeout config in Gemini SDK
+- Simpler SDK - single API key, no dual-backend (AI Studio vs Vertex AI) complexity
+- Better JSON mode reliability - `response_format: { type: 'json_object' }` with fewer parse failures
+- Token usage tracking - `response.usage` provides prompt/completion/total token counts for cost monitoring
+- Explicit timeout support - `new OpenAI({ timeout: 90_000 })` vs no timeout config in Gemini SDK
 
 ### Files Changed
 
-- `packages/backend/src/llm/llm.service.ts` — full rewrite using OpenAI SDK
-- `packages/backend/src/llm/llm.types.ts` — new types file (AdaptationResult, TokenUsage, LlmConfig)
-- `packages/backend/src/llm/llm.module.ts` — unchanged
-- `packages/backend/package.json` — swapped `@google/genai` → `openai`
-- `.env` / `.env.example` — replaced GEMINI_* vars with OPENAI_API_KEY, OPENAI_MODEL
+- `packages/backend/src/llm/llm.service.ts` - full rewrite using OpenAI SDK
+- `packages/backend/src/llm/llm.types.ts` - new types file (AdaptationResult, TokenUsage, LlmConfig)
+- `packages/backend/src/llm/llm.module.ts` - unchanged
+- `packages/backend/package.json` - swapped `@google/genai` -> `openai`
+- `.env` / `.env.example` - replaced GEMINI_* vars with OPENAI_API_KEY, OPENAI_MODEL
 
 ### Environment Variables
 
@@ -37,14 +37,14 @@ OPENAI_MODEL=gpt-4o       (default, configurable)
 
 ### No Breaking Changes
 
-- `adaptations.service.ts` calls `llm.generateAdaptation()` — same interface, no changes needed
-- Prompt templates (`prompts/*.md`) are model-agnostic markdown — no changes needed
-- TTS (ElevenLabs) is a separate service — unaffected
-- Frontend — no changes needed (LLM is backend-only)
+- `adaptations.service.ts` calls `llm.generateAdaptation()` - same interface, no changes needed
+- Prompt templates (`prompts/*.md`) are model-agnostic markdown - no changes needed
+- TTS (ElevenLabs) is a separate service - unaffected
+- Frontend - no changes needed (LLM is backend-only)
 
 ---
 
-## 2026-04-24: TTS Migration — Gemini TTS → ElevenLabs
+## 2026-04-24: TTS Migration - Gemini TTS -> ElevenLabs
 
 **Scope:** Text-to-speech and word-level alignment
 

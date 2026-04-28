@@ -70,7 +70,7 @@ export function AdminStudentsPage() {
                 <tr key={s.id} className="hover:bg-gray-50">
                   <td className="px-4 py-3 font-medium text-gray-900">{s.firstName} {s.lastName}</td>
                   <td className="px-4 py-3 text-gray-500 font-mono text-xs">{s.studentCode}</td>
-                  <td className="px-4 py-3 text-gray-500">{s.class?.name || '—'}</td>
+                  <td className="px-4 py-3 text-gray-500">{s.class?.name || '-'}</td>
                   <td className="px-4 py-3">
                     <div className="flex gap-1 flex-wrap">
                       {s.profiles.map((p) => (

@@ -57,9 +57,14 @@ export class StudentPortalController {
   }
 
   @Get('lessons/:id/audio')
-  @ApiOperation({ summary: 'Stream lesson audio' })
-  async getAudio(@Param('id') id: string, @Request() req: any, @Res() res: Response) {
-    const audioKey = await this.portal.getAudioKey(id, req.user.sub);
+  @ApiOperation({ summary: 'Stream lesson audio (supports ?section=N)' })
+  async getAudio(
+    @Param('id') id: string,
+    @Request() req: any,
+    @Res() res: Response,
+    @Query('section') sectionIdx?: string,
+  ) {
+    const audioKey = await this.portal.getAudioKey(id, req.user.sub, sectionIdx ? parseInt(sectionIdx) : undefined);
     if (!audioKey) {
       return res.status(404).json({ message: 'No audio available' });
     }

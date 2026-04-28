@@ -2,7 +2,7 @@
 
 **Adaptive Learning Platform for Inclusive Education**
 
-Every lesson, adapted for every learner — automatically.
+Every lesson, adapted for every learner - automatically.
 
 Lumi lets teachers upload any lesson material and instantly generates adapted versions tailored to each student's learning profile (dyslexia, ADHD, autism, ESL, visual impairment, hearing impairment).
 
@@ -22,7 +22,7 @@ cd Lumi
 
 # 2. Copy environment variables
 cp .env.example .env
-# Edit .env — set OPENAI_API_KEY and ELEVENLABS_API_KEY
+# Edit .env - set OPENAI_API_KEY and ELEVENLABS_API_KEY
 
 # 3. Start all services
 docker compose up --build
@@ -45,7 +45,7 @@ curl http://localhost:3000/health
 ### First-Time Setup
 
 1. Open the Teacher Portal at http://localhost:5173
-2. You'll be redirected to `/app/setup` — create your admin account and school
+2. You'll be redirected to `/app/setup` - create your admin account and school
 3. Create classes, add students, upload lessons, and adapt them
 
 ### Development Mode

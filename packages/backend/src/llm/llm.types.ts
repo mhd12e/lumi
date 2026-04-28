@@ -13,8 +13,18 @@ export interface PersonalContextDoc {
   extractedText: string;
 }
 
+export type ProfileTag = 'DYSLEXIA' | 'ADHD';
+
 export interface PersonalContext {
-  profileType: 'DYSLEXIA' | 'ADHD' | null;
+  /**
+   * Primary tag for legacy single-tag fields and the Adaptation.profileType
+   * column. When the student has BOTH ADHD and DYSLEXIA, ADHD wins (because
+   * it drives the heavier render-side change - chunking - while the dyslexia
+   * accommodation collapses to a font swap).
+   */
+  profileType: ProfileTag | null;
+  /** All tags assigned to the student (0-2). Source of truth for render behavior. */
+  profileTags: ProfileTag[];
   profileBaseline: string;
   documents: PersonalContextDoc[];
   teacherNotes: string;
@@ -32,7 +42,7 @@ export interface StudentDocFile extends InputFile {
   category: string;
   /** Whether the file is actually present in storage (false for seeded fakes). */
   hasFile: boolean;
-  /** Best-effort extracted text — used as a fallback when no file is attached. */
+  /** Best-effort extracted text - used as a fallback when no file is attached. */
   extractedText?: string;
 }
 

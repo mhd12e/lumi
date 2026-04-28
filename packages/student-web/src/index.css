@@ -113,7 +113,7 @@ body {
   box-shadow: 1px 1px 0px #EA580C;
 }
 
-/* Universal tactile press — add to any interactive element.
+/* Universal tactile press - add to any interactive element.
    Set --press-shadow-color to customize the shadow color (default: gray). */
 .clay-press {
   --press-shadow-color: #FED7AA;

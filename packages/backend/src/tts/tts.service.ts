@@ -2,72 +2,86 @@ import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 import { v4 as uuid } from 'uuid';
-import { buildNarration, NarrationStructure } from '@lumi/shared';
+import { buildNarration, NarrationStructure, NarrationSection, WordRange } from '@lumi/shared';
 
-interface VoiceConfig {
-  voiceId: string;
-  voiceName: string;
-}
-
-const VOICE_MAP: Record<string, VoiceConfig> = {
-  DYSLEXIA: { voiceId: 'EXAVITQu4vr4xnSDxMaL', voiceName: 'Sarah' },
-  ADHD: { voiceId: 'TX3LPaxmHKxFdv7VOQHJ', voiceName: 'Liam' },
-};
-
-const DEFAULT_VOICE: VoiceConfig = { voiceId: 'EXAVITQu4vr4xnSDxMaL', voiceName: 'Sarah' };
+const DEFAULT_VOICE_ID = 'onwK4e9ZLuTAKqWW03F9'; // Daniel (calm, slow narrator)
 
 @Injectable()
 export class TtsService {
   private readonly logger = new Logger(TtsService.name);
   private readonly apiKey: string;
+  private readonly voiceId: string;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
   ) {
     this.apiKey = process.env.ELEVENLABS_API_KEY || '';
+    this.voiceId = process.env.ELEVENLABS_VOICE_ID || DEFAULT_VOICE_ID;
     if (this.apiKey) {
-      this.logger.log('TTS initialized: ElevenLabs eleven_multilingual_v2');
+      this.logger.log(`TTS initialized: ElevenLabs with voice ${this.voiceId}`);
     } else {
-      this.logger.warn('ELEVENLABS_API_KEY not set — TTS will fail');
+      this.logger.warn('ELEVENLABS_API_KEY not set - TTS will fail');
     }
   }
 
   async generateAudio(
     adaptationId: string,
-    contentOrText: any,
+    content: any,
     profileType: string | null | undefined,
-  ): Promise<{ audioUrl: string; audioKey: string }> {
-    // Accept either pre-flattened text (legacy callers) or the full adapted content JSON.
-    // When we get the JSON, we also capture the narration structure for highlighting.
-    let text: string;
-    let structure: NarrationStructure | null = null;
-    if (typeof contentOrText === 'string') {
-      text = contentOrText;
-    } else {
-      const narration = buildNarration(contentOrText);
-      text = narration.text;
-      structure = narration;
+  ): Promise<any> {
+    const narration = buildNarration(content);
+    if (!narration.sections.length) return;
+
+    this.logger.log(`Generating per-section TTS for ${adaptationId} (${profileType ?? 'default'}, voice: ${this.voiceId})`);
+
+    // Split the joined narration into per-section text blocks. The order matches
+    // narration.sections[]. Each section's word indices in `narration.sections[i]`
+    // are GLOBAL - we localize them so the frontend can map per-section
+    // ElevenLabs alignment back onto the structure for highlighting.
+    const fullWords = narration.text.split(/\s+/).filter((w) => w.length > 0);
+    const sectionResults: any[] = [];
+
+    for (let i = 0; i < narration.sections.length; i++) {
+      const section = narration.sections[i];
+      const { text: sectionText, base } = this.extractSectionText(fullWords, section);
+
+      if (!sectionText.trim()) {
+        sectionResults.push({ audioUrl: null, words: [], structure: this.localizeSection(section, base) });
+        continue;
+      }
+
+      const result = await this.generateSingleAudio(adaptationId, sectionText, i);
+      sectionResults.push({
+        audioUrl: result.audioKey,
+        words: result.alignment,
+        structure: this.localizeSection(section, base),
+      });
     }
 
-    // Adaptations may have null profileType (student with no profile baseline).
-    // Fall back to the default narrator rather than throwing — TTS is still useful.
-    const voiceConfig = (profileType && VOICE_MAP[profileType]) || DEFAULT_VOICE;
+    // Update adaptation with the new per-section alignment structure.
+    // legacy audioUrl is set to the first section for backwards compatibility.
+    await this.prisma.adaptation.update({
+      where: { id: adaptationId },
+      data: {
+        audioUrl: sectionResults[0]?.audioUrl || null,
+        audioAlignment: {
+          method: 'elevenlabs_v2',
+          sections: sectionResults,
+        } as any,
+      },
+    });
 
-    // H4 fix: ElevenLabs has 10K char limit — truncate if needed
-    const MAX_TTS_CHARS = 9500;
-    if (text.length > MAX_TTS_CHARS) {
-      this.logger.warn(`TTS text truncated from ${text.length} to ${MAX_TTS_CHARS} chars for ${adaptationId}`);
-      text = text.substring(0, MAX_TTS_CHARS);
-    }
+    this.logger.log(`TTS completed for ${adaptationId}: ${sectionResults.length} sections generated`);
+    return sectionResults;
+  }
 
-    this.logger.log(`Generating TTS for ${adaptationId} (${profileType ?? 'default'}, voice: ${voiceConfig.voiceName}, ${text.length} chars)`);
-
+  private async generateSingleAudio(adaptationId: string, text: string, sectionIdx: number) {
     const maxRetries = 3;
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
         const response = await fetch(
-          `https://api.elevenlabs.io/v1/text-to-speech/${voiceConfig.voiceId}/with-timestamps`,
+          `https://api.elevenlabs.io/v1/text-to-speech/${this.voiceId}/with-timestamps`,
           {
             method: 'POST',
             headers: {
@@ -78,6 +92,12 @@ export class TtsService {
               text,
               model_id: 'eleven_multilingual_v2',
               output_format: 'mp3_44100_128',
+              voice_settings: {
+                stability: 0.75,
+                similarity_boost: 0.75,
+                style: 0,
+                use_speaker_boost: true,
+              },
             }),
             signal: AbortSignal.timeout(120000),
           },
@@ -89,48 +109,77 @@ export class TtsService {
         }
 
         const data = await response.json();
-
-        if (!data.audio_base64) {
-          throw new Error('No audio data in ElevenLabs response');
-        }
-
-        // Decode audio
         const audioBuffer = Buffer.from(data.audio_base64, 'base64');
-
-        // Store MP3 in MinIO
-        const audioKey = `audio/${uuid()}.mp3`;
+        const audioKey = `audio/${adaptationId}/section-${sectionIdx}-${uuid()}.mp3`;
         await this.storage.upload(audioKey, audioBuffer, 'audio/mpeg');
 
-        // Convert character-level alignment to word-level
         const alignment = this.charAlignmentToWords(data.alignment);
-
-        // Update adaptation with audio URL and alignment + narration structure
-        await this.prisma.adaptation.update({
-          where: { id: adaptationId },
-          data: {
-            audioUrl: audioKey,
-            audioAlignment: {
-              method: 'elevenlabs',
-              words: alignment,
-              ...(structure ? { structure: structure.sections } : {}),
-            } as any,
-          },
-        });
-
-        this.logger.log(`TTS completed for ${adaptationId}: ${audioKey} (${audioBuffer.length} bytes, ${alignment.length} words)`);
-
-        return { audioUrl: audioKey, audioKey };
+        return { audioKey, alignment };
       } catch (err: any) {
         if (attempt < maxRetries && (err.message?.includes('fetch failed') || err.message?.includes('500') || err.message?.includes('429'))) {
-          this.logger.warn(`TTS attempt ${attempt} failed, retrying in ${attempt * 3}s...`);
           await new Promise((r) => setTimeout(r, attempt * 3000));
         } else {
-          this.logger.error(`TTS failed for ${adaptationId}: ${err.message}`);
           throw err;
         }
       }
     }
     throw new Error('TTS failed after retries');
+  }
+
+  /**
+   * Pull the words belonging to a single section out of the full narration word array,
+   * and return both the slice as text + the base offset (global index of the first word).
+   * The base lets us shift the section's WordRanges from global to local.
+   */
+  private extractSectionText(fullWords: string[], section: NarrationSection): { text: string; base: number } {
+    let min = Infinity;
+    let max = -1;
+    const ranges = this.collectSectionRanges(section);
+    for (const r of ranges) {
+      if (r && r.count > 0) {
+        min = Math.min(min, r.start);
+        max = Math.max(max, r.start + r.count);
+      }
+    }
+    if (max === -1) return { text: '', base: 0 };
+    return { text: fullWords.slice(min, max).join(' '), base: min };
+  }
+
+  private collectSectionRanges(section: NarrationSection): (WordRange | undefined)[] {
+    return [
+      section.heading,
+      section.content,
+      section.glossaryIntro,
+      ...section.glossary.flatMap((g) => [g.term, g.def]),
+      section.checkpointsIntro,
+      ...section.checkpoints.flatMap((cp) => [cp.prompt, cp.question, cp.optionsIntro, ...cp.options]),
+    ];
+  }
+
+  /**
+   * Rewrite every WordRange in the section so its `start` is relative to this
+   * section's first word (instead of the global narration). Required because
+   * ElevenLabs returns word alignment that starts at index 0 for each section.
+   */
+  private localizeSection(section: NarrationSection, base: number): NarrationSection {
+    const shift = (r?: WordRange): WordRange | undefined =>
+      r ? { start: Math.max(0, r.start - base), count: r.count } : undefined;
+    return {
+      heading: shift(section.heading),
+      content: shift(section.content),
+      glossaryIntro: shift(section.glossaryIntro),
+      glossary: section.glossary.map((g) => ({
+        term: shift(g.term)!,
+        def: shift(g.def)!,
+      })),
+      checkpointsIntro: shift(section.checkpointsIntro),
+      checkpoints: section.checkpoints.map((cp) => ({
+        prompt: shift(cp.prompt)!,
+        question: shift(cp.question)!,
+        optionsIntro: shift(cp.optionsIntro)!,
+        options: cp.options.map((o) => shift(o)!),
+      })),
+    };
   }
 
   /**

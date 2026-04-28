@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { usePrefsStore } from '../stores/prefs.store';
 import { useAuthStore } from '../stores/auth.store';
-import { Volume2, Paintbrush, Accessibility, RotateCcw, Play, Type, Sun, BookOpen, Eye } from 'lucide-react';
+import { Volume2, Paintbrush, Accessibility, RotateCcw, Play, Type, Sun, BookOpen, Eye, Timer, Sparkles } from 'lucide-react';
 
-type Tab = 'audio' | 'display' | 'accessibility';
+type Tab = 'audio' | 'display' | 'focus' | 'accessibility';
 
 function ClayToggle({ enabled, onToggle, label }: { enabled: boolean; onToggle: () => void; label: string }) {
   return (
@@ -47,10 +47,16 @@ export function SettingsPage() {
   const [tab, setTab] = useState<Tab>('audio');
   const prefs = usePrefsStore();
   const { student } = useAuthStore();
+  // Pomodoro defaults ON for any student tagged ADHD (including dual-tag students).
+  const studentProfileTypes = (student?.profiles ?? []).map((p) => p.profile?.type);
+  const isAdhd = studentProfileTypes.includes('ADHD');
+  const pomodoroDefault = isAdhd;
+  const pomodoroEnabled = prefs.pomodoroMode ?? pomodoroDefault;
 
   const tabs: { key: Tab; label: string; icon: React.ReactNode }[] = [
     { key: 'audio', label: 'Audio', icon: <Volume2 size={18} /> },
     { key: 'display', label: 'Display', icon: <Paintbrush size={18} /> },
+    { key: 'focus', label: 'Focus', icon: <Timer size={18} /> },
     { key: 'accessibility', label: 'Accessibility', icon: <Accessibility size={18} /> },
   ];
 
@@ -65,7 +71,7 @@ export function SettingsPage() {
         <h2 className="text-3xl font-extrabold text-gray-900 mb-1">Settings</h2>
         <p className="text-sm text-gray-500 font-medium mb-8">Customize your learning experience</p>
 
-        {/* Tabs — fixed height to prevent shift on switch */}
+        {/* Tabs - fixed height to prevent shift on switch */}
         <div className="clay p-2 mb-8 flex gap-2" style={{ borderRadius: 20, height: 60 }} role="tablist">
           {tabs.map((t) => {
             const active = tab === t.key;
@@ -138,6 +144,20 @@ export function SettingsPage() {
                 </div>
               </div>
               <ClayToggle enabled={prefs.autoPlay} onToggle={() => prefs.set('autoPlay', !prefs.autoPlay)} label="Auto-play Audio" />
+            </div>
+
+            {/* Auto-play next */}
+            <div className="clay p-6 flex justify-between items-center">
+              <div className="flex items-center gap-3">
+                <div className="clay-sm p-2 rounded-xl">
+                  <Play size={20} className="text-lumi-600" />
+                </div>
+                <div>
+                  <p className="font-bold text-gray-900">Auto-play Next Section</p>
+                  <p className="text-sm text-gray-500">Advance to the next part automatically when audio ends</p>
+                </div>
+              </div>
+              <ClayToggle enabled={prefs.autoPlayNextSection} onToggle={() => prefs.set('autoPlayNextSection', !prefs.autoPlayNextSection)} label="Auto-play Next Section" />
             </div>
 
             {/* Word Highlighting */}
@@ -278,6 +298,70 @@ export function SettingsPage() {
                 })}
               </div>
             </div>
+          </div>
+        )}
+
+        {/* Focus Tab */}
+        {tab === 'focus' && (
+          <div className="space-y-6" role="tabpanel">
+            <div className="clay p-6">
+              <div className="flex justify-between items-center mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="clay-sm p-2 rounded-xl">
+                    <Timer size={20} className="text-lumi-600" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-gray-900">Pomodoro Timer</p>
+                    <p className="text-sm text-gray-500">Show a focus timer to help manage study time</p>
+                  </div>
+                </div>
+                <ClayToggle
+                  enabled={pomodoroEnabled}
+                  onToggle={() => prefs.set('pomodoroMode', !pomodoroEnabled)}
+                  label="Pomodoro Timer"
+                />
+              </div>
+
+              {pomodoroEnabled && (
+                <div className="grid grid-cols-2 gap-4 mt-6 animate-slide-in">
+                  <div className="clay-sm p-4 rounded-2xl">
+                    <p className="text-xs font-bold text-gray-400 uppercase mb-2">Focus (mins)</p>
+                    <div className="flex gap-2">
+                      {[15, 25, 45].map(m => (
+                        <button 
+                          key={m}
+                          onClick={() => prefs.set('pomodoroFocusMinutes', m)}
+                          className={`flex-1 py-2 rounded-xl text-sm font-bold border transition-colors ${prefs.pomodoroFocusMinutes === m ? 'bg-lumi-500 text-white border-lumi-600' : 'bg-white text-gray-500 border-gray-200'}`}
+                        >
+                          {m}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="clay-sm p-4 rounded-2xl">
+                    <p className="text-xs font-bold text-gray-400 uppercase mb-2">Break (mins)</p>
+                    <div className="flex gap-2">
+                      {[3, 5, 10].map(m => (
+                        <button 
+                          key={m}
+                          onClick={() => prefs.set('pomodoroBreakMinutes', m)}
+                          className={`flex-1 py-2 rounded-xl text-sm font-bold border transition-colors ${prefs.pomodoroBreakMinutes === m ? 'bg-lumi-500 text-white border-lumi-600' : 'bg-white text-gray-500 border-gray-200'}`}
+                        >
+                          {m}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+            
+            {isAdhd && (
+              <div className="p-4 bg-lumi-50 rounded-2xl border-2 border-dashed border-lumi-200 text-sm text-lumi-800 font-medium text-center inline-flex items-center justify-center gap-2 w-full">
+                <Sparkles size={16} aria-hidden="true" />
+                Recommended for ADHD profiles to stay in the flow.
+              </div>
+            )}
           </div>
         )}
 
