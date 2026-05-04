@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuthStore } from '../stores/auth.store';
-import { BookOpen, Focus, CheckCircle2 } from 'lucide-react';
+import { BookOpen, Focus, CheckCircle2, Github, Star } from 'lucide-react';
 
 // Sample text for live demos
 const ORIGINAL_TEXT = `Photosynthesis is the complex biological process through which green plants, algae, and certain bacteria convert light energy - usually from the sun - into chemical energy stored in glucose. This remarkable transformation occurs primarily in the chloroplasts, tiny organelles that contain the green pigment chlorophyll. The process can be summarized by the equation: 6CO₂ + 6H₂O + light energy -> C₆H₁₂O₆ + 6O₂. In essence, plants "eat" sunlight and "breathe out" the very oxygen we depend on - a perfect example of nature's elegant engineering.`;
@@ -750,11 +750,37 @@ function DemoAccountsBanner() {
             </div>
           </div>
         </div>
-        <p className="text-xs text-amber-800/80 mt-3">
-          New lessons, students, and accounts are disabled in demo mode. Clone &amp; run your own instance from
-          {' '}
-          <a href="https://github.com/mhd12e/lumi" className="underline font-medium">github.com/mhd12e/lumi</a>.
-        </p>
+        {/* Source-code CTA - sits right under the demo cards */}
+        <div className="mt-4 grid sm:grid-cols-[1fr_auto] items-center gap-3 bg-gray-900 text-white rounded-xl p-4">
+          <div className="flex items-center gap-3">
+            <Github className="h-6 w-6 shrink-0" aria-hidden="true" />
+            <div>
+              <p className="text-sm font-semibold leading-tight">Open source on GitHub</p>
+              <p className="text-xs text-gray-300 mt-0.5">
+                New lessons, students, and accounts are disabled in this demo.
+                Clone the repo to run your own copy with real AI keys.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2 sm:flex-nowrap">
+            <a
+              href="https://github.com/mhd12e/lumi"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 bg-white text-gray-900 px-3 py-2 rounded-lg text-sm font-semibold hover:bg-gray-100 transition"
+            >
+              <Github className="h-4 w-4" aria-hidden="true" /> View source
+            </a>
+            <a
+              href="https://github.com/mhd12e/lumi"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 bg-amber-400 text-gray-900 px-3 py-2 rounded-lg text-sm font-semibold hover:bg-amber-300 transition"
+            >
+              <Star className="h-4 w-4 fill-current" aria-hidden="true" /> Star us
+            </a>
+          </div>
+        </div>
       </div>
     </div>
   );
