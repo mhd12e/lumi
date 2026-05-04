@@ -17,8 +17,9 @@ export class ImageGenerationRejected extends Error {
   }
 }
 
-// Model is configurable via OPENAI_IMAGE_MODEL. Default to gpt-image-1 which
-// most accounts have access to; gpt-image-2 needs org verification.
+// Quality and pricing for gpt-image-2 / gpt-image-1 at LOW quality, 1024x1024.
+// gpt-image-2 low 1024x1024 ≈ $0.006/image. Faster and far less timeout-prone
+// than high quality, which is why we run at low while the network is flaky.
 const QUALITY = 'low' as const;
 const SIZE = '1024x1024' as const;
 const COST_USD_PER_IMAGE = 0.006;
@@ -28,20 +29,24 @@ export class ImageGenerationService implements OnModuleInit {
   private readonly logger = new Logger(ImageGenerationService.name);
   private client!: OpenAI;
   private apiKey = '';
-  private model = 'gpt-image-1';
+  private model = 'gpt-image-2';
 
   onModuleInit() {
     this.apiKey = process.env.OPENAI_API_KEY ?? '';
+    const model = process.env.OPENAI_IMAGE_MODEL ?? 'gpt-image-2';
+    const demo = (process.env.DEMO_MODE ?? '').toLowerCase() === 'true';
+
     if (!this.apiKey) {
+      if (demo) {
+        this.logger.warn('DEMO_MODE: OPENAI_API_KEY not set; image generation disabled.');
+        this.model = model;
+        return;
+      }
       throw new Error('OPENAI_API_KEY is required');
     }
-    const model = process.env.OPENAI_IMAGE_MODEL;
-    if (!model) {
-      throw new Error('OPENAI_IMAGE_MODEL is required (e.g. gpt-image-2 or gpt-image-1)');
-    }
     this.model = model;
-    this.client = new OpenAI({ apiKey: this.apiKey, timeout: 120_000, maxRetries: 0 });
-    this.logger.log(`Image generation initialized: ${this.model} (${QUALITY}, ${SIZE})`);
+    this.client = new OpenAI({ apiKey: this.apiKey, timeout: 180_000, maxRetries: 0 });
+    this.logger.log(`Image generation initialized: ${this.model} quality=${QUALITY} size=${SIZE}`);
   }
 
   /**
@@ -67,9 +72,7 @@ export class ImageGenerationService implements OnModuleInit {
 
         const data = response?.data?.[0];
         const b64 = data?.b64_json as string | undefined;
-        if (!b64) {
-          throw new Error('No b64_json in image response');
-        }
+        if (!b64) throw new Error('No b64_json in image response');
         const buffer = Buffer.from(b64, 'base64');
 
         return {
@@ -85,7 +88,6 @@ export class ImageGenerationService implements OnModuleInit {
         const status = err?.status ?? err?.statusCode;
         const message: string = err?.message ?? '';
 
-        // Content policy / safety refusal - never retry.
         const looksLikePolicy =
           status === 400 &&
           /content[_ ]policy|safety|moderation|inappropriate|disallowed/i.test(message);
@@ -94,12 +96,10 @@ export class ImageGenerationService implements OnModuleInit {
           throw new ImageGenerationRejected(message);
         }
 
-        // 4xx other than policy - also do not retry.
         if (typeof status === 'number' && status >= 400 && status < 500 && !looksLikePolicy) {
           throw err;
         }
 
-        // 5xx / network: retry once.
         if (attempt < 2) {
           this.logger.warn(`Image gen attempt ${attempt} failed (${message}), retrying once`);
           await new Promise((r) => setTimeout(r, 1500));

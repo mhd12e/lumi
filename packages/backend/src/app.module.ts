@@ -22,6 +22,7 @@ import { AuditModule } from './audit/audit.module';
 import { ComplianceModule } from './compliance/compliance.module';
 import { AdminModule } from './admin/admin.module';
 import { StudentDocumentsModule } from './student-documents/student-documents.module';
+import { DemoModeGuard } from './common/demo-mode.guard';
 
 @Module({
   imports: [
@@ -49,6 +50,7 @@ import { StudentDocumentsModule } from './student-documents/student-documents.mo
     StudentDocumentsModule,
   ],
   providers: [
+    { provide: APP_GUARD, useClass: DemoModeGuard },
     { provide: APP_GUARD, useClass: ThrottlerGuard },
   ],
 })

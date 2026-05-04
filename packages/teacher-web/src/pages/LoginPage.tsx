@@ -2,9 +2,13 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/auth.store';
 
+const DEMO_MODE = (import.meta.env.VITE_DEMO_MODE ?? 'true') !== 'false';
+const DEMO_EMAIL = 'l.bukai@alnooris.com';
+const DEMO_PASSWORD = 'demo1234';
+
 export function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState(DEMO_MODE ? DEMO_EMAIL : '');
+  const [password, setPassword] = useState(DEMO_MODE ? DEMO_PASSWORD : '');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const login = useAuthStore((s) => s.login);
@@ -33,11 +37,21 @@ export function LoginPage() {
   return (
     <div className="min-h-dvh bg-lumi-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-xl shadow-lg p-8 w-full max-w-md">
-        <div className="text-center mb-8">
+        <div className="text-center mb-6">
           <img src="/logo.png" alt="Lumi" className="h-12 w-12 rounded-xl mx-auto mb-3" />
           <h1 className="text-3xl font-bold text-lumi-700">Lumi</h1>
           <p className="text-gray-500 mt-1">Teacher Portal</p>
         </div>
+
+        {DEMO_MODE && (
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-5 text-sm">
+            <p className="font-semibold text-amber-900 mb-0.5">Demo account is pre-filled</p>
+            <p className="text-amber-800/90 font-mono text-xs">
+              {DEMO_EMAIL} / {DEMO_PASSWORD}
+            </p>
+            <p className="text-amber-800/80 text-xs mt-1">Read-only - no new lessons or accounts can be created.</p>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>

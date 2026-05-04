@@ -9,8 +9,6 @@ interface DocItem {
   mimeType: string;
   fileSize: number;
   category: string;
-  extractionStatus: string;
-  extractionError?: string | null;
   createdAt: string;
 }
 
@@ -249,10 +247,7 @@ export function StudentDetailPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-gray-900 truncate">{d.filename}</p>
                     <p className="text-xs text-gray-500">
-                      {(d.fileSize / 1024).toFixed(0)} KB ·{' '}
-                      <span className={d.extractionStatus === 'COMPLETED' ? 'text-green-600' : d.extractionStatus === 'FAILED' ? 'text-red-600' : 'text-gray-500'}>
-                        {d.extractionStatus.toLowerCase()}
-                      </span>
+                      {(d.fileSize / 1024).toFixed(0)} KB · {d.mimeType}
                     </p>
                   </div>
                   <select

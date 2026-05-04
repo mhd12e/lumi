@@ -1,17 +1,24 @@
-# All services use host networking to bypass Wi-Fi-only Docker bridge
-# breakage on this host. With network_mode: host:
-#   - Each service binds its EXPOSEd port directly on the host (no `ports:` mapping needed).
-#   - Inter-service traffic uses localhost (no docker DNS).
-#   - .env service hosts must therefore be `localhost`.
+# Lumi - Adaptive Learning Platform for Inclusive Education
+#
+# Quick start (no .env needed):
+#   docker compose up -d
+#   open http://localhost:5173   (teacher portal)
+#   open http://localhost:5174   (student portal)
+#
+# Demo accounts are baked in. See the landing page or README for credentials.
+# To run with your own OpenAI / ElevenLabs keys, set DEMO_MODE=false and
+# create a .env file (see .env.example).
+
 services:
   postgres:
     image: postgres:16-alpine
-    network_mode: host
     restart: unless-stopped
     environment:
-      POSTGRES_USER: lumi
-      POSTGRES_PASSWORD: lumi
-      POSTGRES_DB: lumi
+      POSTGRES_USER: ${POSTGRES_USER:-lumi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lumi}
+      POSTGRES_DB: ${POSTGRES_DB:-lumi}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -22,8 +29,9 @@ services:
 
   redis:
     image: redis:7-alpine
-    network_mode: host
     restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
     healthcheck:
       test: ['CMD', 'redis-cli', 'ping']
       interval: 5s
@@ -32,11 +40,13 @@ services:
 
   minio:
     image: minio/minio:latest
-    network_mode: host
     restart: unless-stopped
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-minioadmin}
+    ports:
+      - "${MINIO_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
     volumes:
       - minio_data:/data
     command: server /data --console-address ":9001"
@@ -50,10 +60,35 @@ services:
     build:
       context: .
       dockerfile: packages/backend/Dockerfile
-    network_mode: host
     restart: unless-stopped
-    env_file:
-      - .env
+    ports:
+      - "${BACKEND_PORT:-3000}:3000"
+    environment:
+      # Demo defaults - override via .env to run with your own keys.
+      DEMO_MODE: ${DEMO_MODE:-true}
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 3000
+      DATABASE_URL: ${DATABASE_URL:-postgresql://lumi:lumi@postgres:5432/lumi}
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PORT: ${REDIS_PORT_INTERNAL:-6379}
+      MINIO_ENDPOINT: ${MINIO_ENDPOINT:-minio}
+      MINIO_PORT: ${MINIO_PORT_INTERNAL:-9000}
+      MINIO_USE_SSL: ${MINIO_USE_SSL:-false}
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minioadmin}
+      MINIO_BUCKET: ${MINIO_BUCKET:-lumi}
+      JWT_SECRET: ${JWT_SECRET:-demo-jwt-secret-change-me-in-production}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-demo-refresh-secret-change-me-in-production}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5.4}
+      OPENAI_IMAGE_MODEL: ${OPENAI_IMAGE_MODEL:-gpt-image-2}
+      ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
+      ELEVENLABS_VOICE_ID: ${ELEVENLABS_VOICE_ID:-onwK4e9ZLuTAKqWW03F9}
+      PEXELS_API_KEY: ${PEXELS_API_KEY:-}
+      TEACHER_WEB_URL: ${TEACHER_WEB_URL:-http://localhost:5173}
+      STUDENT_WEB_URL: ${STUDENT_WEB_URL:-http://localhost:5174}
     depends_on:
       postgres:
         condition: service_healthy
@@ -66,8 +101,12 @@ services:
     build:
       context: .
       dockerfile: packages/teacher-web/Dockerfile
-    network_mode: host
     restart: unless-stopped
+    ports:
+      - "${TEACHER_WEB_PORT:-5173}:5173"
+    environment:
+      VITE_API_BASE: ${VITE_API_BASE:-/api}
+      VITE_DEMO_MODE: ${DEMO_MODE:-true}
     depends_on:
       - backend
 
@@ -75,8 +114,12 @@ services:
     build:
       context: .
       dockerfile: packages/student-web/Dockerfile
-    network_mode: host
     restart: unless-stopped
+    ports:
+      - "${STUDENT_WEB_PORT:-5174}:5174"
+    environment:
+      VITE_API_BASE: ${VITE_API_BASE:-/api}
+      VITE_DEMO_MODE: ${DEMO_MODE:-true}
     depends_on:
       - backend
 

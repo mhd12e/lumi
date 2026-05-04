@@ -1,0 +1,20 @@
+.git
+.gitignore
+*.log
+.env
+.env.local
+.playwright-mcp
+temp
+PROJECT.html
+docs
+prompts/*.bak
+# Host node_modules - the Dockerfile runs npm ci itself.
+node_modules
+**/node_modules
+# tsc incremental build cache - host-relative, breaks docker rebuilds.
+**/*.tsbuildinfo
+# Workspace package build outputs (do NOT match nested node_modules build dirs).
+packages/*/dist
+packages/*/build
+packages/*/.next
+packages/*/coverage

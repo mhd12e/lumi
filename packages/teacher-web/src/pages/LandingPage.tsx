@@ -461,6 +461,9 @@ export function LandingPage() {
         </div>
       </nav>
 
+      {/* Demo accounts banner - prominent */}
+      <DemoAccountsBanner />
+
       {/* Hero */}
       <header className="bg-lumi-50 pt-20 pb-16">
         <div className="max-w-4xl mx-auto px-4 text-center">
@@ -683,6 +686,76 @@ export function LandingPage() {
         <p>Lumi &mdash; Adaptive Learning Platform for Inclusive Education</p>
         <p className="mt-1">Every lesson, adapted for every learner</p>
       </footer>
+    </div>
+  );
+}
+
+/**
+ * Banner shown above the hero in DEMO_MODE: lists the demo credentials and
+ * provides one-click links to either portal. Hidden when VITE_DEMO_MODE != "true".
+ */
+function DemoAccountsBanner() {
+  const enabled = (import.meta.env.VITE_DEMO_MODE ?? 'true') !== 'false';
+  if (!enabled) return null;
+
+  // Student portal lives on a separate origin (different vite dev server / port).
+  const studentPortalUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.protocol}//${window.location.hostname}:5174`
+      : 'http://localhost:5174';
+
+  return (
+    <div className="bg-amber-50 border-b border-amber-200">
+      <div className="max-w-6xl mx-auto px-4 py-5">
+        <div className="flex flex-col md:flex-row gap-4 items-stretch">
+          <div className="md:w-48 flex md:flex-col items-start gap-2 md:gap-1">
+            <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wide bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">
+              <span className="size-1.5 rounded-full bg-amber-700" /> Demo
+            </span>
+            <h2 className="text-base font-semibold text-amber-900 leading-tight">
+              Read-only demo. Try logging in:
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+            <div className="bg-white rounded-xl border border-amber-200 p-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-amber-700">Teacher portal</p>
+              <p className="text-sm font-mono text-gray-900 mt-1">
+                <span className="text-gray-500">email:</span> l.bukai@alnooris.com
+              </p>
+              <p className="text-sm font-mono text-gray-900">
+                <span className="text-gray-500">pass:</span> demo1234
+              </p>
+              <Link
+                to="/app/login"
+                className="inline-block mt-2 text-sm bg-lumi-500 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-lumi-600 transition"
+              >
+                Open teacher login →
+              </Link>
+            </div>
+            <div className="bg-white rounded-xl border border-amber-200 p-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-amber-700">Student portal</p>
+              <p className="text-sm font-mono text-gray-900 mt-1">
+                <span className="text-gray-500">code:</span> ALNOOR-001
+              </p>
+              <p className="text-sm font-mono text-gray-900">
+                <span className="text-gray-500">PIN:</span> 1234
+              </p>
+              <a
+                href={studentPortalUrl}
+                className="inline-block mt-2 text-sm bg-lumi-500 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-lumi-600 transition"
+              >
+                Open student portal →
+              </a>
+            </div>
+          </div>
+        </div>
+        <p className="text-xs text-amber-800/80 mt-3">
+          New lessons, students, and accounts are disabled in demo mode. Clone &amp; run your own instance from
+          {' '}
+          <a href="https://github.com/mhd12e/lumi" className="underline font-medium">github.com/mhd12e/lumi</a>.
+        </p>
+      </div>
     </div>
   );
 }

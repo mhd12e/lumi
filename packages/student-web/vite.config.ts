@@ -73,15 +73,12 @@ export default defineConfig({
   server: {
     port: 5174,
     host: '0.0.0.0',
-    proxy: {
-      '/api': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
-      },
-      '/health': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
-      },
-    },
+    proxy: (() => {
+      const target = process.env.BACKEND_URL || 'http://backend:3000';
+      return {
+        '/api':    { target, changeOrigin: true },
+        '/health': { target, changeOrigin: true },
+      };
+    })(),
   },
 });

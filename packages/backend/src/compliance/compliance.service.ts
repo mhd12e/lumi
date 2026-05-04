@@ -28,8 +28,6 @@ export class ComplianceService {
             category: true,
             mimeType: true,
             fileSize: true,
-            extractionStatus: true,
-            extractedText: true,
             createdAt: true,
             uploadedBy: { select: { id: true, name: true } },
           },
@@ -93,16 +91,16 @@ export class ComplianceService {
 
     const student = await this.prisma.student.findUnique({
       where: { id: studentId },
-      include: { documents: { select: { originalFileUrl: true } } },
+      include: { documents: { select: { storageKey: true } } },
     });
     if (!student) throw new NotFoundException('Student not found');
 
     // Delete document files from MinIO before the cascade wipes the rows.
     for (const doc of student.documents) {
       try {
-        await this.storage.delete(doc.originalFileUrl);
+        await this.storage.delete(doc.storageKey);
       } catch (e) {
-        this.logger.warn(`Failed to delete document ${doc.originalFileUrl} during erasure: ${e}`);
+        this.logger.warn(`Failed to delete document ${doc.storageKey} during erasure: ${e}`);
       }
     }
 

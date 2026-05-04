@@ -3,9 +3,13 @@ import { useNavigate, Navigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/auth.store';
 import { Rocket } from 'lucide-react';
 
+const DEMO_MODE = (import.meta.env.VITE_DEMO_MODE ?? 'true') !== 'false';
+const DEMO_CODE = 'ALNOOR-001';
+const DEMO_PIN = '1234';
+
 export function LoginPage() {
-  const [studentCode, setStudentCode] = useState('');
-  const [pin, setPin] = useState('');
+  const [studentCode, setStudentCode] = useState(DEMO_MODE ? DEMO_CODE : '');
+  const [pin, setPin] = useState(DEMO_MODE ? DEMO_PIN : '');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const login = useAuthStore((s) => s.login);
@@ -48,6 +52,13 @@ export function LoginPage() {
           </h1>
           <p className="text-gray-500 mt-1">Student Portal</p>
         </div>
+
+        {DEMO_MODE && (
+          <div className="rounded-2xl p-3 mb-4 text-center" style={{ background: '#FFF7ED', border: '2px solid #FDBA74', boxShadow: '4px 4px 0px #FED7AA' }}>
+            <p className="text-xs font-bold uppercase tracking-wide text-amber-700">Demo - pre-filled</p>
+            <p className="text-sm font-mono text-amber-900 mt-0.5">{DEMO_CODE} · PIN {DEMO_PIN}</p>
+          </div>
+        )}
 
         {/* Login card - claymorphism */}
         <div className="rounded-2xl p-6" style={{ background: '#fff', boxShadow: '8px 8px 0px #FED7AA', border: '2px solid #FED7AA' }}>

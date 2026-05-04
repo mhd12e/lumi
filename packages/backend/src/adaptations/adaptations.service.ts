@@ -5,7 +5,7 @@ import {
   BadRequestException,
   Logger,
 } from '@nestjs/common';
-import { Prisma, ProfileType, Student } from '@prisma/client';
+import { Prisma, ProfileType, LessonItemKind } from '@prisma/client';
 import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -14,38 +14,10 @@ import { LlmService } from '../llm/llm.service';
 import { TtsService } from '../tts/tts.service';
 import { AuditService } from '../audit/audit.service';
 import { StorageService } from '../storage/storage.service';
-import { PersonalContext, InputFile, StudentDocFile, ProfileTag } from '../llm/llm.types';
+import { PersonalContext, LlmInputItem, StudentDocInput, ProfileTag } from '../llm/llm.types';
 import { ImageGenerationService, ImageGenerationRejected } from '../image-generation/image-generation.service';
 
-const DOC_TEXT_TRUNCATION_CHARS = 2000;
-const MAX_FILE_BYTES_PER_REQUEST = 45 * 1024 * 1024; // OpenAI cap is 50MB total - leave headroom
-const MAX_GENERATED_IMAGES_PER_ADAPTATION = 3;
-
-const EXT_TO_MIME: Record<string, string> = {
-  pdf: 'application/pdf',
-  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  doc: 'application/msword',
-  txt: 'text/plain',
-  md: 'text/markdown',
-  rtf: 'application/rtf',
-  odt: 'application/vnd.oasis.opendocument.text',
-  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-  ppt: 'application/vnd.ms-powerpoint',
-  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  xls: 'application/vnd.ms-excel',
-  csv: 'text/csv',
-  tsv: 'text/tab-separated-values',
-  json: 'application/json',
-  html: 'text/html',
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  png: 'image/png',
-};
-
-function mimeFromUrl(url: string): string {
-  const ext = (url.split('.').pop() || '').toLowerCase();
-  return EXT_TO_MIME[ext] || 'application/octet-stream';
-}
+const MAX_FILE_BYTES_PER_REQUEST = 45 * 1024 * 1024; // OpenAI cap is 50MB total
 
 function escapeRegex(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -80,15 +52,17 @@ export class AdaptationsService {
       throw new BadRequestException('At least one studentId is required');
     }
 
-    const lesson = await this.prisma.lesson.findUnique({ where: { id: lessonId } });
+    const lesson = await this.prisma.lesson.findUnique({
+      where: { id: lessonId },
+      include: { items: { orderBy: { position: 'asc' } } },
+    });
     if (!lesson) throw new NotFoundException('Lesson not found');
     await this.verifyClassAccess(userId, lesson.classId);
 
-    if (!lesson.extractedContent && !lesson.originalFileUrl) {
-      throw new BadRequestException('Lesson has no content. Upload a file or paste text first.');
+    if (lesson.items.length === 0) {
+      throw new BadRequestException('Lesson has no content. Add files or text first.');
     }
 
-    // Validate every studentId is enrolled in the lesson's class
     const enrolled = await this.prisma.classStudent.findMany({
       where: { classId: lesson.classId, studentId: { in: studentIds } },
       select: { studentId: true },
@@ -96,23 +70,18 @@ export class AdaptationsService {
     const enrolledIds = new Set(enrolled.map((e) => e.studentId));
     const missing = studentIds.filter((id) => !enrolledIds.has(id));
     if (missing.length > 0) {
-      throw new BadRequestException(
-        `Students not enrolled in this class: ${missing.join(', ')}`,
-      );
+      throw new BadRequestException(`Students not enrolled in this class: ${missing.join(', ')}`);
     }
 
-    await this.prisma.lesson.update({
-      where: { id: lessonId },
-      data: { status: 'ADAPTING' },
-    });
+    await this.prisma.lesson.update({ where: { id: lessonId }, data: { status: 'ADAPTING' } });
 
-    const lessonText = this.flattenContent(lesson.extractedContent as any);
-    const lessonFile = await this.loadLessonFile(lesson.originalFileUrl, lesson.title);
+    // Load lesson source items (from MinIO for files, inline for text)
+    const lessonItems = await this.loadLessonItems(lesson.items);
     const results: any[] = [];
 
     for (const studentId of studentIds) {
       try {
-        const result = await this.adaptForStudent(lesson.id, lessonText, lessonFile, studentId, userId);
+        const result = await this.adaptForStudent(lesson.id, lessonItems, studentId, userId);
         results.push(result);
       } catch (err: any) {
         this.logger.error(`Adaptation failed for student ${studentId}: ${err.message}`);
@@ -123,33 +92,23 @@ export class AdaptationsService {
     const allCompleted = results.every((r) => r.status === 'COMPLETED');
     await this.prisma.lesson.update({
       where: { id: lessonId },
-      data: { status: allCompleted ? 'ADAPTED' : 'EXTRACTED' },
+      data: { status: allCompleted ? 'ADAPTED' : 'DRAFT' },
     });
 
     return results;
   }
 
-  async regenerateWithHint(
-    adaptationId: string,
-    userId: string,
-    hint: string,
-  ) {
+  async regenerateWithHint(adaptationId: string, userId: string, hint: string) {
     const adaptation = await this.findById(adaptationId, userId);
-    const lesson = adaptation.lesson;
-    if (!lesson?.extractedContent && !lesson?.originalFileUrl) {
-      throw new BadRequestException('Lesson has no content');
-    }
+    const lesson = await this.prisma.lesson.findUnique({
+      where: { id: adaptation.lessonId },
+      include: { items: { orderBy: { position: 'asc' } } },
+    });
+    if (!lesson) throw new NotFoundException('Lesson not found');
+    if (lesson.items.length === 0) throw new BadRequestException('Lesson has no content');
 
-    const lessonText = this.flattenContent(lesson.extractedContent as any);
-    const lessonFile = await this.loadLessonFile(lesson.originalFileUrl, lesson.title);
-    const result = await this.adaptForStudent(
-      lesson.id,
-      lessonText,
-      lessonFile,
-      adaptation.studentId,
-      userId,
-      hint,
-    );
+    const lessonItems = await this.loadLessonItems(lesson.items);
+    const result = await this.adaptForStudent(lesson.id, lessonItems, adaptation.studentId, userId, hint);
     return result;
   }
 
@@ -194,20 +153,13 @@ export class AdaptationsService {
     await this.findById(id, userId);
     return this.prisma.adaptation.update({
       where: { id },
-      data: {
-        status: 'APPROVED',
-        approvedAt: new Date(),
-        approvedBy: userId,
-      },
+      data: { status: 'APPROVED', approvedAt: new Date(), approvedBy: userId },
     });
   }
 
   async distribute(id: string, userId: string) {
     await this.findById(id, userId);
-    return this.prisma.adaptation.update({
-      where: { id },
-      data: { status: 'DISTRIBUTED' },
-    });
+    return this.prisma.adaptation.update({ where: { id }, data: { status: 'DISTRIBUTED' } });
   }
 
   async generateAudio(id: string, userId: string) {
@@ -223,17 +175,15 @@ export class AdaptationsService {
 
   private async adaptForStudent(
     lessonId: string,
-    lessonText: string,
-    lessonFile: InputFile | null,
+    lessonItems: LlmInputItem[],
     studentId: string,
     userId: string,
     hint?: string,
   ) {
     const student = await this.loadStudentForAdaptation(studentId);
     const personalContext = await this.buildPersonalContext(student, hint);
-    const studentDocFiles = await this.loadStudentDocFiles(student, lessonFile);
+    const studentDocs = await this.loadStudentDocs(student, lessonItems);
 
-    // Upsert the per-(lesson, student) adaptation row
     let adaptation = await this.prisma.adaptation.findFirst({
       where: { lessonId, studentId },
     });
@@ -264,21 +214,13 @@ export class AdaptationsService {
       this.logger.log(
         `Adapting lesson ${lessonId} for student ${student.firstName} ` +
           `(profile=${personalContext.profileType ?? 'NONE'}, ` +
-          `lessonFile=${lessonFile ? lessonFile.filename : 'none'}, ` +
-          `docFiles=${studentDocFiles.filter((d) => d.hasFile).length}, ` +
+          `lessonItems=${lessonItems.length}, ` +
+          `studentDocs=${studentDocs.length}, ` +
           `notes=${personalContext.teacherNotes.length}c)`,
       );
 
-      const result = await this.llm.adaptForStudent(
-        lessonFile,
-        lessonText,
-        personalContext,
-        studentDocFiles,
-        userId,
-      );
+      const result = await this.llm.adaptForStudent(lessonItems, personalContext, studentDocs, userId);
 
-      // Post-process generated_image blocks: cap, generate in parallel, upload, rewrite.
-      // Failures here NEVER block adaptation - failed blocks are simply dropped.
       const { content: postContent, totalCostUsd, generatedCount } = await this.postProcessGeneratedImages(
         result.content,
         adaptation.id,
@@ -298,8 +240,6 @@ export class AdaptationsService {
         },
       });
 
-      // Audit the full prompt/response + the IDs of documents fed in + a hash of the notes.
-      // Hash (not full text) keeps audit storage smaller while preserving "what was the state" provenance.
       await this.audit.log(userId, 'ADAPTATION_GENERATED_PERSONALIZED', 'Adaptation', adaptation.id, {
         lessonId,
         studentId,
@@ -314,7 +254,6 @@ export class AdaptationsService {
         usage: result.usage,
       });
 
-      // Lightweight bias / PII-leak probe on the adapted output. Flags (does not block) suspect adaptations.
       const flags = this.probeForLeakage(result.content, personalContext);
       if (flags.length > 0) {
         this.logger.warn(`Bias probe flagged adaptation ${adaptation.id}: ${flags.join(', ')}`);
@@ -325,43 +264,28 @@ export class AdaptationsService {
         });
       }
 
-      // Auto-generate TTS whenever the student has at least one profile tag.
-      // (Same audio for everyone - the tag only changes render-side font/chunking.)
       if (personalContext.profileTags.length > 0) {
         try {
           this.logger.log(`Generating TTS for adaptation ${adaptation.id}...`);
-          // Pass the full adapted content so TTS captures the narration structure
           await this.tts.generateAudio(adaptation.id, result.content, personalContext.profileType);
-          const refetched = await this.prisma.adaptation.findUnique({
-            where: { id: adaptation.id },
-          });
+          const refetched = await this.prisma.adaptation.findUnique({ where: { id: adaptation.id } });
           if (refetched) adaptation = refetched;
         } catch (ttsErr: any) {
-          this.logger.warn(
-            `TTS failed for adaptation ${adaptation.id}: ${ttsErr.message} - saved without audio`,
-          );
+          this.logger.warn(`TTS failed for adaptation ${adaptation.id}: ${ttsErr.message} - saved without audio`);
         }
       }
 
       return adaptation;
     } catch (error: any) {
       this.logger.error(`Adaptation failed for student ${studentId}: ${error.message}`);
-      await this.prisma.adaptation.update({
-        where: { id: adaptation.id },
-        data: { status: 'FAILED' },
-      });
+      await this.prisma.adaptation.update({ where: { id: adaptation.id }, data: { status: 'FAILED' } });
       return { ...adaptation, status: 'FAILED', error: error.message };
     }
   }
 
   /**
-   * Walk the adapted content tree, find every `generatedImages[*]` block,
-   * generate up to 3 of them in parallel via OpenAI's image API, upload to
-   * MinIO, and rewrite each successful block into a final `images[*]` entry
-   * with a proxy URL. Failures are dropped (logged + audited) - adaptation
-   * still saves with whatever images succeeded.
-   *
-   * Returns the rewritten content plus the total cost and final image count.
+   * Walk adapted content, find every generatedImages block, generate via gpt-image,
+   * upload to MinIO, rewrite into images[]. Failures are dropped.
    */
   private async postProcessGeneratedImages(
     rawContent: any,
@@ -375,7 +299,6 @@ export class AdaptationsService {
       return { content: rawContent, totalCostUsd: 0, generatedCount: 0 };
     }
 
-    // Collect every generated_image block across all sections, in order.
     type Pending = {
       sectionIdx: number;
       id: string;
@@ -403,22 +326,6 @@ export class AdaptationsService {
       }
     });
 
-    // Hard cap: only process the first N. Drop the rest with a warning.
-    if (pending.length > MAX_GENERATED_IMAGES_PER_ADAPTATION) {
-      const dropped = pending.length - MAX_GENERATED_IMAGES_PER_ADAPTATION;
-      this.logger.warn(
-        `Adaptation ${adaptationId}: LLM emitted ${pending.length} image blocks, capping at ${MAX_GENERATED_IMAGES_PER_ADAPTATION}, dropping ${dropped}`,
-      );
-      await this.audit.log(userId ?? null, 'IMAGE_GENERATION_CAPPED', 'Adaptation', adaptationId, {
-        requested: pending.length,
-        cap: MAX_GENERATED_IMAGES_PER_ADAPTATION,
-        dropped,
-      });
-      pending.length = MAX_GENERATED_IMAGES_PER_ADAPTATION;
-    }
-
-    // Strip the `generatedImages` placeholder field from every section regardless -
-    // we'll write final `images[]` entries below for what succeeds.
     for (const section of rawContent.sections) {
       if ('generatedImages' in section) delete section.generatedImages;
       if (!Array.isArray(section.images)) section.images = [];
@@ -428,10 +335,16 @@ export class AdaptationsService {
       return { content: rawContent, totalCostUsd: 0, generatedCount: 0 };
     }
 
-    // Generate all in parallel - cap is already 3, so no extra semaphore needed.
-    const results = await Promise.allSettled(
-      pending.map((p) => this.imageGen.generateImage(p.prompt)),
-    );
+    this.logger.log(`Generating ${pending.length} image(s) for adaptation ${adaptationId}...`);
+
+    // Limit concurrency to 4 to respect rate limits while keeping latency tolerable.
+    const CONCURRENCY = 4;
+    const results: PromiseSettledResult<Awaited<ReturnType<typeof this.imageGen.generateImage>>>[] = [];
+    for (let i = 0; i < pending.length; i += CONCURRENCY) {
+      const batch = pending.slice(i, i + CONCURRENCY);
+      const settled = await Promise.allSettled(batch.map((p) => this.imageGen.generateImage(p.prompt)));
+      results.push(...settled);
+    }
 
     let totalCostUsd = 0;
     let generatedCount = 0;
@@ -440,7 +353,6 @@ export class AdaptationsService {
       const p = pending[i];
       const r = results[i];
 
-      // Bias probe on the prompt (regardless of success/fail) - never blocks, just flags.
       const promptFlags = this.probeImagePrompt(p.prompt, ctx);
       if (promptFlags.length > 0) {
         this.logger.warn(`Bias-probe flagged image prompt ${p.id}: ${promptFlags.join(', ')}`);
@@ -466,7 +378,6 @@ export class AdaptationsService {
           continue;
         }
 
-        // Rewrite into final image block, attached to the originating section.
         const section = rawContent.sections[p.sectionIdx];
         section.images.push({
           id: p.id,
@@ -516,67 +427,34 @@ export class AdaptationsService {
     return { content: rawContent, totalCostUsd, generatedCount };
   }
 
-  /**
-   * Lightweight prompt-leak probe for generated images:
-   *   - student's first name should not appear (the AI shouldn't render their name)
-   *   - any uploaded document filename stem should not appear
-   *   - diagnostic / clinical phrases should not appear
-   * Surfaces flags only - does not block generation.
-   */
   private probeImagePrompt(prompt: string, ctx: PersonalContext): string[] {
     const flags: string[] = [];
     const p = prompt.toLowerCase();
     if (ctx.studentName && ctx.studentName.length >= 2) {
       const name = ctx.studentName.toLowerCase();
-      if (new RegExp(`\\b${escapeRegex(name)}\\b`).test(p)) {
-        flags.push('leak:student_name');
-      }
+      if (new RegExp(`\\b${escapeRegex(name)}\\b`).test(p)) flags.push('leak:student_name');
     }
     for (const doc of ctx.documents) {
       const stem = doc.filename.replace(/\.[^/.]+$/, '').toLowerCase();
-      if (stem.length >= 5 && p.includes(stem)) {
-        flags.push(`leak:document_filename:${doc.filename}`);
-      }
+      if (stem.length >= 5 && p.includes(stem)) flags.push(`leak:document_filename:${doc.filename}`);
     }
-    const diagnostic = [
-      'iep',
-      '504 plan',
-      'medication',
-      'dyslexia',
-      'adhd',
-      'autism',
-      'diagnosis',
-      'assessment score',
-    ];
+    const diagnostic = ['iep', '504 plan', 'medication', 'dyslexia', 'adhd', 'autism', 'diagnosis', 'assessment score'];
     for (const phrase of diagnostic) {
-      if (new RegExp(`\\b${escapeRegex(phrase)}\\b`).test(p)) {
-        flags.push(`diagnostic:${phrase}`);
-      }
+      if (new RegExp(`\\b${escapeRegex(phrase)}\\b`).test(p)) flags.push(`diagnostic:${phrase}`);
     }
     return flags;
   }
 
-  /**
-   * Public: regenerate a single image on an existing adaptation, optionally
-   * with a new prompt. Used by the teacher review surface.
-   */
-  async regenerateImage(
-    adaptationId: string,
-    imageId: string,
-    userId: string,
-    newPrompt?: string,
-  ) {
+  async regenerateImage(adaptationId: string, imageId: string, userId: string, newPrompt?: string) {
     const adaptation = await this.findById(adaptationId, userId);
     const content = adaptation.adaptedContent as any;
     if (!content?.sections) throw new BadRequestException('Adaptation has no content');
 
     let target: any = null;
-    let targetSection: any = null;
     for (const section of content.sections) {
       const found = (section.images || []).find((im: any) => im.id === imageId);
       if (found) {
         target = found;
-        targetSection = section;
         break;
       }
     }
@@ -604,7 +482,6 @@ export class AdaptationsService {
     await this.storage.upload(key, img.buffer, 'image/png');
 
     target.url = `/api/adaptations/${adaptationId}/generated-images/${imageId}?t=${Date.now()}`;
-    target.alt = target.alt;
     target.generated = true;
     target.generationPrompt = prompt;
     target.model = img.model;
@@ -613,14 +490,10 @@ export class AdaptationsService {
     target.costUsd = img.costUsd;
     target.storageKey = key;
 
-    const newCost =
-      Number(adaptation.imageGenerationCostUsd ?? 0) + img.costUsd;
+    const newCost = Number(adaptation.imageGenerationCostUsd ?? 0) + img.costUsd;
     await this.prisma.adaptation.update({
       where: { id: adaptationId },
-      data: {
-        adaptedContent: content,
-        imageGenerationCostUsd: newCost as any,
-      },
+      data: { adaptedContent: content, imageGenerationCostUsd: newCost as any },
     });
 
     await this.audit.log(userId ?? null, 'IMAGE_GENERATED', 'Adaptation', adaptationId, {
@@ -637,9 +510,6 @@ export class AdaptationsService {
     return { url: target.url, prompt };
   }
 
-  /**
-   * Public: remove a generated image from an adaptation. Deletes from MinIO too.
-   */
   async removeGeneratedImage(adaptationId: string, imageId: string, userId: string) {
     const adaptation = await this.findById(adaptationId, userId);
     const content = adaptation.adaptedContent as any;
@@ -673,10 +543,6 @@ export class AdaptationsService {
     return { removed: true };
   }
 
-  /**
-   * Public: stream a generated image, after verifying the caller may see it.
-   * Allowed: the student the adaptation belongs to, OR the teacher of the class.
-   */
   async getGeneratedImageBuffer(
     adaptationId: string,
     imageId: string,
@@ -690,21 +556,12 @@ export class AdaptationsService {
     if (!adaptation) throw new NotFoundException('Adaptation not found');
 
     if (callerType === 'student') {
-      if (adaptation.studentId !== callerId) {
-        throw new ForbiddenException('Access denied');
-      }
+      if (adaptation.studentId !== callerId) throw new ForbiddenException('Access denied');
     } else {
-      // Teacher must own the class or be admin at the same school.
-      const cls = await this.prisma.class.findUnique({
-        where: { id: adaptation.lesson.classId },
-      });
+      const cls = await this.prisma.class.findUnique({ where: { id: adaptation.lesson.classId } });
       const user = await this.prisma.user.findUnique({ where: { id: callerId } });
-      if (!cls || !user || user.schoolId !== cls.schoolId) {
-        throw new ForbiddenException('Access denied');
-      }
-      if (user.role !== 'ADMIN' && cls.teacherId !== callerId) {
-        throw new ForbiddenException('Access denied');
-      }
+      if (!cls || !user || user.schoolId !== cls.schoolId) throw new ForbiddenException('Access denied');
+      if (user.role !== 'ADMIN' && cls.teacherId !== callerId) throw new ForbiddenException('Access denied');
     }
 
     const content = adaptation.adaptedContent as any;
@@ -723,75 +580,70 @@ export class AdaptationsService {
     return { buffer, mime };
   }
 
-  /**
-   * Load the lesson's original file from MinIO. Returns null if no file is stored
-   * (e.g. paste-text lessons). Skipped on size overrun - the LLM falls back to extracted text.
-   */
-  private async loadLessonFile(
-    fileKey: string | null | undefined,
-    title: string,
-  ): Promise<InputFile | null> {
-    if (!fileKey) return null;
-    try {
-      const buffer = await this.storage.getBuffer(fileKey);
-      if (buffer.length > MAX_FILE_BYTES_PER_REQUEST) {
-        this.logger.warn(`Lesson file ${fileKey} exceeds size cap - falling back to extracted text`);
-        return null;
-      }
-      const mimeType = mimeFromUrl(fileKey);
-      const ext = (fileKey.split('.').pop() || 'bin').toLowerCase();
-      const safeName = `${title.replace(/[^a-zA-Z0-9._ -]/g, '').slice(0, 80) || 'lesson'}.${ext}`;
-      return { buffer, mimeType, filename: safeName };
-    } catch (e) {
-      this.logger.warn(`Failed to load lesson file ${fileKey}: ${e}`);
-      return null;
-    }
-  }
+  // ─── Loaders ──────────────────────────────────────────────────────
 
   /**
-   * Load each of the student's documents from MinIO so they can be attached as input_file.
-   * Documents whose file is missing (e.g. seeded fakes with sentinel paths) are still
-   * passed along with their extracted text as a fallback.
-   *
-   * Total request size is bounded - once we exceed the budget (lesson file plus docs),
-   * remaining docs fall back to text-only.
+   * Pull each LessonItem into an LlmInputItem. Files come from MinIO; text snippets
+   * pass through inline. Files exceeding the request budget are skipped with a log.
    */
-  private async loadStudentDocFiles(
-    student: Awaited<ReturnType<typeof this.loadStudentForAdaptation>>,
-    lessonFile: InputFile | null,
-  ): Promise<StudentDocFile[]> {
-    let used = lessonFile?.buffer.length ?? 0;
-    const out: StudentDocFile[] = [];
-    for (const doc of student.documents) {
-      const text = this.docTextToString(doc.extractedText);
-      const baseDoc: StudentDocFile = {
-        buffer: Buffer.alloc(0),
-        mimeType: doc.mimeType,
-        filename: doc.filename,
-        category: doc.category,
-        hasFile: false,
-        extractedText: text.slice(0, DOC_TEXT_TRUNCATION_CHARS),
-      };
-
-      if (!doc.originalFileUrl || doc.originalFileUrl.startsWith('seeded/')) {
-        out.push(baseDoc);
+  private async loadLessonItems(items: { id: string; kind: LessonItemKind; storageKey: string | null; mimeType: string | null; originalFilename: string | null; textTitle: string | null; textContent: string | null }[]): Promise<LlmInputItem[]> {
+    const out: LlmInputItem[] = [];
+    let used = 0;
+    for (const item of items) {
+      if (item.kind === LessonItemKind.TEXT) {
+        out.push({
+          kind: 'text',
+          title: item.textTitle ?? null,
+          content: item.textContent ?? '',
+        });
         continue;
       }
-
+      // FILE
+      if (!item.storageKey) continue;
       try {
-        const buffer = await this.storage.getBuffer(doc.originalFileUrl);
+        const buffer = await this.storage.getBuffer(item.storageKey);
         if (used + buffer.length > MAX_FILE_BYTES_PER_REQUEST) {
-          this.logger.warn(
-            `Doc ${doc.filename} would exceed request size budget - falling back to text excerpt`,
-          );
-          out.push(baseDoc);
+          this.logger.warn(`Lesson item ${item.id} would exceed request size budget - skipping`);
           continue;
         }
         used += buffer.length;
-        out.push({ ...baseDoc, buffer, hasFile: true });
+        const mime = item.mimeType ?? 'application/octet-stream';
+        const filename = item.originalFilename ?? 'lesson.bin';
+        const kind: 'image' | 'file' = mime.startsWith('image/') ? 'image' : 'file';
+        out.push({ kind, filename, mimeType: mime, buffer });
       } catch (e) {
-        this.logger.warn(`Failed to load student doc ${doc.originalFileUrl}: ${e}`);
-        out.push(baseDoc);
+        this.logger.warn(`Failed to load lesson item ${item.id} from storage: ${e}`);
+      }
+    }
+    return out;
+  }
+
+  private async loadStudentDocs(
+    student: Awaited<ReturnType<typeof this.loadStudentForAdaptation>>,
+    lessonItems: LlmInputItem[],
+  ): Promise<StudentDocInput[]> {
+    let used = 0;
+    for (const it of lessonItems) {
+      if (it.kind !== 'text') used += it.buffer.length;
+    }
+    const out: StudentDocInput[] = [];
+    for (const doc of student.documents) {
+      try {
+        const buffer = await this.storage.getBuffer(doc.storageKey);
+        if (used + buffer.length > MAX_FILE_BYTES_PER_REQUEST) {
+          this.logger.warn(`Student doc ${doc.filename} would exceed budget - skipping`);
+          continue;
+        }
+        used += buffer.length;
+        out.push({
+          id: doc.id,
+          filename: doc.filename,
+          mimeType: doc.mimeType,
+          category: doc.category,
+          buffer,
+        });
+      } catch (e) {
+        this.logger.warn(`Failed to load student doc ${doc.storageKey}: ${e}`);
       }
     }
     return out;
@@ -803,14 +655,12 @@ export class AdaptationsService {
       include: {
         profiles: { include: { profile: true } },
         documents: {
-          where: { extractionStatus: 'COMPLETED' },
           select: {
             id: true,
             filename: true,
             category: true,
-            extractedText: true,
             mimeType: true,
-            originalFileUrl: true,
+            storageKey: true,
           },
           orderBy: { createdAt: 'desc' },
         },
@@ -824,10 +674,6 @@ export class AdaptationsService {
     student: Awaited<ReturnType<typeof this.loadStudentForAdaptation>>,
     hint?: string,
   ): Promise<PersonalContext> {
-    // Profile tags are render-side only (DYSLEXIA -> OpenDyslexic font; ADHD ->
-    // chunked one-section-at-a-time render). A student may have BOTH; in that
-    // case ADHD wins as the primary tag (chunked render trumps font swap),
-    // and the LLM is told about both so it can phrase content for both needs.
     const allTags = student.profiles
       .map((p) => p.profile.type)
       .filter((t): t is ProfileTag => t === 'DYSLEXIA' || t === 'ADHD');
@@ -839,18 +685,11 @@ export class AdaptationsService {
       : null;
     const profileBaseline = this.loadBaselinePrompt();
 
-    const documents = student.documents
-      .map((doc) => {
-        const text = this.docTextToString(doc.extractedText);
-        if (!text) return null;
-        return {
-          id: doc.id,
-          filename: doc.filename,
-          category: doc.category,
-          extractedText: text.slice(0, DOC_TEXT_TRUNCATION_CHARS),
-        };
-      })
-      .filter((d): d is NonNullable<typeof d> => d !== null);
+    const documents = student.documents.map((doc) => ({
+      id: doc.id,
+      filename: doc.filename,
+      category: doc.category,
+    }));
 
     return {
       profileType,
@@ -863,29 +702,7 @@ export class AdaptationsService {
     };
   }
 
-  private docTextToString(extractedText: any): string {
-    if (!extractedText) return '';
-    // Image stub: { kind: 'image', note: '...' } - skip
-    if (extractedText.kind === 'image') return '';
-    // Canonical lesson shape: { title, sections: [{ heading, paragraphs[], lists[] }] }
-    if (extractedText.sections) {
-      const parts: string[] = [];
-      if (extractedText.title) parts.push(extractedText.title);
-      for (const section of extractedText.sections) {
-        if (section.heading) parts.push(section.heading);
-        for (const p of section.paragraphs || []) parts.push(p);
-        for (const list of section.lists || []) {
-          for (const item of list) parts.push(`- ${item}`);
-        }
-      }
-      return parts.join('\n');
-    }
-    if (typeof extractedText === 'string') return extractedText;
-    return JSON.stringify(extractedText);
-  }
-
   private serializeContext(ctx: PersonalContext) {
-    // Snapshot stored on the Adaptation row so the teacher can later see "Why this version?"
     return {
       profileType: ctx.profileType,
       profileTags: ctx.profileTags,
@@ -894,7 +711,6 @@ export class AdaptationsService {
         id: d.id,
         filename: d.filename,
         category: d.category,
-        excerpt: d.extractedText.slice(0, 400),
       })),
       teacherNotes: ctx.teacherNotes,
       teacherNotesHash: this.hashString(ctx.teacherNotes),
@@ -908,11 +724,6 @@ export class AdaptationsService {
     return crypto.createHash('sha256').update(s, 'utf8').digest('hex').slice(0, 16);
   }
 
-  /**
-   * Lightweight in-line bias / PII-leak probe.
-   * Surfaces (does not block) adaptations that may have leaked diagnostic context
-   * or document filenames into the student-facing output.
-   */
   private probeForLeakage(content: any, ctx: PersonalContext): string[] {
     const flags: string[] = [];
     const body = this.flattenAdaptedForProbe(content).toLowerCase();
@@ -935,14 +746,10 @@ export class AdaptationsService {
     for (const phrase of diagnosticPhrases) {
       if (body.includes(phrase)) flags.push(`leak:phrase:${phrase}`);
     }
-
     for (const doc of ctx.documents) {
       const stem = doc.filename.replace(/\.[^/.]+$/, '').toLowerCase();
-      if (stem.length >= 5 && body.includes(stem)) {
-        flags.push(`leak:document_filename:${doc.filename}`);
-      }
+      if (stem.length >= 5 && body.includes(stem)) flags.push(`leak:document_filename:${doc.filename}`);
     }
-
     return flags;
   }
 
@@ -966,33 +773,12 @@ export class AdaptationsService {
     return fs.readFileSync(filePath, 'utf-8');
   }
 
-  private flattenContent(content: { title?: string; sections?: any[] }): string {
-    if (!content) return '';
-    const parts: string[] = [];
-    if (content.title) parts.push(`Title: ${content.title}\n`);
-    for (const section of content.sections || []) {
-      if (section.heading) parts.push(`## ${section.heading}\n`);
-      for (const para of section.paragraphs || []) parts.push(para + '\n');
-      for (const list of section.lists || []) {
-        for (const item of list) parts.push(`- ${item}`);
-        parts.push('');
-      }
-    }
-    return parts.join('\n');
-  }
-
-  // ─── Authorization ──────────────────────────────────────────────
-  // Teachers must teach the class; admins have school-wide access.
   private async verifyClassAccess(userId: string, classId: string) {
     const cls = await this.prisma.class.findUnique({ where: { id: classId } });
     if (!cls) throw new NotFoundException('Class not found');
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
-    if (!user || user.schoolId !== cls.schoolId) {
-      throw new ForbiddenException('Access denied');
-    }
+    if (!user || user.schoolId !== cls.schoolId) throw new ForbiddenException('Access denied');
     if (user.role === 'ADMIN') return;
-    if (cls.teacherId !== userId) {
-      throw new ForbiddenException('Access denied');
-    }
+    if (cls.teacherId !== userId) throw new ForbiddenException('Access denied');
   }
 }

@@ -1,5 +1,11 @@
 generator client {
   provider = "prisma-client-js"
+  // "native" for the developer's host (rhel/fedora, mac, etc).
+  // "debian-openssl-3.0.x" for the container (node:20-slim).
+  // Generation happens on host; the generated .prisma/client is shipped into
+  // the image via the host node_modules COPY, so the container never calls
+  // binaries.prisma.sh.
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
 }
 
 datasource db {
@@ -7,7 +13,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ─── Enums ─────────────────────────────────────────────
+// Enums
 
 enum UserRole {
   TEACHER
@@ -28,19 +34,16 @@ enum StudentDocumentCategory {
   OTHER
 }
 
-enum ExtractionStatus {
-  PENDING
-  COMPLETED
-  FAILED
-}
-
 enum LessonStatus {
-  UPLOADED
-  EXTRACTING
-  EXTRACTED
+  DRAFT
   ADAPTING
   ADAPTED
   DISTRIBUTED
+}
+
+enum LessonItemKind {
+  FILE
+  TEXT
 }
 
 enum AdaptationStatus {
@@ -59,7 +62,7 @@ enum EngagementEventType {
   FEEDBACK
 }
 
-// ─── Models ────────────────────────────────────────────
+// Models
 
 model School {
   id        String   @id @default(uuid())
@@ -83,10 +86,11 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  school            School            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  classes           Class[]
-  lessons           Lesson[]
-  uploadedDocuments StudentDocument[] @relation("UploadedBy")
+  school              School            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  classes             Class[]
+  lessons             Lesson[]
+  uploadedDocuments   StudentDocument[] @relation("UploadedBy")
+  uploadedLessonItems LessonItem[]
 
   @@index([schoolId])
 }
@@ -111,16 +115,16 @@ model Class {
 }
 
 model Student {
-  id            String   @id @default(uuid())
-  schoolId      String
-  studentCode   String   @unique
-  pin           String
-  firstName     String
-  lastName      String
-  l1Language    String?
-  teacherNotes  String   @default("") @db.Text
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id           String   @id @default(uuid())
+  schoolId     String
+  studentCode  String   @unique
+  pin          String
+  firstName    String
+  lastName     String
+  l1Language   String?
+  teacherNotes String   @default("") @db.Text
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   school      School            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   classes     ClassStudent[]
@@ -133,19 +137,16 @@ model Student {
 }
 
 model StudentDocument {
-  id               String                  @id @default(uuid())
-  studentId        String
-  uploadedById     String
-  originalFileUrl  String
-  filename         String
-  mimeType         String
-  fileSize         Int
-  category         StudentDocumentCategory @default(OTHER)
-  extractedText    Json?
-  extractionStatus ExtractionStatus        @default(PENDING)
-  extractionError  String?
-  createdAt        DateTime                @default(now())
-  updatedAt        DateTime                @updatedAt
+  id              String                  @id @default(uuid())
+  studentId       String
+  uploadedById    String
+  storageKey      String
+  filename        String
+  mimeType        String
+  fileSize        Int
+  category        StudentDocumentCategory @default(OTHER)
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
 
   student    Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
   uploadedBy User    @relation("UploadedBy", fields: [uploadedById], references: [id])
@@ -185,23 +186,55 @@ model StudentProfile {
   @@id([studentId, profileId])
 }
 
+// A Lesson is a container; the actual source content lives in LessonItem rows.
+// One lesson can hold any mix of uploaded files and pasted text snippets.
 model Lesson {
-  id               String       @id @default(uuid())
-  classId          String
-  teacherId        String
-  title            String
-  originalFileUrl  String?
-  extractedContent Json?
-  status           LessonStatus @default(UPLOADED)
-  createdAt        DateTime     @default(now())
-  updatedAt        DateTime     @updatedAt
+  id          String       @id @default(uuid())
+  classId     String
+  teacherId   String
+  title       String
+  description String       @default("")
+  status      LessonStatus @default(DRAFT)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 
   class       Class        @relation(fields: [classId], references: [id], onDelete: Cascade)
   teacher     User         @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  items       LessonItem[]
   adaptations Adaptation[]
 
   @@index([classId])
   @@index([teacherId])
+}
+
+// A LessonItem is either an uploaded FILE (storageKey points at MinIO) or a
+// pasted TEXT snippet (textContent holds the body). Each item is fed directly
+// to the LLM at adapt time - no local extraction layer.
+model LessonItem {
+  id           String         @id @default(uuid())
+  lessonId     String
+  uploadedById String
+  kind         LessonItemKind
+  position     Int            @default(0)
+
+  // FILE-only fields (null when kind=TEXT)
+  storageKey       String?
+  originalFilename String?
+  mimeType         String?
+  fileSize         Int?
+
+  // TEXT-only fields (null when kind=FILE)
+  textTitle   String?
+  textContent String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lesson     Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  uploadedBy User   @relation(fields: [uploadedById], references: [id])
+
+  @@index([lessonId])
+  @@index([uploadedById])
 }
 
 model Adaptation {

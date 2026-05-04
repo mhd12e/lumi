@@ -10,7 +10,6 @@ export interface PersonalContextDoc {
   id: string;
   filename: string;
   category: string;
-  extractedText: string;
 }
 
 export type ProfileTag = 'DYSLEXIA' | 'ADHD';
@@ -32,18 +31,21 @@ export interface PersonalContext {
   hint?: string;
 }
 
-export interface InputFile {
-  buffer: Buffer;
-  mimeType: string;
-  filename: string;
-}
+/**
+ * A single input fed to the LLM. Either a binary file (PDF/DOCX/etc),
+ * an image, or a pasted text snippet.
+ */
+export type LlmInputItem =
+  | { kind: 'file'; filename: string; mimeType: string; buffer: Buffer; label?: string }
+  | { kind: 'image'; filename: string; mimeType: string; buffer: Buffer; label?: string }
+  | { kind: 'text'; title: string | null; content: string; label?: string };
 
-export interface StudentDocFile extends InputFile {
+export interface StudentDocInput {
+  id: string;
+  filename: string;
+  mimeType: string;
   category: string;
-  /** Whether the file is actually present in storage (false for seeded fakes). */
-  hasFile: boolean;
-  /** Best-effort extracted text - used as a fallback when no file is attached. */
-  extractedText?: string;
+  buffer: Buffer;
 }
 
 export interface TokenUsage {
@@ -55,7 +57,6 @@ export interface TokenUsage {
 export interface LlmConfig {
   apiKey: string;
   model: string;
-  temperature: number;
   maxTokens: number;
   timeoutMs: number;
   maxRetries: number;
