@@ -226,6 +226,17 @@ function useAudioQueue() {
     blobCacheRef.current.clear();
   }, [stop]);
 
+  // Yield to the main content narration. When the lesson's AudioPlayer
+  // starts playing (button click, seek, or autoplay) it broadcasts a
+  // `lumi:contentAudioPlay` event — we stop whatever the Quick Check is
+  // narrating so the student never hears two voices at once.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handler = () => stop();
+    window.addEventListener('lumi:contentAudioPlay', handler);
+    return () => window.removeEventListener('lumi:contentAudioPlay', handler);
+  }, [stop]);
+
   const getElement = useCallback(() => elRef.current, []);
 
   // CRITICAL: memoize so the returned object reference is stable across

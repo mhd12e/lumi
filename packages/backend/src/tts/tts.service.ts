@@ -389,13 +389,16 @@ export class TtsService {
   }
 
   private collectSectionRanges(section: NarrationSection): (WordRange | undefined)[] {
+    // Section MP3 covers heading + body + glossary ONLY. The Quick Check
+    // intro/question/options are deliberately excluded — they are voiced
+    // interactively by `synthesizeQuestionClip()` and played by the
+    // QuickCheckCard, so including them in the section MP3 would double
+    // the audio and inflate the player's duration past what's narrated.
     return [
       section.heading,
       section.content,
       section.glossaryIntro,
       ...section.glossary.flatMap((g) => [g.term, g.def]),
-      section.checkpointsIntro,
-      ...section.checkpoints.flatMap((cp) => [cp.prompt, cp.question, cp.optionsIntro, ...cp.options]),
     ];
   }
 

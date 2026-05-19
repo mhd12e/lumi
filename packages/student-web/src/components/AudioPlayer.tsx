@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, forwardRef, useImperativeHandle } from 'react';
 import { Play, Pause, AlertCircle } from 'lucide-react';
 import { usePrefsStore } from '../stores/prefs.store';
 import { Spinner } from './ui/Spinner';
@@ -28,17 +28,34 @@ interface AudioPlayerProps {
   onAutoPause?: () => void;
 }
 
-export function AudioPlayer({
-  audioUrl,
-  alignment,
-  sectionIdx = 0,
-  onWordHighlight,
-  onSectionEnd,
-  pauseAtSec,
-  onAutoPause,
-}: AudioPlayerProps) {
+/** Imperative API exposed via `ref`. Used by the parent to seek the player
+ *  from places that aren't the player itself — e.g. the per-sentence
+ *  speaker icons in the lesson body. */
+export interface AudioPlayerHandle {
+  /** Seek the underlying <audio> element to `time` (seconds). If `play` is
+   *  true (default), starts playback after the seek. Safe to call before
+   *  the blob has loaded — the value is buffered and applied once
+   *  `loadedmetadata` fires. */
+  seekTo: (time: number, play?: boolean) => void;
+}
+
+export const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(function AudioPlayer(
+  {
+    audioUrl,
+    alignment,
+    sectionIdx = 0,
+    onWordHighlight,
+    onSectionEnd,
+    pauseAtSec,
+    onAutoPause,
+  },
+  ref,
+) {
   const pauseFiredRef = useRef(false);
   const audioRef = useRef<HTMLAudioElement>(null);
+  // If `seekTo` fires before the blob finishes fetching, stash the target
+  // until `loadedmetadata` applies it.
+  const pendingSeekRef = useRef<{ time: number; play: boolean } | null>(null);
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -126,7 +143,14 @@ export function AudioPlayer({
   }, [playbackSpeed]);
 
   const tick = useCallback(() => {
-    if (!audioRef.current || audioRef.current.paused) return;
+    // Bail when paused, but reset animFrameRef so the next play/seek can
+    // see "no RAF running" and schedule a fresh tick. Forgetting this left
+    // a stale id in the ref, so applySeek's `if (!animFrameRef.current)`
+    // guard silently skipped scheduling — highlighting never restarted.
+    if (!audioRef.current || audioRef.current.paused) {
+      animFrameRef.current = undefined;
+      return;
+    }
     const time = audioRef.current.currentTime;
     setCurrentTime(time);
 
@@ -160,6 +184,33 @@ export function AudioPlayer({
     }
     animFrameRef.current = requestAnimationFrame(tick);
   }, [alignment, currentSection, onWordHighlight, highlightWords, isV2, pauseAtSec, onAutoPause]);
+
+  /** Programmatic seek (+ optional autoplay). Used by the lesson body's
+   *  per-sentence speaker icons. If the section's blob hasn't finished
+   *  fetching yet, the request is stashed and applied by `loadedmetadata`. */
+  const applySeek = useCallback(async (time: number, play: boolean) => {
+    const el = audioRef.current;
+    if (!el || !blobUrl || el.readyState < 1) {
+      pendingSeekRef.current = { time, play };
+      return;
+    }
+    el.currentTime = time;
+    setCurrentTime(time);
+    pauseFiredRef.current = time < (pauseAtSec ?? Infinity) ? false : pauseFiredRef.current;
+    if (play) {
+      try {
+        el.playbackRate = playbackSpeed;
+        await el.play();
+        setPlaying(true);
+        if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+        animFrameRef.current = requestAnimationFrame(tick);
+      } catch { /* user gesture lost — leave paused */ }
+    }
+  }, [blobUrl, playbackSpeed, pauseAtSec, tick]);
+
+  useImperativeHandle(ref, () => ({
+    seekTo: (time: number, play = true) => { applySeek(time, play); },
+  }), [applySeek]);
 
   const togglePlay = async () => {
     if (!audioRef.current || !blobUrl) return;
@@ -230,6 +281,22 @@ export function AudioPlayer({
             if (audioRef.current) {
               setDuration(audioRef.current.duration);
               audioRef.current.playbackRate = playbackSpeed;
+              // Apply any seek that arrived before the blob was ready.
+              const pending = pendingSeekRef.current;
+              if (pending) {
+                pendingSeekRef.current = null;
+                applySeek(pending.time, pending.play);
+              }
+            }
+          }}
+          // Any time content narration starts (button, autoplay, seek, after
+          // a metadata-pending seek drains, etc.) the browser fires `play`
+          // on the element. We broadcast a global event so Quick Check
+          // audio (a separate Audio() instance) can mute itself and avoid
+          // two voices playing on top of each other.
+          onPlay={() => {
+            if (typeof window !== 'undefined') {
+              window.dispatchEvent(new CustomEvent('lumi:contentAudioPlay'));
             }
           }}
           onEnded={handleEnded}
@@ -283,4 +350,4 @@ export function AudioPlayer({
       </div>
     </div>
   );
-}
+});

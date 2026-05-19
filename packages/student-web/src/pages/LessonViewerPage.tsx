@@ -1,9 +1,11 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Sparkles, Minus, Plus, ArrowLeft, ArrowRight, CheckCircle2, ThumbsUp, ThumbsDown, Info } from 'lucide-react';
 import { useLesson, useLessonEvent } from '../lib/queries';
-import { AudioPlayer } from '../components/AudioPlayer';
+import { AudioPlayer, AudioPlayerHandle } from '../components/AudioPlayer';
 import { WordClickPopover } from '../components/WordClickPopover';
+import { SentenceContent } from '../components/SentenceContent';
+import { SpeakerLine } from '../components/SpeakerLine';
 import { AuthImage } from '../components/AuthImage';
 import { PomodoroTimer } from '../components/PomodoroTimer';
 import { QuickCheckCard, CheckpointState } from '../components/QuickCheckCard';
@@ -99,6 +101,7 @@ export function LessonViewerPage() {
   // starts reading the current question on every bump.
   const [sectionKicks, setSectionKicks] = useState<Record<number, number>>({});
   const [completed, setCompleted] = useState(false);
+  const audioPlayerRef = useRef<AudioPlayerHandle>(null);
 
   // Sync completion/feedback state from server data
   const serverCompleted = lesson?.isCompleted ?? false;
@@ -203,6 +206,26 @@ export function LessonViewerPage() {
     [globalWordIndex],
   );
 
+  /** Seek the audio to a specific section-local word index. Returns the
+   *  no-arg callback for the SpeakerLine onSeek prop, or `null` if there's
+   *  no alignment word at that index (so the speaker hides itself). In
+   *  all-at-once mode we swap the active section first; the seek then
+   *  queues until the new blob is ready (see AudioPlayer.applySeek). */
+  const makeSeek = useCallback(
+    (targetSection: number, sectionLocalWordIdx: number): (() => void) | null => {
+      const sec = (lesson?.audioAlignment as any)?.sections?.[targetSection];
+      const w = sec?.words?.[sectionLocalWordIdx];
+      if (typeof w?.start !== 'number') return null;
+      return () => {
+        if (!isChunked && targetSection !== activeSection) {
+          setActiveSection(targetSection);
+        }
+        audioPlayerRef.current?.seekTo(w.start, true);
+      };
+    },
+    [lesson?.audioAlignment, isChunked, activeSection],
+  );
+
   const handleFeedback = (rating: 'up' | 'down', comment?: string) => {
     setFeedbackSent(true);
     event.mutate({
@@ -256,25 +279,23 @@ export function LessonViewerPage() {
   );
 
   const handleSectionEnd = useCallback(() => {
-    // Don't auto-advance past an unsettled Quick Check.
+    // Section MP3 now ends right after the glossary — Quick Check audio is
+    // no longer baked in. When the player hits the end:
+    //  - if there are checkpoints, kick the QuickCheckCard to take over.
+    //  - otherwise (and only if autoPlayNextSection), advance to the next
+    //    section. We never auto-advance past an unsettled Quick Check.
+    const cp = sections[activeSection]?.checkpoints;
+    if (Array.isArray(cp) && cp.length > 0) {
+      setSectionKicks((prev) => ({
+        ...prev,
+        [activeSection]: (prev[activeSection] || 0) + 1,
+      }));
+      return;
+    }
     if (prefs.autoPlayNextSection && activeSection < sections.length - 1 && canAdvance) {
       setActiveSection((v) => v + 1);
     }
-  }, [prefs.autoPlayNextSection, activeSection, sections.length, canAdvance]);
-
-  // ─── Audio pause threshold ────────────────────────────────────────
-  // If the current section has any Quick Check, pause narration the moment
-  // the audio cursor reaches `checkpointsIntro` so the interactive card
-  // becomes the focal point. nullable: no checkpoints → no pause.
-  const pauseAtSec = useMemo<number | null>(() => {
-    const align = lesson?.audioAlignment as any;
-    if (align?.method !== 'elevenlabs_v2') return null;
-    const sec = align.sections?.[activeSection];
-    const intro = narrationStructure[activeSection]?.checkpointsIntro;
-    if (!sec?.words || !intro || intro.count === 0) return null;
-    const word = sec.words[intro.start];
-    return typeof word?.start === 'number' ? word.start : null;
-  }, [lesson?.audioAlignment, activeSection, narrationStructure]);
+  }, [prefs.autoPlayNextSection, activeSection, sections, canAdvance]);
 
   if (loading) {
     return (
@@ -376,21 +397,12 @@ export function LessonViewerPage() {
       {lesson.audioUrl && (
         <div className="max-w-3xl mx-auto px-4 pt-4" style={{ maxWidth: theme['--maxWidth'] }}>
           <AudioPlayer
+            ref={audioPlayerRef}
             audioUrl={lesson.audioUrl}
             alignment={lesson.audioAlignment as any}
             sectionIdx={activeSection}
             onWordHighlight={handleWordHighlight}
             onSectionEnd={handleSectionEnd}
-            pauseAtSec={pauseAtSec}
-            onAutoPause={() => {
-              // Audio finished the content + glossary portion. Hand narration
-              // control over to this section's Quick Check card so it starts
-              // reading the active question.
-              setSectionKicks((prev) => ({
-                ...prev,
-                [activeSection]: (prev[activeSection] || 0) + 1,
-              }));
-            }}
           />
         </div>
       )}
@@ -465,15 +477,17 @@ export function LessonViewerPage() {
           return (
           <div key={actualIdx} id={`section-${actualIdx}`} className="mb-8">
             {section.heading && (
-              <h2 className="font-semibold mb-3" style={{ color: theme['--accent'], fontSize: `${baseFontSize * 1.3}px`, lineHeight: 1.3 }}>
-                <WordClickPopover
-                  text={section.heading}
-                  profileType={lesson.profileType}
-                  accentColor={theme['--accent']}
-                  highlightWordIndex={prefs.highlightWords ? localIdx(struct?.heading) : -1}
-                  showGlossaryUnderlines={prefs.glossaryUnderlines}
-                />
-              </h2>
+              <SpeakerLine onSeek={makeSeek(actualIdx, struct?.heading?.start ?? -1)}>
+                <h2 className="font-semibold mb-3" style={{ color: theme['--accent'], fontSize: `${baseFontSize * 1.3}px`, lineHeight: 1.3 }}>
+                  <WordClickPopover
+                    text={section.heading}
+                    profileType={lesson.profileType}
+                    accentColor={theme['--accent']}
+                    highlightWordIndex={prefs.highlightWords ? localIdx(struct?.heading) : -1}
+                    showGlossaryUnderlines={prefs.glossaryUnderlines}
+                  />
+                </h2>
+              </SpeakerLine>
             )}
 
             {/* Section-top generated images */}
@@ -481,15 +495,25 @@ export function LessonViewerPage() {
               <LessonImageBlock key={im.id} image={im} font={theme['--font']} />
             ))}
 
-            {/* Content */}
+            {/* Content — split by sentence so a speaker icon appears on hover
+                next to each line. Click → seek the audio to that sentence
+                and start playback. */}
             <div className="mb-4" aria-live="polite">
-              <WordClickPopover
+              <SentenceContent
                 text={section.content}
                 glossary={section.glossary}
                 profileType={lesson.profileType}
                 accentColor={theme['--accent']}
-                highlightWordIndex={prefs.highlightWords ? localIdx(struct?.content) : -1}
                 showGlossaryUnderlines={prefs.glossaryUnderlines}
+                contentStartLocal={struct?.content?.start ?? 0}
+                words={(lesson.audioAlignment as any)?.sections?.[actualIdx]?.words ?? []}
+                contentRelativeHighlight={prefs.highlightWords ? localIdx(struct?.content) : -1}
+                onSeek={(time) => {
+                  if (!isChunked && actualIdx !== activeSection) {
+                    setActiveSection(actualIdx);
+                  }
+                  audioPlayerRef.current?.seekTo(time, true);
+                }}
               />
             </div>
 
@@ -501,37 +525,47 @@ export function LessonViewerPage() {
             {/* Glossary - each term + definition is highlighted as it's narrated */}
             {section.glossary && section.glossary.length > 0 && (
               <div className="rounded-xl p-4 mb-4" style={{ background: theme['--accentBg'] }}>
-                <div className="text-[0.875em] font-semibold mb-2" style={{ color: theme['--accent'] }}>
-                  <WordClickPopover
-                    text="Key Terms"
-                    profileType={lesson.profileType}
-                    accentColor={theme['--accent']}
-                    highlightWordIndex={prefs.highlightWords ? localIdx(struct?.glossaryIntro) : -1}
-                    showGlossaryUnderlines={false}
-                  />
-                </div>
+                <SpeakerLine
+                  onSeek={makeSeek(actualIdx, struct?.glossaryIntro?.start ?? -1)}
+                  className="mb-2"
+                >
+                  <div className="text-[0.875em] font-semibold" style={{ color: theme['--accent'] }}>
+                    <WordClickPopover
+                      text="Key Terms"
+                      profileType={lesson.profileType}
+                      accentColor={theme['--accent']}
+                      highlightWordIndex={prefs.highlightWords ? localIdx(struct?.glossaryIntro) : -1}
+                      showGlossaryUnderlines={false}
+                    />
+                  </div>
+                </SpeakerLine>
                 {section.glossary.map((g, gi) => {
                   const gStruct = struct?.glossary?.[gi];
                   return (
-                    <div key={gi} className="text-[0.875em] mb-1 flex flex-wrap items-baseline gap-x-1.5">
-                      <strong>
+                    <SpeakerLine
+                      key={gi}
+                      onSeek={makeSeek(actualIdx, gStruct?.term?.start ?? -1)}
+                    >
+                      <div className="text-[0.875em] mb-1 flex flex-wrap items-baseline gap-x-1.5">
+                        <strong>
+                          <WordClickPopover
+                            text={g.term}
+                            profileType={lesson.profileType}
+                            accentColor={theme['--accent']}
+                            highlightWordIndex={prefs.highlightWords ? localIdx(gStruct?.term) : -1}
+                            showGlossaryUnderlines={false}
+                          />
+                          :
+                        </strong>
                         <WordClickPopover
-                          text={g.term}
+                          text={g.definition}
                           profileType={lesson.profileType}
                           accentColor={theme['--accent']}
-                          highlightWordIndex={prefs.highlightWords ? localIdx(gStruct?.term) : -1}
+                          highlightWordIndex={prefs.highlightWords ? localIdx(gStruct?.def) : -1}
                           showGlossaryUnderlines={false}
                         />
-                        :
-                      </strong>
-                      <WordClickPopover
-                        text={g.definition}
-                        profileType={lesson.profileType}
-                        accentColor={theme['--accent']}
-                        highlightWordIndex={prefs.highlightWords ? localIdx(gStruct?.def) : -1}
-                        showGlossaryUnderlines={false}
-                      />
-                    </div>
+                      </div>
+                    </SpeakerLine>
                   );
                 })}
               </div>
