@@ -4,9 +4,11 @@ import { useAuthStore } from '../stores/auth.store';
 import {
   BookOpen, Focus, CheckCircle2, Github, ArrowRight, Upload, Sparkles, Send,
   ShieldCheck, FileSearch, ScrollText, Lock as LockIcon,
+  Volume2, MousePointerClick, Lightbulb, Image as ImageIcon, Timer, Eye,
+  Headphones, Languages, Layers, ChevronDown,
 } from 'lucide-react';
-import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import { VideoTour } from '../components/VideoTour';
 
 // Sample text for live demos
 const ORIGINAL_TEXT = `Photosynthesis is the complex biological process through which green plants, algae, and certain bacteria convert light energy - usually from the sun - into chemical energy stored in glucose. This remarkable transformation occurs primarily in the chloroplasts, tiny organelles that contain the green pigment chlorophyll. The process can be summarized by the equation: 6CO₂ + 6H₂O + light energy -> C₆H₁₂O₆ + 6O₂. In essence, plants "eat" sunlight and "breathe out" the very oxygen we depend on - a perfect example of nature's elegant engineering.`;
@@ -23,8 +25,8 @@ const DEMO_TEXTS: Record<ProfileKey, string> = {
 };
 
 const DEMO_STYLES: Record<ProfileKey, React.CSSProperties> = {
-  DYSLEXIA: { fontFamily: "'OpenDyslexic', sans-serif", fontSize: '18px', lineHeight: '1.8', letterSpacing: '0.05em', background: '#FBF0D9', color: '#1a1a1a', padding: '24px', borderRadius: '12px', maxWidth: '60ch' },
-  ADHD: { fontFamily: 'Inter, sans-serif', fontSize: '16px', lineHeight: '1.6', background: '#ffffff', color: '#1f2937', padding: '24px', borderRadius: '12px', border: '1px solid #e5e7eb' },
+  DYSLEXIA: { fontFamily: "'OpenDyslexic', sans-serif", fontSize: '17px', lineHeight: '1.8', letterSpacing: '0.04em', background: '#FBF0D9', color: '#1a1a1a', borderRadius: '12px', maxWidth: '60ch' },
+  ADHD:     { fontFamily: 'Inter, sans-serif',          fontSize: '15px', lineHeight: '1.6', background: '#ffffff', color: '#1f2937', borderRadius: '12px', border: '1px solid #e5e7eb' },
 };
 
 // Profile data
@@ -33,7 +35,6 @@ const PROFILES: {
   name: string;
   color: string;
   bgColor: string;
-  icon: string;
   prevalence: string;
   what: string;
   challenge: string;
@@ -45,21 +46,20 @@ const PROFILES: {
     name: 'Dyslexia',
     color: '#b45309',
     bgColor: '#fef3c7',
-    icon: 'Aa',
-    prevalence: '15-20% of the population',
-    what: 'A neurological condition affecting reading due to difficulties with phonological processing - the ability to recognize and manipulate the sounds in language.',
+    prevalence: '15–20% of the population',
+    what: 'A neurological condition affecting reading due to difficulties with phonological processing — the ability to recognize and manipulate the sounds in language.',
     challenge: 'Standard text is visually overwhelming. Long sentences lose comprehension. Complex vocabulary obscures meaning even when the student understands the concept.',
     approach: [
-      'Maximum 12 words per sentence - active voice only',
-      'OpenDyslexic font on cream (#FBF0D9) background to reduce contrast fatigue',
-      'Syllable-broken glossary for complex terms (pho-to-syn-the-sis)',
-      'Full audio narration with real-time word-by-word highlighting via WhisperX',
-      'Click any word to hear pronunciation and see definition',
+      'Maximum 12 words per sentence, active voice only',
+      'OpenDyslexic font on cream (#FBF0D9) to reduce contrast fatigue',
+      'Syllable-broken glossary (pho-to-syn-the-sis) with click-to-define + Pexels imagery',
+      'Word-synced narration via ElevenLabs alignment',
+      'Click any word for pronunciation, definition, and an image',
     ],
     research: [
       { quote: 'Dyslexia is a specific learning disability that is neurobiological in origin. It is characterized by difficulties with accurate and/or fluent word recognition and by poor spelling and decoding abilities. These difficulties typically result from a deficit in the phonological component of language.', source: 'International Dyslexia Association (IDA), Definition of Dyslexia', url: 'https://dyslexiaida.org/definition-of-dyslexia/' },
-      { quote: 'Readers reported the OpenDyslexic font was easier for them to read, leading to less reading anxiety... font choice does have an impact on readability for individuals with dyslexia, with sans serif, monospaced, and roman font types showing increased reading performance.', source: 'Wery & Diliberto (2017), Annals of Dyslexia', url: 'https://link.springer.com/article/10.1007/s11881-016-0127-1' },
-      { quote: 'Children with dyslexia can be helped by specific interventions... earlier intervention is more effective than waiting until 2nd or 3rd grade.', source: 'Shaywitz et al., Yale Center for Dyslexia & Creativity', url: 'https://dyslexia.yale.edu/resources/parents/school-strategies/the-vocabulary-of-dyslexia-diagnosis-and-treatment/' },
+      { quote: 'Readers reported the OpenDyslexic font was easier for them to read, leading to less reading anxiety… font choice does have an impact on readability for individuals with dyslexia, with sans serif, monospaced, and roman font types showing increased reading performance.', source: 'Wery & Diliberto (2017), Annals of Dyslexia', url: 'https://link.springer.com/article/10.1007/s11881-016-0127-1' },
+      { quote: 'Children with dyslexia can be helped by specific interventions… earlier intervention is more effective than waiting until 2nd or 3rd grade.', source: 'Shaywitz et al., Yale Center for Dyslexia & Creativity', url: 'https://dyslexia.yale.edu/resources/parents/school-strategies/the-vocabulary-of-dyslexia-diagnosis-and-treatment/' },
     ],
   },
   {
@@ -67,15 +67,14 @@ const PROFILES: {
     name: 'ADHD',
     color: '#2563eb',
     bgColor: '#dbeafe',
-    icon: 'Focus',
-    prevalence: '9.8% of children ages 3-17',
-    what: 'Attention-Deficit/Hyperactivity Disorder affects executive function - the brain\'s ability to regulate attention, manage impulses, and organize tasks.',
-    challenge: 'Long, unbroken content causes attention fatigue. Students lose track of where they are, miss key points, and can\'t sustain focus without engagement cues.',
+    prevalence: '9.8% of children ages 3–17',
+    what: "Attention-Deficit/Hyperactivity Disorder affects executive function — the brain's ability to regulate attention, manage impulses, and organize tasks.",
+    challenge: "Long, unbroken content causes attention fatigue. Students lose track of where they are, miss key points, and can't sustain focus without engagement cues.",
     approach: [
-      'Content chunked into 150-200 word segments (3-5 minute reads)',
-      'Each chunk ends with a checkpoint question to maintain engagement',
-      'Visual progress bar showing percentage completed',
-      'Clean interface - minimal distractions, one chunk visible at a time',
+      'Content chunked into 150–200 word segments (3–5 min reads)',
+      'Each section ends with a voice-narrated Quick Check (3 tries + hints)',
+      'Pomodoro timer drag-anywhere, server-persisted across refresh',
+      'Visual progress bar; one chunk visible at a time',
       'Dense prose converted to bulleted lists',
     ],
     research: [
@@ -90,29 +89,52 @@ const PROFILES: {
 const DEMO_GLOSSARY: Record<ProfileKey, { term: string; definition: string }[]> = {
   DYSLEXIA: [
     { term: 'photosynthesis', definition: 'pho-to-syn-the-sis: how plants turn sunlight into food' },
-    { term: 'chloroplast', definition: 'chlo-ro-plast: the part of a plant cell that makes food from light' },
-    { term: 'chlorophyll', definition: 'chlo-ro-phyll: the green color in plants that captures sunlight' },
+    { term: 'chloroplast',    definition: 'chlo-ro-plast: the part of a plant cell that makes food from light' },
+    { term: 'chlorophyll',    definition: 'chlo-ro-phyll: the green color in plants that captures sunlight' },
   ],
   ADHD: [
     { term: 'photosynthesis', definition: 'the process plants use to make food from sunlight' },
-    { term: 'chlorophyll', definition: 'green pigment that captures light energy' },
+    { term: 'chlorophyll',    definition: 'green pigment that captures light energy' },
   ],
 };
 
-const DEMO_CHECKPOINT: { question: string; options: string[]; answer: string } = {
+const DEMO_CHECKPOINT: { question: string; options: string[]; answer: string; hints: [string, string] } = {
   question: 'What does a plant produce during photosynthesis?',
   options: ['Only water', 'Glucose and oxygen', 'Carbon dioxide', 'Chlorophyll'],
   answer: 'Glucose and oxygen',
+  hints: [
+    'Re-read the last bullet — it lists the two things a plant produces.',
+    'Plants give off the air we breathe + a sugar they store as energy.',
+  ],
 };
 
-// DemoViewer - mini lesson viewer that mirrors the real student experience
+// Resolve the student portal URL. In production it's set via env; in dev we
+// fall back to localhost:5174 which is the student Vite dev server port.
+function getStudentPortalUrl(): string {
+  const envUrl = (import.meta.env.VITE_STUDENT_PORTAL_URL ?? '').toString().trim();
+  if (envUrl) return envUrl;
+  if (typeof window !== 'undefined') {
+    return `${window.location.protocol}//${window.location.hostname}:5174`;
+  }
+  return 'http://localhost:5174';
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// DemoViewer — interactive mini lesson with the new audio + speaker affordances
+// ─────────────────────────────────────────────────────────────────────────
 function DemoViewer({ profile }: { profile: ProfileKey }) {
   const [speaking, setSpeaking] = useState(false);
   const [wordIdx, setWordIdx] = useState(-1);
-  const [checkAnswer, setCheckAnswer] = useState<string | null>(null);
   const [adhdChunk, setAdhdChunk] = useState(0);
   const [clickedWord, setClickedWord] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Quick Check state (per-question 3 tries + progressive hints)
+  const [attempts, setAttempts] = useState<('correct' | 'wrong')[]>([]);
+  const [wrongChoices, setWrongChoices] = useState<string[]>([]);
+  const wrongCount = attempts.filter((a) => a === 'wrong').length;
+  const locked = attempts.some((a) => a === 'correct') || wrongCount >= 3;
+  const hintLevel = Math.min(Math.max(wrongCount - 1, 0), 1);
 
   const text = DEMO_TEXTS[profile];
   const style = DEMO_STYLES[profile];
@@ -125,10 +147,11 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
     if (animRef.current) cancelAnimationFrame(animRef.current);
     setSpeaking(false);
     setWordIdx(-1);
-    setCheckAnswer(null);
     setAdhdChunk(0);
     setClickedWord(null);
     setAlignment([]);
+    setAttempts([]);
+    setWrongChoices([]);
   }, [profile]);
 
   // Close word popup on outside click
@@ -138,13 +161,12 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  // Audio playback with WhisperX word-level alignment
+  // Audio playback with word-level alignment
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const animRef = useRef<number>();
   const [alignment, setAlignment] = useState<{ word: string; start: number; end: number }[]>([]);
   const [allAlignments, setAllAlignments] = useState<any>(null);
 
-  // Load alignment data once
   useEffect(() => {
     fetch('/demo-audio/alignments.json')
       .then((r) => r.json())
@@ -152,7 +174,6 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
       .catch(() => {});
   }, []);
 
-  // Set alignment for current profile/chunk
   useEffect(() => {
     if (!allAlignments) return;
     if (profile === 'ADHD' && allAlignments.adhd_chunks?.[adhdChunk]?.words) {
@@ -179,6 +200,25 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
     animRef.current = requestAnimationFrame(tick);
   }, [alignment]);
 
+  const audioSrc = profile === 'ADHD'
+    ? `/demo-audio/adhd-chunk-${adhdChunk}.mp3`
+    : `/demo-audio/${profile.toLowerCase()}.mp3`;
+
+  const playFromTime = useCallback((from = 0) => {
+    if (!audioRef.current) audioRef.current = new Audio(audioSrc);
+    else if (audioRef.current.src.indexOf(audioSrc) === -1) audioRef.current.src = audioSrc;
+    audioRef.current.onended = () => {
+      setSpeaking(false);
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+    };
+    try { audioRef.current.currentTime = from; } catch {}
+    audioRef.current.play().then(() => {
+      setSpeaking(true);
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+      animRef.current = requestAnimationFrame(tick);
+    }).catch(() => {});
+  }, [audioSrc, tick]);
+
   const handleSpeak = useCallback(() => {
     if (speaking && audioRef.current) {
       audioRef.current.pause();
@@ -186,28 +226,13 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
       if (animRef.current) cancelAnimationFrame(animRef.current);
       return;
     }
+    playFromTime(0);
+  }, [speaking, playFromTime]);
 
-    const audioSrc = profile === 'ADHD'
-      ? `/demo-audio/adhd-chunk-${adhdChunk}.mp3`
-      : `/demo-audio/${profile.toLowerCase()}.mp3`;
-    if (!audioRef.current) {
-      audioRef.current = new Audio(audioSrc);
-    } else {
-      audioRef.current.src = audioSrc;
-    }
-    audioRef.current.onended = () => {
-      setSpeaking(false);
-      // Keep last word highlighted - don't reset to -1
-      if (animRef.current) cancelAnimationFrame(animRef.current);
-    };
-    audioRef.current.play().then(() => {
-      setSpeaking(true);
-      animRef.current = requestAnimationFrame(tick);
-    }).catch(() => {});
-  }, [speaking, profile, adhdChunk, tick]);
-
-  // Render text with proper markdown, word highlighting, and click-to-define
-  // ElevenLabs alignment is 1:1 with the text - direct index matching
+  // Render text with word-level highlighting + per-line speaker icons.
+  // Each visible line in the source maps to a row with a left gutter that
+  // holds an opacity-0 speaker; group-hover reveals it. Click → seek the
+  // narration audio to that line's first word and play.
   const renderText = (content: string) => {
     const lines = content.split('\n');
     let globalWIdx = 0;
@@ -216,43 +241,27 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
       const trimmed = line.trim();
       if (trimmed === '') return <div key={li} className="h-3" />;
 
-      // Parse line into segments: bold spans, bullet markers, plain text
-      const parts: React.ReactNode[] = [];
-      // Split by **bold** markers
-      const boldRegex = /\*\*(.+?)\*\*/g;
-      let lastIdx = 0;
-      let match;
-      const rawParts: { text: string; bold: boolean }[] = [];
-
-      while ((match = boldRegex.exec(trimmed)) !== null) {
-        if (match.index > lastIdx) rawParts.push({ text: trimmed.slice(lastIdx, match.index), bold: false });
-        rawParts.push({ text: match[1], bold: true });
-        lastIdx = match.index + match[0].length;
-      }
-      if (lastIdx < trimmed.length) rawParts.push({ text: trimmed.slice(lastIdx), bold: false });
-      if (rawParts.length === 0) rawParts.push({ text: trimmed, bold: false });
-
-      // Check if line is a bullet
       const isBullet = /^[•\-\d+\.]/.test(trimmed);
       const bulletMatch = trimmed.match(/^([•\-]|\d+\.)\s*/);
       const bulletPrefix = bulletMatch ? bulletMatch[0] : '';
-      const lineContent = bulletMatch ? trimmed.slice(bulletPrefix.length) : trimmed;
+      const contentStr = isBullet ? trimmed.slice(bulletPrefix.length) : trimmed;
 
-      // Re-parse without bullet prefix for word rendering
+      // Parse bold spans
       const contentParts: { text: string; bold: boolean }[] = [];
-      const contentStr = isBullet ? lineContent : trimmed;
-      let lIdx2 = 0;
-      const boldRegex2 = /\*\*(.+?)\*\*/g;
-      let m2;
-      while ((m2 = boldRegex2.exec(contentStr)) !== null) {
-        if (m2.index > lIdx2) contentParts.push({ text: contentStr.slice(lIdx2, m2.index), bold: false });
-        contentParts.push({ text: m2[1], bold: true });
-        lIdx2 = m2.index + m2[0].length;
+      let lIdx = 0;
+      const boldRegex = /\*\*(.+?)\*\*/g;
+      let m;
+      while ((m = boldRegex.exec(contentStr)) !== null) {
+        if (m.index > lIdx) contentParts.push({ text: contentStr.slice(lIdx, m.index), bold: false });
+        contentParts.push({ text: m[1], bold: true });
+        lIdx = m.index + m[0].length;
       }
-      if (lIdx2 < contentStr.length) contentParts.push({ text: contentStr.slice(lIdx2), bold: false });
+      if (lIdx < contentStr.length) contentParts.push({ text: contentStr.slice(lIdx), bold: false });
       if (contentParts.length === 0) contentParts.push({ text: contentStr, bold: false });
 
-      // Render words with highlighting
+      // Record the FIRST word's index for the speaker icon's seek target.
+      const lineFirstWord = globalWIdx;
+
       const wordSpans: React.ReactNode[] = [];
       for (const part of contentParts) {
         const words = part.text.split(/(\s+)/);
@@ -282,7 +291,7 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
                 borderBottom: isHi ? `2px solid ${profileData.color}` : isGloss ? `2px dotted ${profileData.color}` : '2px solid transparent',
                 borderRadius: '2px',
                 fontWeight: part.bold ? 700 : undefined,
-                cursor: profile === 'DYSLEXIA' ? 'pointer' : undefined,
+                cursor: profile === 'DYSLEXIA' && clean.length > 2 ? 'pointer' : undefined,
               }}
             >
               {w}
@@ -291,41 +300,76 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
         }
       }
 
-      if (isBullet) {
-        return (
-          <div key={li} className="flex gap-2 items-start mb-1">
-            <span className="shrink-0 mt-0.5" style={{ color: profileData.color }}>{bulletPrefix.includes('•') || bulletPrefix.includes('-') ? '\u2022' : bulletPrefix}</span>
-            <span>{wordSpans}</span>
-          </div>
-        );
-      }
+      const seekTime = alignment[lineFirstWord]?.start;
+      const onSeek = typeof seekTime === 'number'
+        ? () => playFromTime(seekTime)
+        : null;
 
-      return <div key={li} className="mb-1">{wordSpans}</div>;
+      return (
+        <div key={li} className="group relative pr-8 mb-1">
+          {isBullet ? (
+            <div className="flex gap-2 items-start">
+              <span className="shrink-0 mt-0.5" style={{ color: profileData.color }}>
+                {bulletPrefix.includes('•') || bulletPrefix.includes('-') ? '•' : bulletPrefix}
+              </span>
+              <span>{wordSpans}</span>
+            </div>
+          ) : (
+            <span>{wordSpans}</span>
+          )}
+          {onSeek && (
+            <button
+              type="button"
+              onClick={onSeek}
+              aria-label="Play from this line"
+              title="Play from here"
+              className="absolute right-0 top-0 inline-flex h-6 w-6 items-center justify-center rounded-md opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-black/5 transition-opacity"
+              style={{ color: profileData.color }}
+            >
+              <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      );
     });
   };
 
   // ADHD chunks
   const adhdChunks = profile === 'ADHD' ? text.split('\n\n').filter((c) => c.trim()) : [];
 
+  // Quick Check handler — mirrors production: locks options on use, wrong
+  // attempts reveal progressive hints, third wrong reveals the answer.
+  const onAnswer = (opt: string) => {
+    if (locked || wrongChoices.includes(opt)) return;
+    const correct = opt === DEMO_CHECKPOINT.answer;
+    setAttempts((prev) => [...prev, correct ? 'correct' : 'wrong']);
+    if (!correct) setWrongChoices((prev) => [...prev, opt]);
+  };
+
   // Word click popup
   const glossaryMatch = clickedWord ? glossary.find((g) =>
     g.term.toLowerCase().includes(clickedWord) || clickedWord.includes(g.term.toLowerCase().split(' ')[0])
   ) : null;
 
+  const dotStates: Array<'idle' | 'correct' | 'wrong'> = [0, 1, 2].map((slot) => {
+    const a = attempts[slot];
+    return a === 'correct' ? 'correct' : a === 'wrong' ? 'wrong' : 'idle';
+  });
+
   return (
     <div ref={containerRef} className="rounded-xl overflow-hidden shadow-lg relative" style={{ ...style, padding: 0 }}>
-      {/* Profile badge */}
+      {/* Profile badge + Listen */}
       <div className="px-5 pt-4 pb-2 flex items-center justify-between" style={{ background: style.background, color: style.color }}>
         <span className="text-xs font-medium px-2.5 py-1 rounded-full" style={{ backgroundColor: profileData.color + '25', color: profileData.color }}>
-          {profileData.name}
+          {profileData.name}-adapted
         </span>
         <button
           onClick={handleSpeak}
           aria-label={speaking ? 'Pause audio narration' : 'Play audio narration'}
-          className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full transition hover:opacity-80"
+          className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full transition hover:opacity-90"
           style={{ backgroundColor: profileData.color, color: 'white' }}
         >
-          {speaking ? '\u23F8 Pause' : '\u25B6 Listen'}
+          {speaking ? '⏸ Pause' : '▶ Listen'}
         </button>
       </div>
 
@@ -344,7 +388,18 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
 
       {/* Content */}
       <div className="px-5 py-4 whitespace-pre-line" style={{ fontFamily: style.fontFamily, fontSize: style.fontSize, lineHeight: style.lineHeight, letterSpacing: style.letterSpacing }}>
-        <h3 className="font-bold text-lg mb-3" style={{ color: profileData.color }}>Photosynthesis</h3>
+        <h3 className="font-bold text-lg mb-3 pr-8 relative group" style={{ color: profileData.color }}>
+          Photosynthesis
+          <button
+            type="button"
+            onClick={() => playFromTime(0)}
+            aria-label="Play from heading"
+            className="absolute right-0 top-0 inline-flex h-6 w-6 items-center justify-center rounded-md opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-black/5 transition-opacity"
+            style={{ color: profileData.color }}
+          >
+            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </h3>
         {profile === 'ADHD' && adhdChunks.length > 1 ? (
           <div>{renderText(adhdChunks[adhdChunk])}</div>
         ) : (
@@ -357,44 +412,85 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
         <div className="mx-5 mb-4 rounded-xl p-3" style={{ backgroundColor: profileData.color + '12' }}>
           <p className="text-xs font-semibold mb-1.5" style={{ color: profileData.color }}>Key Terms</p>
           {glossary.map((g, i) => (
-            <p key={i} className="text-xs mb-0.5" style={{ color: style.color, opacity: 0.8 }}>
+            <p key={i} className="text-xs mb-0.5" style={{ color: style.color, opacity: 0.85 }}>
               <strong>{g.term}:</strong> {g.definition}
             </p>
           ))}
         </div>
       )}
 
-      {/* ADHD checkpoint question */}
+      {/* ADHD Quick Check — full production-style: 3 tries, dots, hints */}
       {profile === 'ADHD' && adhdChunk === adhdChunks.length - 1 && (
         <div className="mx-5 mb-4 rounded-xl border-2 p-3" style={{ borderColor: profileData.color + '40' }}>
-          <p className="text-xs font-semibold mb-2" style={{ color: profileData.color }}>Quick Check</p>
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: profileData.color }}>
+              Quick Check
+            </p>
+            {/* try indicator dots */}
+            <div className="flex items-center gap-1">
+              {dotStates.map((kind, i) => (
+                <span
+                  key={i}
+                  className="inline-flex h-3 w-3 items-center justify-center rounded-full"
+                  style={{
+                    backgroundColor: kind === 'correct' ? '#22c55e' : kind === 'wrong' ? '#ef4444' : 'transparent',
+                    border: kind === 'idle' ? '1.5px solid #d1d5db' : 'none',
+                  }}
+                />
+              ))}
+            </div>
+          </div>
           <p className="text-sm font-medium mb-2">{DEMO_CHECKPOINT.question}</p>
           <div className="space-y-1.5">
             {DEMO_CHECKPOINT.options.map((opt) => {
-              const isSelected = checkAnswer === opt;
               const isCorrect = opt === DEMO_CHECKPOINT.answer;
-              let bg = 'rgba(128,128,128,0.08)';
-              if (checkAnswer) {
-                if (isCorrect) bg = '#dcfce7';
-                else if (isSelected) bg = '#fee2e2';
-              }
+              const wasTriedWrong = wrongChoices.includes(opt);
+              const showAsCorrect = locked && isCorrect;
+              const disabled = locked || wasTriedWrong;
+              let bg = 'rgba(128,128,128,0.06)';
+              let border = 'rgba(128,128,128,0.2)';
+              if (showAsCorrect) { bg = '#dcfce7'; border = '#22c55e'; }
+              else if (wasTriedWrong) { bg = '#fee2e2'; border = '#ef4444'; }
               return (
                 <button
                   key={opt}
-                  onClick={() => !checkAnswer && setCheckAnswer(opt)}
-                  className="w-full text-left px-3 py-2 rounded-xl text-xs transition"
-                  style={{ background: bg, border: '1px solid ' + (checkAnswer && isCorrect ? '#22c55e' : checkAnswer && isSelected ? '#ef4444' : 'rgba(128,128,128,0.2)') }}
+                  onClick={() => onAnswer(opt)}
+                  disabled={disabled}
+                  className="w-full text-left px-3 py-2 rounded-xl text-xs transition disabled:cursor-not-allowed"
+                  style={{
+                    background: bg,
+                    border: '1px solid ' + border,
+                    opacity: wasTriedWrong ? 0.7 : 1,
+                    textDecoration: wasTriedWrong ? 'line-through' : 'none',
+                  }}
                 >
                   {opt}
                 </button>
               );
             })}
           </div>
-          {checkAnswer && (
-            <p className={`text-xs mt-2 font-medium ${checkAnswer === DEMO_CHECKPOINT.answer ? 'text-green-600' : 'text-red-500'}`}>
-              {checkAnswer === DEMO_CHECKPOINT.answer ? 'Correct!' : `The answer is: ${DEMO_CHECKPOINT.answer}`}
+          {/* Progressive hint after first wrong */}
+          {wrongCount >= 1 && !locked && (
+            <div className="mt-2 flex items-start gap-2 rounded-lg border p-2" style={{ borderColor: profileData.color + '55', backgroundColor: profileData.color + '0d' }}>
+              <Lightbulb className="mt-0.5 h-3.5 w-3.5 flex-none" style={{ color: profileData.color }} />
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: profileData.color }}>
+                  {hintLevel === 0 ? 'Hint' : 'Bigger hint'}
+                </p>
+                <p className="text-xs mt-0.5" style={{ color: style.color, opacity: 0.85 }}>
+                  {DEMO_CHECKPOINT.hints[hintLevel]}
+                </p>
+              </div>
+            </div>
+          )}
+          {locked && (
+            <p className={`text-xs mt-2 font-semibold`} style={{ color: attempts.includes('correct') ? '#16a34a' : '#dc2626' }}>
+              {attempts.includes('correct') ? 'Nice — locked in!' : `The answer was: ${DEMO_CHECKPOINT.answer}`}
             </p>
           )}
+          <p className="text-[10px] mt-2 opacity-60">
+            In the live demo each question is voice-narrated, with progressive voice hints + reveal.
+          </p>
         </div>
       )}
 
@@ -402,7 +498,7 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
       {profile === 'ADHD' && adhdChunks.length > 1 && (
         <div className="px-5 pb-4 flex justify-between">
           <button
-            onClick={() => { if (audioRef.current) audioRef.current.pause(); setSpeaking(false); setWordIdx(-1); setAdhdChunk((v) => Math.max(0, v - 1)); }}
+            onClick={() => { if (audioRef.current) audioRef.current.pause(); setSpeaking(false); setWordIdx(-1); setAdhdChunk((v) => Math.max(0, v - 1)); setAttempts([]); setWrongChoices([]); }}
             disabled={adhdChunk === 0}
             className="text-xs px-3 py-1.5 rounded-xl border disabled:opacity-30"
             style={{ borderColor: profileData.color, color: profileData.color }}
@@ -410,7 +506,7 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
             Previous
           </button>
           <button
-            onClick={() => { if (audioRef.current) audioRef.current.pause(); setSpeaking(false); setWordIdx(-1); setAdhdChunk((v) => Math.min(adhdChunks.length - 1, v + 1)); }}
+            onClick={() => { if (audioRef.current) audioRef.current.pause(); setSpeaking(false); setWordIdx(-1); setAdhdChunk((v) => Math.min(adhdChunks.length - 1, v + 1)); setAttempts([]); setWrongChoices([]); }}
             disabled={adhdChunk >= adhdChunks.length - 1}
             className="text-xs px-3 py-1.5 rounded-xl text-white disabled:opacity-30"
             style={{ backgroundColor: profileData.color }}
@@ -432,9 +528,7 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
           {glossaryMatch ? (
             <p className="text-sm text-gray-700">{glossaryMatch.definition}</p>
           ) : (
-            <p className="text-sm text-gray-500 italic">
-              Click a dotted word for its definition
-            </p>
+            <p className="text-sm text-gray-500 italic">Click a dotted word for its definition.</p>
           )}
           <button onClick={() => setClickedWord(null)} className="text-xs text-gray-400 mt-2">Close</button>
         </div>
@@ -443,77 +537,143 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
   );
 }
 
-// Component
+// ─────────────────────────────────────────────────────────────────────────
+// Page
+// ─────────────────────────────────────────────────────────────────────────
 export function LandingPage() {
   const { needsSetup, checkSetupStatus } = useAuthStore();
   const [activeProfile, setActiveProfile] = useState<ProfileKey>('DYSLEXIA');
+  const studentUrl = getStudentPortalUrl();
 
   useEffect(() => { checkSetupStatus(); }, []);
 
-  const ctaLink = needsSetup ? '/app/setup' : '/app/login';
+  const teacherLink = needsSetup ? '/app/setup' : '/app/login';
 
   return (
     <div className="min-h-dvh bg-surface">
-      {/* Top nav */}
+      {/* Top nav — minimal. Primary CTA is the student demo. */}
       <nav className="sticky top-0 z-nav border-b border-line bg-surface/85 backdrop-blur supports-[backdrop-filter]:bg-surface/70">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <span className="flex items-center gap-2 font-semibold text-ink-primary">
             <img src="/logo.png" alt="" className="h-7 w-7 rounded-md" />
             <span className="text-base tracking-tight">Lumi</span>
+            <span className="hidden text-xs font-medium text-ink-muted sm:inline">
+              · Adaptive learning
+            </span>
           </span>
           <div className="flex items-center gap-1">
-            <a href="#research" className="rounded-md px-3 py-1.5 text-sm text-ink-muted hover:bg-surface-muted hover:text-ink-primary transition-colors">Research</a>
-            <a href="#demo"     className="rounded-md px-3 py-1.5 text-sm text-ink-muted hover:bg-surface-muted hover:text-ink-primary transition-colors">Try it</a>
-            <Link to={ctaLink} className="btn btn-sm btn-primary">
-              {needsSetup ? 'Get started' : 'Sign in'}
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <a href="#features" className="hidden rounded-md px-3 py-1.5 text-sm text-ink-muted hover:bg-surface-muted hover:text-ink-primary transition-colors md:inline">What's inside</a>
+            <a href="#research" className="hidden rounded-md px-3 py-1.5 text-sm text-ink-muted hover:bg-surface-muted hover:text-ink-primary transition-colors md:inline">Research</a>
+            <Link to={teacherLink} className="hidden rounded-md px-3 py-1.5 text-sm text-ink-muted hover:bg-surface-muted hover:text-ink-primary transition-colors md:inline">
+              Teacher login
             </Link>
+            <a href={studentUrl} className="btn btn-sm btn-primary">
+              Try as a student
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
           </div>
         </div>
       </nav>
 
-      <DemoAccountsBanner />
+      {/* Hero — student CTA front and center */}
+      <header className="relative overflow-hidden border-b border-line bg-gradient-to-b from-lumi-50/70 via-surface to-surface">
+        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:px-8 lg:py-24">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-lumi-200 bg-lumi-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-lumi-700">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              Safe AI Cup 2026 · Live demo
+            </span>
+            <h1 className="mt-5 text-4xl font-semibold tracking-tight text-ink-primary md:text-5xl lg:text-6xl">
+              Every lesson, reborn for{' '}
+              <span className="bg-gradient-to-r from-lumi-600 to-lumi-400 bg-clip-text text-transparent">every learner</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-lg text-ink-muted">
+              Word-synced AI narration. Click-to-define glossary with auto images.
+              Voice-narrated Quick Checks with progressive hints. Drag-anywhere
+              Pomodoro. Built on peer-reviewed special-education research.
+            </p>
 
-      {/* Hero */}
-      <header className="border-b border-line bg-gradient-to-b from-lumi-50/60 via-surface to-surface">
-        <div className="mx-auto max-w-4xl px-4 py-20 text-center sm:px-6 lg:px-8 lg:py-24">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-lumi-200 bg-lumi-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-lumi-700">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            Safe AI Cup 2026
-          </span>
-          <h1 className="mt-5 text-4xl font-semibold tracking-tight text-ink-primary md:text-5xl lg:text-6xl">
-            Every lesson, adapted for{' '}
-            <span className="text-lumi-600">every learner</span>
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg text-ink-muted">
-            AI-powered content adaptation, grounded in peer-reviewed research across special education,
-            linguistics, and accessibility science.
-          </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <a
+                href={studentUrl}
+                className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-lumi-500 px-6 text-base font-bold text-white shadow-elevated transition-colors hover:bg-lumi-600 active:bg-lumi-700"
+              >
+                Try as a student
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </a>
+              <Link
+                to={teacherLink}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-ink-primary"
+              >
+                or sign in as a teacher
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
 
-          <div className="mt-10 grid gap-4 sm:grid-cols-3">
-            {[
-              { stat: '1 in 5', label: 'students have a learning difference', source: 'CDC, 2023' },
-              { stat: '6',      label: 'research-backed learner profiles',     source: 'Distinct adaptations' },
-              { stat: '<60s',   label: 'to adapt any lesson',                  source: 'All profiles at once' },
-            ].map((s) => (
-              <Card key={s.label} padded className="text-center">
-                <p className="text-3xl font-semibold text-lumi-600">{s.stat}</p>
-                <p className="mt-1 text-sm text-ink-secondary">{s.label}</p>
-                <p className="mt-0.5 text-xs text-ink-subtle">{s.source}</p>
-              </Card>
-            ))}
+            {/* compact student picker right under the CTA so judges can act in one motion */}
+            <StudentPicker className="mt-6" />
           </div>
+
+          {/* Hero stat panel */}
+          <aside className="relative">
+            <div className="grid h-full grid-cols-2 gap-3">
+              {[
+                { stat: '1 in 5',  label: 'students learn differently',     source: 'CDC, 2023' },
+                { stat: '< 60s',   label: 'to adapt any uploaded lesson',   source: 'GPT-5.4 + ElevenLabs' },
+                { stat: '92',      label: 'voice-narrated Quick Checks',    source: 'in the demo' },
+                { stat: '184',     label: 'progressive hint MP3s',          source: 'one per try level' },
+              ].map((s, i) => (
+                <Card
+                  key={i}
+                  className={`p-5 ${i % 3 === 0 ? 'bg-gradient-to-br from-lumi-50 to-surface' : ''}`}
+                >
+                  <p className="text-3xl font-bold text-lumi-600">{s.stat}</p>
+                  <p className="mt-1 text-sm font-medium text-ink-primary">{s.label}</p>
+                  <p className="mt-0.5 text-xs text-ink-subtle">{s.source}</p>
+                </Card>
+              ))}
+            </div>
+          </aside>
         </div>
       </header>
 
+      {/* Video tour — first thing after the hero. Auto-plays muted on
+          scroll-into-view so attention catches before they read further. */}
+      <section className="border-b border-line py-16 sm:py-20">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-bold uppercase tracking-wider text-lumi-700">90-second tour</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">
+              Watch a real student go through Lumi
+            </h2>
+            <p className="mt-3 text-base text-ink-muted">
+              From login to a voice-narrated Quick Check — the full feature surface in one take.
+            </p>
+          </div>
+
+          <div className="mt-10">
+            <VideoTour src="/demo-video/saas.mp4" title="Lumi 90-second product tour" />
+            <p className="mt-3 text-center text-xs text-ink-subtle">
+              Hover for controls · Click for fullscreen ·{' '}
+              <a href={studentUrl} className="font-semibold text-lumi-600 hover:text-lumi-700 hover:underline">
+                or try it yourself →
+              </a>
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Live demo */}
-      <section id="demo" className="border-b border-line bg-surface-subtle py-20 sm:py-24">
+      <section id="demo" className="border-b border-line bg-surface-subtle py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">See the difference</h2>
+            <p className="text-xs font-bold uppercase tracking-wider text-lumi-700">Live preview</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">
+              See the same lesson, three ways
+            </h2>
             <p className="mt-3 text-base text-ink-muted">
-              Pick a learner profile to see how the same lesson looks to each student.
-              This is the actual rendering engine.
+              Hover any line for a play-from-here speaker. Click dotted words for definitions.
+              The full experience — voice-narrated questions, progressive hints, auto-images — is in the student portal.
             </p>
           </div>
 
@@ -540,7 +700,7 @@ export function LandingPage() {
           </div>
 
           {/* Original ↔ Adapted */}
-          <div className="mx-auto mt-10 grid max-w-5xl items-start gap-6 md:grid-cols-2">
+          <div className="mx-auto mt-8 grid max-w-5xl items-start gap-6 md:grid-cols-2">
             <div>
               <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">Original lesson</p>
               <Card padded className="text-sm leading-relaxed text-ink-secondary">
@@ -555,27 +715,82 @@ export function LandingPage() {
               <DemoViewer profile={activeProfile} />
             </div>
           </div>
+
+          <div className="mx-auto mt-8 max-w-3xl text-center">
+            <p className="text-sm text-ink-muted">
+              This is a simplified preview. The real student portal has voice-narrated Quick Checks,
+              per-sentence audio seek, AI-generated lesson images, glossary photos, and a draggable Pomodoro.
+            </p>
+            <a
+              href={studentUrl}
+              className="mt-3 inline-flex items-center gap-2 rounded-full bg-ink-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-secondary"
+            >
+              Open the real student demo
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* What's inside — dense feature grid */}
+      <section id="features" className="border-b border-line py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-bold uppercase tracking-wider text-lumi-700">What's inside</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">
+              Every detail engineered for accessible learning
+            </h2>
+            <p className="mt-3 text-base text-ink-muted">
+              Twelve features that are actually shipping in the demo today — not roadmap.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f) => (
+              <Card key={f.title} padded className="h-full">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-lumi-50 text-lumi-700">
+                    <f.Icon className="h-4 w-4" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <h4 className="text-sm font-semibold text-ink-primary">{f.title}</h4>
+                    <p className="mt-1 text-sm text-ink-secondary">{f.body}</p>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+
+          <div className="mt-10 flex justify-center">
+            <a
+              href={studentUrl}
+              className="inline-flex items-center gap-2 rounded-full bg-lumi-500 px-6 py-3 text-sm font-bold text-white shadow-elevated hover:bg-lumi-600"
+            >
+              Experience it as a student
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </section>
 
       {/* Research-backed profiles */}
-      <section id="research" className="border-b border-line py-20 sm:py-24">
+      <section id="research" className="border-b border-line bg-surface-subtle py-16 sm:py-20">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">Backed by research</h2>
+            <p className="text-xs font-bold uppercase tracking-wider text-lumi-700">Research</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">Every rule is sourced</h2>
             <p className="mt-3 text-base text-ink-muted">
-              Every adaptation rule in Lumi is grounded in peer-reviewed research from education science,
-              cognitive psychology, linguistics, and accessibility studies.
+              Adaptation rules come from peer-reviewed work in education science, cognitive psychology, linguistics, and accessibility studies.
             </p>
           </div>
 
-          <div className="mt-16 space-y-16">
+          <div className="mt-12 space-y-12">
             {PROFILES.map((profile) => (
               <article key={profile.key} id={`profile-${profile.key.toLowerCase()}`}>
-                <div className="mb-6 flex items-center gap-4">
-                  <div className="flex h-12 w-12 flex-none items-center justify-center rounded-lg bg-lumi-50 text-lumi-700">
-                    {profile.key === 'DYSLEXIA' && <BookOpen className="h-6 w-6" aria-hidden="true" />}
-                    {profile.key === 'ADHD' && <Focus className="h-6 w-6" aria-hidden="true" />}
+                <div className="mb-5 flex items-center gap-4">
+                  <div className="flex h-11 w-11 flex-none items-center justify-center rounded-lg bg-lumi-50 text-lumi-700">
+                    {profile.key === 'DYSLEXIA' && <BookOpen className="h-5 w-5" aria-hidden="true" />}
+                    {profile.key === 'ADHD' && <Focus className="h-5 w-5" aria-hidden="true" />}
                   </div>
                   <div>
                     <h3 className="text-xl font-semibold text-ink-primary">{profile.name}</h3>
@@ -583,20 +798,20 @@ export function LandingPage() {
                   </div>
                 </div>
 
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid gap-3 md:grid-cols-2">
                   <Card padded>
                     <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-lumi-700">What is it?</p>
                     <p className="text-sm text-ink-secondary">{profile.what}</p>
                   </Card>
-                  <Card padded className="bg-surface-subtle">
+                  <Card padded className="bg-surface">
                     <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-ink-muted">Learning challenge</p>
                     <p className="text-sm text-ink-secondary">{profile.challenge}</p>
                   </Card>
                 </div>
 
-                <Card padded className="mt-4">
+                <Card padded className="mt-3">
                   <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-lumi-700">How Lumi adapts</p>
-                  <ul className="space-y-2">
+                  <ul className="grid gap-2 sm:grid-cols-2">
                     {profile.approach.map((item, i) => (
                       <li key={i} className="flex items-start gap-2.5 text-sm text-ink-secondary">
                         <CheckCircle2 className="mt-0.5 h-4 w-4 flex-none text-lumi-500" aria-hidden="true" />
@@ -606,42 +821,50 @@ export function LandingPage() {
                   </ul>
                 </Card>
 
-                <div className="mt-4 space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Supporting research</p>
-                  {profile.research.map((ref, i) => (
-                    <blockquote key={i} className="border-l-2 border-lumi-300 pl-4 py-1.5">
-                      <p className="text-sm italic text-ink-secondary">"{ref.quote}"</p>
-                      <p className="mt-1 text-xs">
-                        <a
-                          href={ref.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-lumi-600 hover:text-lumi-700 hover:underline"
-                        >
-                          {ref.source}
-                        </a>
-                      </p>
-                    </blockquote>
-                  ))}
-                </div>
+                <details className="group mt-3 rounded-xl border border-line bg-surface">
+                  <summary className="flex cursor-pointer items-center justify-between gap-2 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                    Supporting research ({profile.research.length} sources)
+                    <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <div className="space-y-3 px-4 pb-4">
+                    {profile.research.map((ref, i) => (
+                      <blockquote key={i} className="border-l-2 border-lumi-300 pl-4 py-1.5">
+                        <p className="text-sm italic text-ink-secondary">"{ref.quote}"</p>
+                        <p className="mt-1 text-xs">
+                          <a
+                            href={ref.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-lumi-600 hover:text-lumi-700 hover:underline"
+                          >
+                            {ref.source}
+                          </a>
+                        </p>
+                      </blockquote>
+                    ))}
+                  </div>
+                </details>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="border-b border-line bg-surface-subtle py-20 sm:py-24">
+      {/* How it works — compact */}
+      <section className="border-b border-line py-16 sm:py-20">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-center text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">How it works</h2>
-          <div className="mt-12 grid gap-4 md:grid-cols-3">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-bold uppercase tracking-wider text-lumi-700">Workflow</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">How a lesson reaches a student</h2>
+          </div>
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
             {[
-              { Icon: Upload,   title: 'Upload',  body: 'Upload any lesson — PDF, Word, or text. AI extracts and structures the content automatically.' },
-              { Icon: Sparkles, title: 'Adapt',   body: 'One click generates research-backed adaptations with AI narration and word-level audio sync.' },
-              { Icon: Send,     title: 'Deliver', body: 'Students receive lessons styled for their profile, on any device — even offline, with progress tracking.' },
+              { Icon: Upload,   title: 'Upload',  body: 'Drop a PDF, Word doc, or text. The pipeline parses, structures, and stores the original.' },
+              { Icon: Sparkles, title: 'Adapt',   body: 'One click generates a per-profile adaptation with images, glossary, narration MP3s, and Quick Checks.' },
+              { Icon: Send,     title: 'Deliver', body: "Students open the lesson and Lumi serves their profile's variant — works offline once cached." },
             ].map((step, i) => (
               <Card key={step.title} padded>
-                <div className="mb-4 flex items-center gap-3">
+                <div className="mb-3 flex items-center gap-3">
                   <div className="flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-lumi-50 text-lumi-700">
                     <step.Icon className="h-4 w-4" aria-hidden="true" />
                   </div>
@@ -655,22 +878,25 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Ethics */}
-      <section className="border-b border-line py-20 sm:py-24">
-        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">Ethics first</h2>
-          <div className="mt-10 grid gap-4 text-left md:grid-cols-2">
+      {/* Ethics — compact 4-up */}
+      <section className="border-b border-line bg-surface-subtle py-16 sm:py-20">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-bold uppercase tracking-wider text-lumi-700">Ethics</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">Built so a school can defend it</h2>
+          </div>
+          <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { Icon: ShieldCheck, title: 'Human-in-the-loop',     body: 'Every AI adaptation requires teacher review and approval. No content reaches students without human oversight.' },
-              { Icon: ScrollText,  title: 'Full audit trail',      body: 'Every prompt, response, and action is logged — complete transparency for bias review and accountability.' },
-              { Icon: FileSearch,  title: 'GDPR / FERPA compliant',body: 'Full data export and right-to-erasure built in. Student data isolated by school with row-level permissions.' },
-              { Icon: LockIcon,    title: 'No training on student data', body: "Student content is never used to train AI models. Your data stays under your school's control." },
+              { Icon: ShieldCheck, title: 'Human-in-the-loop',     body: 'Every adaptation requires teacher review before students see it.' },
+              { Icon: ScrollText,  title: 'Full audit trail',      body: 'Every prompt, response, and edit is logged.' },
+              { Icon: FileSearch,  title: 'GDPR / FERPA compliant',body: 'Data export + right-to-erasure. School-scoped row-level permissions.' },
+              { Icon: LockIcon,    title: 'No training on student data', body: "Student content never trains AI models." },
             ].map((item) => (
-              <Card key={item.title} padded>
+              <Card key={item.title} padded className="h-full">
                 <div className="mb-2 inline-flex h-8 w-8 items-center justify-center rounded-md bg-lumi-50 text-lumi-700">
                   <item.Icon className="h-4 w-4" aria-hidden="true" />
                 </div>
-                <h4 className="font-semibold text-ink-primary">{item.title}</h4>
+                <h4 className="text-sm font-semibold text-ink-primary">{item.title}</h4>
                 <p className="mt-1 text-sm text-ink-secondary">{item.body}</p>
               </Card>
             ))}
@@ -678,110 +904,124 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="bg-ink-primary py-20 sm:py-24 text-white">
-        <div className="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Ready to transform your classroom?</h2>
-          <p className="mt-3 text-base text-white/70">Set up Lumi in under two minutes. No credit card required.</p>
-          <Link to={ctaLink} className="btn btn-lg btn-primary mt-8">
-            {needsSetup ? 'Start setup' : 'Sign in'}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+      {/* Final CTA — full-width, student-first */}
+      <section className="relative overflow-hidden bg-ink-primary py-20 text-white sm:py-24">
+        <div className="absolute inset-0 bg-gradient-to-br from-lumi-600/30 via-transparent to-transparent" aria-hidden="true" />
+        <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+          <p className="text-xs font-bold uppercase tracking-wider text-lumi-200">Try it now</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl">
+            Feel what it's like to learn here.
+          </h2>
+          <p className="mx-auto mt-4 max-w-2xl text-base text-white/75 sm:text-lg">
+            Open a real student account and run a complete lesson — narration, Quick Checks, and all.
+            No setup, nothing saved.
+          </p>
+
+          <StudentPicker className="mt-10 mx-auto max-w-3xl" dark />
+
+          <p className="mt-8 text-sm text-white/60">
+            Want the teacher side instead?{' '}
+            <Link to={teacherLink} className="font-medium text-white underline-offset-4 hover:underline">
+              Sign in as a teacher
+            </Link>
+          </p>
         </div>
       </section>
 
       {/* Footer */}
       <footer className="bg-surface py-10 text-center text-sm text-ink-muted">
-        <p>Lumi — Adaptive learning platform for inclusive education</p>
-        <p className="mt-1 text-xs text-ink-subtle">Every lesson, adapted for every learner.</p>
+        <div className="mx-auto max-w-3xl px-4">
+          <p>Lumi — Adaptive learning platform for inclusive education</p>
+          <p className="mt-1 text-xs text-ink-subtle">Built for Safe AI Cup 2026 · Every lesson, adapted for every learner.</p>
+          <a
+            href="https://github.com/mhd12e/lumi"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-ink-primary"
+          >
+            <Github className="h-3.5 w-3.5" aria-hidden="true" />
+            github.com/mhd12e/lumi
+          </a>
+        </div>
       </footer>
     </div>
   );
 }
 
-/**
- * Banner shown above the hero in DEMO_MODE: lists the demo credentials and
- * provides one-click links to either portal. Hidden when VITE_DEMO_MODE != "true".
- */
-function DemoAccountsBanner() {
-  const enabled = (import.meta.env.VITE_DEMO_MODE ?? 'true') !== 'false';
-  if (!enabled) return null;
+// ─────────────────────────────────────────────────────────────────────────
+// Features grid data
+// ─────────────────────────────────────────────────────────────────────────
+const FEATURES: { Icon: typeof Volume2; title: string; body: string }[] = [
+  { Icon: Headphones,        title: 'Word-synced narration',        body: 'ElevenLabs MP3 + per-section alignment. Each word lights up as it\'s spoken.' },
+  { Icon: Volume2,           title: 'Per-sentence speakers',        body: 'Hover any line, click the speaker, and audio seeks to that exact word.' },
+  { Icon: MousePointerClick, title: 'Click-to-define',              body: 'Tap a glossary term to see a syllable-broken definition plus a Pexels image.' },
+  { Icon: ImageIcon,         title: 'AI-generated lesson images',   body: 'Diagrams and visuals are generated per lesson and tagged "AI-generated".' },
+  { Icon: Lightbulb,         title: 'Voice-narrated Quick Checks',  body: '3 tries per question. Wrong answers trigger progressive voice hints.' },
+  { Icon: CheckCircle2,      title: 'Try-indicator dots',           body: 'Each Quick Check shows three dots that fill green/red as you go.' },
+  { Icon: Layers,            title: 'Chunked sections (ADHD)',      body: 'Lessons split into 150–200 word parts with progress bar and Next/Prev.' },
+  { Icon: Timer,             title: 'Drag-anywhere Pomodoro',       body: 'Server-persisted across refresh. Snaps to any corner. ADHD-default on.' },
+  { Icon: Eye,               title: 'OpenDyslexic + cream theme',   body: 'Dyslexia-friendly font and low-contrast palette by default.' },
+  { Icon: Languages,         title: 'Multi-tag profiles',           body: 'A student can carry both dyslexia and ADHD; both adaptations apply.' },
+  { Icon: ShieldCheck,       title: 'Demo-mode lock',               body: 'Public demo is read-only. Mutations stay client-side so judges see all features without leaking state.' },
+  { Icon: ScrollText,        title: 'Audit log + activity',         body: 'Teachers see every prompt, regeneration, and student interaction in the audit panel.' },
+];
 
-  // Student portal lives on a separate origin. Production sets VITE_STUDENT_PORTAL_URL
-  // to a subdomain; dev falls back to localhost:5174 (the Vite dev server port).
-  const envUrl = (import.meta.env.VITE_STUDENT_PORTAL_URL ?? '').toString().trim();
-  const studentPortalUrl =
-    envUrl ||
-    (typeof window !== 'undefined'
-      ? `${window.location.protocol}//${window.location.hostname}:5174`
-      : 'http://localhost:5174');
+// ─────────────────────────────────────────────────────────────────────────
+// StudentPicker — three big cards, one click → student portal at right code
+// ─────────────────────────────────────────────────────────────────────────
+// Yousef leads because he carries both tags — judges hitting him land on
+// the full feature surface (dyslexia theme + ADHD chunking + Pomodoro
+// + voice-narrated Quick Checks). The single-profile students follow.
+const DEMO_STUDENTS: { code: string; name: string; tag: string; tags: ('DYSLEXIA' | 'ADHD')[] }[] = [
+  { code: 'ALNOOR-003', name: 'Yousef',   tag: 'Dyslexia + ADHD',   tags: ['DYSLEXIA', 'ADHD'] },
+  { code: 'ALNOOR-001', name: 'Mohamad',  tag: 'Dyslexia',          tags: ['DYSLEXIA'] },
+  { code: 'ALNOOR-002', name: 'Fatima',   tag: 'ADHD',              tags: ['ADHD'] },
+];
+
+function StudentPicker({ className, dark }: { className?: string; dark?: boolean }) {
+  const studentUrl = getStudentPortalUrl();
+  const tagColor = (t: 'DYSLEXIA' | 'ADHD') =>
+    t === 'DYSLEXIA' ? { bg: '#fef3c7', fg: '#b45309' } : { bg: '#dbeafe', fg: '#2563eb' };
 
   return (
-    <div className="border-b border-warning-500/30 bg-warning-50/60">
-      <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-4 md:flex-row md:items-stretch">
-          <div className="flex items-start gap-2 md:w-48 md:flex-col md:gap-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-500/15 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-warning-700">
-              <span className="h-1.5 w-1.5 rounded-full bg-warning-600" /> Demo
-            </span>
-            <h2 className="text-base font-semibold leading-tight text-warning-700">
-              Read-only demo. Try logging in:
-            </h2>
-          </div>
-
-          <div className="grid flex-1 gap-3 sm:grid-cols-2">
-            <Card padded className="bg-surface">
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Teacher portal</p>
-              <p className="mt-1 font-mono text-sm text-ink-primary">
-                <span className="text-ink-subtle">email </span>m.abdelrahim@alnooris.com
-              </p>
-              <p className="font-mono text-sm text-ink-primary">
-                <span className="text-ink-subtle">pass  </span>demo1234
-              </p>
-              <Link to="/app/login" className="btn btn-sm btn-primary mt-3">
-                Open teacher login
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </Card>
-
-            <Card padded className="bg-surface">
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Student portal</p>
-              <p className="mt-1 text-sm text-ink-secondary">Pick any student in the picker:</p>
-              <ul className="mt-1 space-y-0.5 text-xs text-ink-secondary">
-                <li><span className="font-mono text-ink-muted">ALNOOR-001</span> · Mohamad (dyslexia)</li>
-                <li><span className="font-mono text-ink-muted">ALNOOR-002</span> · Fatima (ADHD)</li>
-                <li><span className="font-mono text-ink-muted">ALNOOR-003</span> · Yousef (dyslexia + ADHD)</li>
-              </ul>
-              <p className="mt-1 text-xs text-ink-subtle">PIN 1234 for all</p>
-              <a href={studentPortalUrl} className="btn btn-sm btn-primary mt-3">
-                Open student portal
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-            </Card>
-          </div>
-        </div>
-
-        {/* Source-code CTA */}
-        <div className="mt-4 grid items-center gap-3 rounded-lg bg-ink-primary px-4 py-3 text-white sm:grid-cols-[1fr_auto]">
-          <div className="flex items-center gap-3">
-            <Github className="h-5 w-5 flex-none" aria-hidden="true" />
-            <div>
-              <p className="text-sm font-semibold leading-tight">Open source on GitHub</p>
-              <p className="mt-0.5 text-xs text-white/70">
-                Mutations are disabled in this demo. Clone the repo to run your own with real AI keys.
-              </p>
-            </div>
-          </div>
+    <div className={className}>
+      <p className={`mb-3 text-xs font-bold uppercase tracking-wider ${dark ? 'text-lumi-200' : 'text-ink-muted'}`}>
+        Pick a student
+      </p>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {DEMO_STUDENTS.map((s) => (
           <a
-            href="https://github.com/mhd12e/lumi"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-1.5 rounded-md bg-white px-3 py-1.5 text-sm font-semibold text-ink-primary hover:bg-white/90 transition-colors"
+            key={s.code}
+            href={`${studentUrl}/?code=${encodeURIComponent(s.code)}`}
+            className={[
+              'group flex flex-col items-start gap-3 rounded-xl border p-4 text-left transition-all',
+              dark
+                ? 'border-white/15 bg-white/5 hover:border-lumi-300 hover:bg-white/10'
+                : 'border-line bg-surface hover:border-lumi-300 hover:shadow-elevated',
+            ].join(' ')}
           >
-            <Github className="h-3.5 w-3.5" aria-hidden="true" />
-            View on GitHub
+            <div className="flex w-full items-center justify-between">
+              <span className={`font-mono text-xs ${dark ? 'text-white/60' : 'text-ink-subtle'}`}>{s.code}</span>
+              <ArrowRight className={`h-4 w-4 transition-transform group-hover:translate-x-0.5 ${dark ? 'text-lumi-200' : 'text-lumi-500'}`} aria-hidden="true" />
+            </div>
+            <div>
+              <p className={`text-base font-bold ${dark ? 'text-white' : 'text-ink-primary'}`}>{s.name}</p>
+              <div className="mt-1 flex flex-wrap gap-1">
+                {s.tags.map((t) => {
+                  const c = tagColor(t);
+                  return (
+                    <span key={t} className="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide" style={{ background: c.bg, color: c.fg }}>
+                      {t === 'DYSLEXIA' ? 'Dyslexia' : 'ADHD'}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+            <p className={`text-xs ${dark ? 'text-white/60' : 'text-ink-muted'}`}>
+              PIN <span className="font-mono">1234</span>
+            </p>
           </a>
-        </div>
+        ))}
       </div>
     </div>
   );

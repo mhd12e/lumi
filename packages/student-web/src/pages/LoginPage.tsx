@@ -17,10 +17,14 @@ interface DemoStudent {
   profiles: ProfileTag[];
 }
 
+// Yousef is featured first across every UI — he carries both tags, so a
+// judge logging in as him gets the full feature surface (OpenDyslexic font
+// + click-to-define, chunked sections + Pomodoro, voice-narrated Quick
+// Checks, the lot). Mohamad/Fatima follow as single-profile fallbacks.
 const DEMO_STUDENTS: DemoStudent[] = [
+  { code: 'ALNOOR-003', pin: '1234', firstName: 'Yousef',  lastName: 'Al Nuaimi',   grade: 'Grade 5A', profiles: ['DYSLEXIA', 'ADHD']   },
   { code: 'ALNOOR-001', pin: '1234', firstName: 'Mohamad', lastName: 'Al Hammadi', grade: 'Grade 5A', profiles: ['DYSLEXIA']           },
   { code: 'ALNOOR-002', pin: '1234', firstName: 'Fatima',  lastName: 'Al Marzooqi', grade: 'Grade 5A', profiles: ['ADHD']               },
-  { code: 'ALNOOR-003', pin: '1234', firstName: 'Yousef',  lastName: 'Al Nuaimi',   grade: 'Grade 5A', profiles: ['DYSLEXIA', 'ADHD']   },
 ];
 
 const PROFILE_BADGE: Record<ProfileTag, string> = {
