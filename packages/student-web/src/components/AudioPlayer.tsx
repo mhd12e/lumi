@@ -198,7 +198,7 @@ export function AudioPlayer({
 
   if (loadError) {
     return (
-      <div className="card flex items-center justify-center gap-2 px-4 py-3 text-sm text-ink-muted" role="status">
+      <div className="card flex items-center justify-center gap-2 px-4 py-3 text-[0.875em] text-ink-muted" role="status">
         <AlertCircle className="h-4 w-4" aria-hidden="true" />
         Audio unavailable
       </div>
@@ -207,7 +207,7 @@ export function AudioPlayer({
 
   if (loading) {
     return (
-      <div className="card flex items-center justify-center gap-2 px-4 py-3 text-sm text-ink-muted" role="status">
+      <div className="card flex items-center justify-center gap-2 px-4 py-3 text-[0.875em] text-ink-muted" role="status">
         <Spinner size="sm" />
         Loading audio…
       </div>
@@ -257,7 +257,7 @@ export function AudioPlayer({
             className="range-styled"
             aria-label="Audio progress"
           />
-          <div className="mt-1 flex justify-between text-xs font-medium text-ink-muted">
+          <div className="mt-1 flex justify-between text-[0.75em] font-medium text-ink-muted">
             <span>{fmt(currentTime)}</span>
             <span>{fmt(duration)}</span>
           </div>
@@ -271,13 +271,13 @@ export function AudioPlayer({
             prefs.set('playbackSpeed', next);
           }}
           aria-label={`Playback speed ${playbackSpeed}x`}
-          className="inline-flex h-9 min-w-[3rem] flex-none items-center justify-center rounded-md border border-line bg-surface px-2 text-sm font-bold text-ink-secondary hover:bg-surface-muted transition-colors"
+          className="inline-flex h-9 min-w-[3rem] flex-none items-center justify-center rounded-md border border-line bg-surface px-2 text-[0.875em] font-bold text-ink-secondary hover:bg-surface-muted transition-colors"
         >
           {playbackSpeed}×
         </button>
       </div>
 
-      <div className="mt-2 flex justify-between text-xs text-ink-subtle">
+      <div className="mt-2 flex justify-between text-[0.75em] text-ink-subtle">
         <span>{methodLabel}</span>
         {autoPlay && <span>Auto-play on</span>}
       </div>

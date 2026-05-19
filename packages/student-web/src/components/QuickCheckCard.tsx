@@ -602,13 +602,13 @@ export function QuickCheckCard({
       >
         <div className="flex items-center gap-2">
           <Lightbulb className="h-5 w-5 flex-none" style={{ color: accentColor }} aria-hidden="true" />
-          <span className="text-base font-bold" style={{ color: accentColor }}>
+          <span className="text-[1em] font-bold" style={{ color: accentColor }}>
             Quick Check
           </span>
         </div>
         {total > 1 && (
           <span
-            className="text-xs font-bold uppercase tracking-wider"
+            className="text-[0.75em] font-bold uppercase tracking-wider"
             style={{ color: accentColor }}
             aria-live="polite"
           >
@@ -619,7 +619,7 @@ export function QuickCheckCard({
       </header>
 
       <div className="px-5 py-5">
-        <p className="mb-4 text-base font-semibold text-ink-primary md:text-lg">
+        <p className="mb-4 text-[1em] font-semibold text-ink-primary md:text-[1.125em]">
           <WordClickPopover
             text={cp.question}
             profileType={profileType}
@@ -656,7 +656,7 @@ export function QuickCheckCard({
             }
             return <span key={i} className="inline-flex h-5 w-5 rounded-full border-2 border-line-strong bg-surface" />;
           })}
-          <span className="ml-2 text-xs font-semibold text-ink-muted">
+          <span className="ml-2 text-[0.75em] font-semibold text-ink-muted">
             {isLocked
               ? wasCorrect
                 ? 'Locked in.'
@@ -677,7 +677,7 @@ export function QuickCheckCard({
             const isBeingRead = optionReading === oi && !isLocked;
             const disabled = isLocked || wasTriedWrong;
 
-            let cls = 'w-full rounded-lg border-2 px-4 py-3 text-left text-base font-semibold transition-colors';
+            let cls = 'w-full rounded-lg border-2 px-4 py-3 text-left text-[1em] font-semibold transition-colors';
             let extra = '';
             let inlineStyle: React.CSSProperties | undefined;
             if (showAsCorrect) {
@@ -727,14 +727,14 @@ export function QuickCheckCard({
           >
             <Lightbulb className="mt-0.5 h-4 w-4 flex-none" style={{ color: accentColor }} aria-hidden="true" />
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold uppercase tracking-wider" style={{ color: accentColor }}>
+              <p className="text-[0.75em] font-bold uppercase tracking-wider" style={{ color: accentColor }}>
                 {hintList.length > 1
                   ? hintLevel === 0
                     ? 'Hint'
                     : `Bigger hint`
                   : 'Hint'}
               </p>
-              <p className="mt-0.5 text-sm leading-relaxed text-ink-secondary">{currentHintText}</p>
+              <p className="mt-0.5 text-[0.875em] leading-relaxed text-ink-secondary">{currentHintText}</p>
             </div>
             <button
               type="button"
@@ -749,19 +749,19 @@ export function QuickCheckCard({
 
         {/* Lockout reveal note (visual reinforcement of audio reveal) */}
         {isLocked && !wasCorrect && (
-          <p className="mt-4 rounded-lg bg-info-50 px-3 py-2 text-sm font-semibold text-info-700">
+          <p className="mt-4 rounded-lg bg-info-50 px-3 py-2 text-[0.875em] font-semibold text-info-700">
             The answer was: <span className="font-bold">{cp.answer}</span>
           </p>
         )}
 
         {/* Brief reaction tag */}
         {toast[active] === 'right' && (
-          <p className="mt-3 inline-flex items-center gap-1 rounded-full bg-success-50 px-3 py-1 text-sm font-bold text-success-700">
+          <p className="mt-3 inline-flex items-center gap-1 rounded-full bg-success-50 px-3 py-1 text-[0.875em] font-bold text-success-700">
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Nice!
           </p>
         )}
         {toast[active] === 'wrong' && (
-          <p className="mt-3 inline-flex items-center gap-1 rounded-full bg-danger-50 px-3 py-1 text-sm font-bold text-danger-700">
+          <p className="mt-3 inline-flex items-center gap-1 rounded-full bg-danger-50 px-3 py-1 text-[0.875em] font-bold text-danger-700">
             <XCircle className="h-4 w-4" aria-hidden="true" /> Try again
           </p>
         )}
