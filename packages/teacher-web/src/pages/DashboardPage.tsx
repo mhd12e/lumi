@@ -1,7 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { Users, BookOpen, GraduationCap, ArrowRight, Building2, UserPlus } from 'lucide-react';
 import { useAuthStore } from '../stores/auth.store';
 import { api } from '../lib/api';
+import { Card } from '../components/ui/Card';
+import { CenteredSpinner } from '../components/ui/Spinner';
+import { EmptyState } from '../components/ui/EmptyState';
 
 interface ClassSummary {
   id: string;
@@ -11,12 +15,32 @@ interface ClassSummary {
   _count: { students: number; lessons: number };
 }
 
+interface AdminStats {
+  totalTeachers: number;
+  totalStudents: number;
+  totalLessons: number;
+}
+
+function StatTile({ icon: Icon, label, value }: { icon: React.ComponentType<{ className?: string }>; label: string; value: number }) {
+  return (
+    <Card padded className="flex items-center gap-4">
+      <span className="inline-flex h-10 w-10 flex-none items-center justify-center rounded-lg bg-lumi-50 text-lumi-700" aria-hidden="true">
+        <Icon className="h-5 w-5" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-xs font-medium text-ink-muted">{label}</p>
+        <p className="mt-0.5 text-2xl font-semibold tabular-nums text-ink-primary">{value}</p>
+      </div>
+    </Card>
+  );
+}
+
 export function DashboardPage() {
   const { user } = useAuthStore();
   const isAdmin = user?.role === 'ADMIN';
   const [classes, setClasses] = useState<ClassSummary[]>([]);
   const [loading, setLoading] = useState(true);
-  const [adminStats, setAdminStats] = useState<{ totalTeachers: number; totalStudents: number; totalLessons: number } | null>(null);
+  const [adminStats, setAdminStats] = useState<AdminStats | null>(null);
 
   useEffect(() => {
     api.get('/classes').then(setClasses).catch(() => {}).finally(() => setLoading(false));
@@ -30,87 +54,71 @@ export function DashboardPage() {
 
   return (
     <div>
-      <h2 className="text-2xl font-semibold text-gray-900 mb-2">Dashboard</h2>
-      <p className="text-gray-500 mb-6">Welcome back, {user?.name}!</p>
+      <header className="mb-6">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink-primary">Dashboard</h1>
+        <p className="mt-1 text-sm text-ink-muted">Welcome back, {user?.name}.</p>
+      </header>
 
-      {/* Stats */}
-      <div className="grid grid-cols-3 gap-4 mb-8">
-        <div className="bg-white rounded-xl shadow-sm border p-5">
-          <p className="text-sm text-gray-500">Classes</p>
-          <p className="text-3xl font-bold text-gray-900 mt-1">{classes.length}</p>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border p-5">
-          <p className="text-sm text-gray-500">Students</p>
-          <p className="text-3xl font-bold text-gray-900 mt-1">{totalStudents}</p>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border p-5">
-          <p className="text-sm text-gray-500">Lessons</p>
-          <p className="text-3xl font-bold text-gray-900 mt-1">{totalLessons}</p>
-        </div>
+      <div className="mb-8 grid gap-3 sm:grid-cols-3">
+        <StatTile icon={GraduationCap} label="Classes" value={classes.length} />
+        <StatTile icon={Users} label="Students" value={totalStudents} />
+        <StatTile icon={BookOpen} label="Lessons" value={totalLessons} />
       </div>
 
-      {/* Admin Stats */}
       {isAdmin && adminStats && (
-        <div className="mb-8">
-          <h3 className="text-lg font-medium text-gray-900 mb-3">School Overview</h3>
-          <div className="grid grid-cols-3 gap-4 mb-4">
-            <div className="bg-white rounded-xl shadow-sm border p-5">
-              <p className="text-sm text-gray-500">Total Teachers</p>
-              <p className="text-3xl font-bold text-gray-900 mt-1">{adminStats.totalTeachers}</p>
-            </div>
-            <div className="bg-white rounded-xl shadow-sm border p-5">
-              <p className="text-sm text-gray-500">Total Students</p>
-              <p className="text-3xl font-bold text-gray-900 mt-1">{adminStats.totalStudents}</p>
-            </div>
-            <div className="bg-white rounded-xl shadow-sm border p-5">
-              <p className="text-sm text-gray-500">Total Lessons</p>
-              <p className="text-3xl font-bold text-gray-900 mt-1">{adminStats.totalLessons}</p>
-            </div>
+        <section className="mb-8" aria-labelledby="admin-overview">
+          <div className="mb-3 flex items-center gap-2">
+            <Building2 className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+            <h2 id="admin-overview" className="text-sm font-semibold text-ink-secondary">School overview</h2>
           </div>
-          <div className="flex gap-3">
-            <Link to="/app/admin/teachers" className="text-sm bg-lumi-50 text-lumi-700 px-4 py-2 rounded-xl hover:bg-lumi-100 transition font-medium">Manage Teachers</Link>
-            <Link to="/app/admin/students" className="text-sm bg-lumi-50 text-lumi-700 px-4 py-2 rounded-xl hover:bg-lumi-100 transition font-medium">Manage Students</Link>
+          <div className="mb-3 grid gap-3 sm:grid-cols-3">
+            <StatTile icon={UserPlus} label="Teachers" value={adminStats.totalTeachers} />
+            <StatTile icon={Users} label="Students" value={adminStats.totalStudents} />
+            <StatTile icon={BookOpen} label="Lessons" value={adminStats.totalLessons} />
           </div>
-        </div>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/app/admin/teachers" className="btn btn-sm btn-secondary">Manage teachers</Link>
+            <Link to="/app/admin/students" className="btn btn-sm btn-secondary">Manage students</Link>
+          </div>
+        </section>
       )}
 
-      {/* Recent Classes */}
-      {loading ? (
-        <div className="flex justify-center py-8">
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-lumi-500" role="status" aria-label="Loading" />
-        </div>
-      ) : classes.length === 0 ? (
-        <div className="bg-white rounded-xl shadow-sm border p-8 text-center text-gray-500">
-          <p className="text-lg">No classes yet</p>
-          <p className="mt-2">
-            <Link to="/app/classes" className="text-lumi-600 hover:underline">
-              Create your first class
-            </Link>{' '}
-            to get started.
-          </p>
-        </div>
-      ) : (
-        <div>
-          <h3 className="text-lg font-medium text-gray-900 mb-3">Your Classes</h3>
+      <section aria-labelledby="your-classes">
+        <h2 id="your-classes" className="mb-3 text-sm font-semibold text-ink-secondary">Your classes</h2>
+        {loading ? (
+          <CenteredSpinner />
+        ) : classes.length === 0 ? (
+          <EmptyState
+            icon={<GraduationCap className="h-5 w-5" />}
+            title="No classes yet"
+            description="Create your first class to get started."
+            action={<Link to="/app/classes" className="btn btn-sm btn-primary">New class</Link>}
+          />
+        ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {classes.map((cls) => (
               <Link
                 key={cls.id}
                 to={`/app/classes/${cls.id}`}
-                className="bg-white rounded-xl shadow-sm border p-5 hover:shadow-md transition block"
+                className="group rounded-lg border border-line bg-surface p-4 shadow-card transition-shadow hover:shadow-elevated"
               >
-                <p className="font-semibold text-gray-900">{cls.name}</p>
-                <p className="text-sm text-gray-500">
-                  Grade {cls.grade} &middot; {cls.subject}
-                </p>
-                <p className="text-xs text-gray-400 mt-2">
-                  {cls._count.students} students &middot; {cls._count.lessons} lessons
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-ink-primary">{cls.name}</p>
+                    <p className="mt-0.5 text-xs font-medium text-ink-muted">
+                      {cls.grade} · {cls.subject}
+                    </p>
+                  </div>
+                  <ArrowRight className="h-4 w-4 flex-none text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-lumi-600" aria-hidden="true" />
+                </div>
+                <p className="mt-3 text-xs text-ink-subtle">
+                  {cls._count.students} students · {cls._count.lessons} lessons
                 </p>
               </Link>
             ))}
           </div>
-        </div>
-      )}
+        )}
+      </section>
     </div>
   );
 }

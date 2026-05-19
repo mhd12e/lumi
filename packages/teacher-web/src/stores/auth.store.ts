@@ -1,6 +1,37 @@
 import { create } from 'zustand';
 import { api } from '../lib/api';
 
+/**
+ * Wipe every browser-side trace of the current session on logout: cookies,
+ * sessionStorage, and auth tokens. HttpOnly cookies can't be cleared from JS;
+ * the backend currently doesn't set any, so this covers our surface.
+ */
+function clearClientSession(): void {
+  if (typeof document !== 'undefined') {
+    const host = window.location.hostname;
+    const paths = ['/', window.location.pathname];
+    for (const raw of document.cookie.split(';')) {
+      const eq = raw.indexOf('=');
+      const name = (eq > -1 ? raw.substring(0, eq) : raw).trim();
+      if (!name) continue;
+      for (const path of paths) {
+        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=${path}`;
+        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=${path}; domain=${host}`;
+        if (!host.startsWith('.')) {
+          document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=${path}; domain=.${host}`;
+        }
+      }
+    }
+  }
+
+  try {
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
+  } catch {}
+
+  try { sessionStorage.clear(); } catch {}
+}
+
 interface User {
   id: string;
   email: string;
@@ -53,8 +84,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   logout: () => {
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
+    clearClientSession();
     api.setToken(null);
     set({ user: null, isAuthenticated: false, isLoading: false });
   },
@@ -80,8 +110,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       const user = await api.get('/auth/me');
       set({ user, isAuthenticated: true, isLoading: false });
     } catch {
-      localStorage.removeItem('accessToken');
-      localStorage.removeItem('refreshToken');
+      clearClientSession();
       api.setToken(null);
       set({ isLoading: false });
     }

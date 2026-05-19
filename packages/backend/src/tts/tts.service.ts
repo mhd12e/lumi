@@ -18,8 +18,11 @@ export class TtsService {
   ) {
     this.apiKey = process.env.ELEVENLABS_API_KEY || '';
     this.voiceId = process.env.ELEVENLABS_VOICE_ID || DEFAULT_VOICE_ID;
+    const demo = (process.env.DEMO_MODE ?? '').toLowerCase() === 'true';
     if (this.apiKey) {
       this.logger.log(`TTS initialized: ElevenLabs with voice ${this.voiceId}`);
+    } else if (demo) {
+      this.logger.warn('DEMO_MODE: ELEVENLABS_API_KEY not set; TTS calls will throw if invoked. Demo guard should prevent that.');
     } else {
       this.logger.warn('ELEVENLABS_API_KEY not set - TTS will fail');
     }
@@ -59,6 +62,11 @@ export class TtsService {
       });
     }
 
+    // Generate per-checkpoint hint + reveal audio for the interactive Quick
+    // Check experience. Patches storage keys directly into the content JSON
+    // so the frontend can request the audio via /me/lessons/:id/checkpoint-audio.
+    const patchedContent = await this.generateCheckpointFeedbackAudio(adaptationId, content);
+
     // Update adaptation with the new per-section alignment structure.
     // legacy audioUrl is set to the first section for backwards compatibility.
     await this.prisma.adaptation.update({
@@ -69,11 +77,246 @@ export class TtsService {
           method: 'elevenlabs_v2',
           sections: sectionResults,
         } as any,
+        adaptedContent: patchedContent as any,
       },
     });
 
-    this.logger.log(`TTS completed for ${adaptationId}: ${sectionResults.length} sections generated`);
+    this.logger.log(`TTS completed for ${adaptationId}: ${sectionResults.length} sections + checkpoint feedback`);
     return sectionResults;
+  }
+
+  /**
+   * Walk every checkpoint in the adaptation. For each one with a `hint`,
+   * synthesize a short hint clip and a short reveal clip ("The answer was X.
+   * Let's move on.") via ElevenLabs and embed the storage keys directly on
+   * the checkpoint JSON. The returned object is the same shape as input,
+   * just with `hintAudioUrl` / `revealAudioUrl` added per checkpoint.
+   *
+   * Failures are isolated per-checkpoint: a single dropped clip should never
+   * abort the whole adaptation, because the frontend gracefully falls back
+   * to browser TTS when these URLs are missing.
+   */
+  async generateCheckpointFeedbackAudio(adaptationId: string, content: any): Promise<any> {
+    if (!this.apiKey) return content;
+    const sections = content?.sections;
+    if (!Array.isArray(sections)) return content;
+
+    for (let i = 0; i < sections.length; i++) {
+      const checkpoints = sections[i]?.checkpoints;
+      if (!Array.isArray(checkpoints)) continue;
+      for (let j = 0; j < checkpoints.length; j++) {
+        const cp = checkpoints[j];
+        if (!cp || typeof cp !== 'object') continue;
+
+        // Question audio with word-level alignment so the client can highlight
+        // each word of the question + flash the option being read.
+        if (cp.question && typeof cp.question === 'string' && cp.question.trim() && !cp.questionAudioAlignment) {
+          try {
+            const result = await this.synthesizeQuestionClip(adaptationId, i, j, cp);
+            if (result) {
+              cp.questionAudioUrl = result.key;
+              cp.questionAudioAlignment = result.alignment;
+              cp.questionAudioStructure = result.structure;
+            }
+          } catch (err: any) {
+            this.logger.warn(`Question audio failed for ${adaptationId} s${i}/c${j}: ${err.message}`);
+          }
+        }
+
+        // Progressive hints — one audio clip per hint level. Level 0 is the
+        // subtle nudge shown after the first wrong answer; level 1 is the
+        // more obvious one shown after the second. The schema is `hints: []`
+        // but we keep a fallback to the legacy single `hint` string so older
+        // adaptations don't lose their audio when a regenerate runs.
+        const hintTexts: string[] = Array.isArray(cp.hints)
+          ? cp.hints.filter((h: any) => typeof h === 'string' && h.trim())
+          : cp.hint && typeof cp.hint === 'string' && cp.hint.trim()
+          ? [cp.hint.trim()]
+          : [];
+        if (hintTexts.length > 0) {
+          if (!Array.isArray(cp.hintAudioUrls)) cp.hintAudioUrls = [];
+          for (let h = 0; h < hintTexts.length; h++) {
+            if (cp.hintAudioUrls[h]) continue;
+            try {
+              cp.hintAudioUrls[h] = await this.synthesizeShortClip(
+                adaptationId,
+                `Here's a hint. ${hintTexts[h].trim()}`,
+                `checkpoint-${i}-${j}-hint-${h}`,
+              );
+            } catch (err: any) {
+              this.logger.warn(`Hint audio failed for ${adaptationId} s${i}/c${j}/h${h}: ${err.message}`);
+            }
+          }
+          if (!cp.hintAudioUrl && cp.hintAudioUrls[0]) cp.hintAudioUrl = cp.hintAudioUrls[0];
+        }
+
+        // Reveal audio — used on third-wrong lockout
+        if (cp.answer && typeof cp.answer === 'string' && cp.answer.trim() && !cp.revealAudioUrl) {
+          try {
+            cp.revealAudioUrl = await this.synthesizeShortClip(
+              adaptationId,
+              `The answer was: ${cp.answer.trim()}. Let's keep going.`,
+              `checkpoint-${i}-${j}-reveal`,
+            );
+          } catch (err: any) {
+            this.logger.warn(`Reveal audio failed for ${adaptationId} s${i}/c${j}: ${err.message}`);
+          }
+        }
+      }
+    }
+
+    return content;
+  }
+
+  /**
+   * Short, no-alignment ElevenLabs clip. Used for hints, lockout reveals,
+   * and the canned feedback bank pre-generation.
+   */
+  async synthesizeShortClip(adaptationId: string, text: string, label: string): Promise<string> {
+    const maxRetries = 3;
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        const response = await fetch(
+          `https://api.elevenlabs.io/v1/text-to-speech/${this.voiceId}`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'xi-api-key': this.apiKey,
+            },
+            body: JSON.stringify({
+              text,
+              model_id: 'eleven_multilingual_v2',
+              output_format: 'mp3_44100_128',
+              voice_settings: {
+                stability: 0.7,
+                similarity_boost: 0.75,
+                style: 0,
+                use_speaker_boost: true,
+              },
+            }),
+            signal: AbortSignal.timeout(60000),
+          },
+        );
+
+        if (!response.ok) {
+          const errBody = await response.text().catch(() => '');
+          throw new Error(`ElevenLabs ${response.status}: ${errBody.substring(0, 200)}`);
+        }
+
+        const audioBuffer = Buffer.from(await response.arrayBuffer());
+        const audioKey = `audio/${adaptationId}/${label}-${uuid()}.mp3`;
+        await this.storage.upload(audioKey, audioBuffer, 'audio/mpeg');
+        return audioKey;
+      } catch (err: any) {
+        if (attempt < maxRetries && (err.message?.includes('fetch failed') || err.message?.includes('500') || err.message?.includes('429'))) {
+          await new Promise((r) => setTimeout(r, attempt * 2000));
+        } else {
+          throw err;
+        }
+      }
+    }
+    throw new Error('Short TTS clip failed after retries');
+  }
+
+  /**
+   * Question audio with word-level timestamps. Strips trailing punctuation
+   * from the displayed question/options so the spoken text and the visual
+   * tokens line up 1:1 word-for-word. Returns the storage key plus
+   * `alignment` (word array) and `structure` (which word range is the
+   * question and which is each option) — both written onto the checkpoint
+   * JSON so the frontend can highlight as the audio plays.
+   */
+  async synthesizeQuestionClip(
+    adaptationId: string,
+    sectionIdx: number,
+    cpIdx: number,
+    cp: any,
+  ): Promise<{
+    key: string;
+    alignment: { word: string; start: number; end: number }[];
+    structure: {
+      question: { start: number; count: number };
+      options: { start: number; count: number }[];
+    };
+  } | null> {
+    if (!cp.question || typeof cp.question !== 'string') return null;
+    const opts = (Array.isArray(cp.options) ? cp.options : []).filter((o: any) => typeof o === 'string') as string[];
+    const stripTrail = (s: string) => s.trim().replace(/[.!?]+$/g, '');
+    const questionText = stripTrail(cp.question);
+    const optionTexts = opts.map(stripTrail);
+
+    const text =
+      `Quick check. ${questionText}.` +
+      (optionTexts.length > 0
+        ? ` Your options are: ${optionTexts.join('. ')}.`
+        : '');
+
+    // ─── Compute word ranges by tokenizing the same way ElevenLabs does. ──
+    // The wire format word-splits on whitespace, so we mirror that exactly.
+    const tokenize = (s: string) => s.split(/\s+/).filter((t) => t.length > 0);
+    const PREFIX_COUNT = tokenize('Quick check.').length;        // 2
+    const INTRO_COUNT = tokenize('Your options are:').length;    // 3
+    const questionTokens = tokenize(questionText);
+    const optionTokenCounts = optionTexts.map((o) => tokenize(o).length);
+
+    let cursor = PREFIX_COUNT;
+    const questionRange = { start: cursor, count: questionTokens.length };
+    cursor += questionTokens.length;
+    if (optionTexts.length > 0) cursor += INTRO_COUNT;
+    const optionRanges: { start: number; count: number }[] = [];
+    for (const cnt of optionTokenCounts) {
+      optionRanges.push({ start: cursor, count: cnt });
+      cursor += cnt;
+    }
+
+    const maxRetries = 3;
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        const response = await fetch(
+          `https://api.elevenlabs.io/v1/text-to-speech/${this.voiceId}/with-timestamps`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'xi-api-key': this.apiKey,
+            },
+            body: JSON.stringify({
+              text,
+              model_id: 'eleven_multilingual_v2',
+              output_format: 'mp3_44100_128',
+              voice_settings: {
+                stability: 0.7,
+                similarity_boost: 0.75,
+                style: 0,
+                use_speaker_boost: true,
+              },
+            }),
+            signal: AbortSignal.timeout(60000),
+          },
+        );
+
+        if (!response.ok) {
+          const errBody = await response.text().catch(() => '');
+          throw new Error(`ElevenLabs ${response.status}: ${errBody.substring(0, 200)}`);
+        }
+
+        const data = await response.json();
+        const audioBuffer = Buffer.from(data.audio_base64, 'base64');
+        const key = `audio/${adaptationId}/checkpoint-${sectionIdx}-${cpIdx}-question-${uuid()}.mp3`;
+        await this.storage.upload(key, audioBuffer, 'audio/mpeg');
+
+        const alignment = this.charAlignmentToWords(data.alignment);
+        return { key, alignment, structure: { question: questionRange, options: optionRanges } };
+      } catch (err: any) {
+        if (attempt < maxRetries && (err.message?.includes('fetch failed') || err.message?.includes('500') || err.message?.includes('429'))) {
+          await new Promise((r) => setTimeout(r, attempt * 2000));
+        } else {
+          throw err;
+        }
+      }
+    }
+    throw new Error('Question TTS clip failed after retries');
   }
 
   private async generateSingleAudio(adaptationId: string, text: string, sectionIdx: number) {

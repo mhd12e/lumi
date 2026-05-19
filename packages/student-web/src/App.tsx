@@ -8,6 +8,7 @@ import { LessonViewerPage } from './pages/LessonViewerPage';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { SkipLink } from './components/SkipLink';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { DemoLockModal } from './components/DemoLockModal';
 
 // Route-level code splitting
 const LoginPage = lazy(() => import('./pages/LoginPage').then(m => ({ default: m.LoginPage })));
@@ -29,13 +30,15 @@ const queryClient = new QueryClient({
 
 function PageFallback() {
   return (
-    <main className="max-w-3xl mx-auto px-4 py-6">
+    <main className="mx-auto max-w-3xl px-4 py-6">
       <div className="space-y-4 animate-pulse">
-        <div className="h-8 w-48 bg-gray-200 rounded" />
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {[1, 2, 3, 4].map(i => <div key={i} className="clay-sm p-4 h-24 bg-gray-100" />)}
+        <div className="h-8 w-48 rounded bg-line-subtle" />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-24 rounded-lg border border-line bg-surface" />
+          ))}
         </div>
-        <div className="clay p-5 h-32 bg-gray-100" />
+        <div className="h-32 rounded-lg border border-line bg-surface" />
       </div>
     </main>
   );
@@ -52,6 +55,7 @@ function App() {
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <SkipLink />
+        <DemoLockModal />
         <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <Suspense fallback={<PageFallback />}>
             <Routes>

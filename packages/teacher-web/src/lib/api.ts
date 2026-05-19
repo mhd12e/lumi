@@ -35,7 +35,11 @@ class ApiClient {
 
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
-      throw new ApiError(res.status, body.message || 'Request failed');
+      const message = body.message || 'Request failed';
+      if (res.status === 403 && typeof message === 'string' && message.includes('read-only demo')) {
+        window.dispatchEvent(new CustomEvent('lumi:demo-blocked'));
+      }
+      throw new ApiError(res.status, message);
     }
 
     return res.json();

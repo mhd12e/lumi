@@ -1,8 +1,38 @@
-import { Link } from 'react-router-dom';
 import { PrefetchLink } from '../components/PrefetchLink';
 import { useAuthStore } from '../stores/auth.store';
 import { useProgress, useClasses } from '../lib/queries';
 import { Flame, CheckCircle2, Clock, BookOpen, ArrowRight, Activity } from 'lucide-react';
+import { Card } from '../components/ui/Card';
+import { EmptyState } from '../components/ui/EmptyState';
+
+interface StatProps {
+  Icon: typeof Flame;
+  label: string;
+  value: number | undefined;
+  loading: boolean;
+  tone: 'lumi' | 'blue' | 'amber' | 'purple';
+}
+
+const TONE_BG: Record<StatProps['tone'], string> = {
+  lumi:   'bg-lumi-50    text-lumi-700',
+  blue:   'bg-info-50    text-info-700',
+  amber:  'bg-warning-50 text-warning-700',
+  purple: 'bg-info-50    text-info-700',
+};
+
+function StatCard({ Icon, label, value, loading, tone }: StatProps) {
+  return (
+    <Card padded className="flex flex-col items-center gap-2 text-center">
+      <span className={['inline-flex h-9 w-9 items-center justify-center rounded-full', TONE_BG[tone]].join(' ')} aria-hidden="true">
+        <Icon className="h-4 w-4" />
+      </span>
+      <p className="text-2xl font-bold tabular-nums text-ink-primary">
+        {loading ? '—' : value ?? 0}
+      </p>
+      <p className="text-xs font-semibold text-ink-muted">{label}</p>
+    </Card>
+  );
+}
 
 export function HomePage() {
   const { student } = useAuthStore();
@@ -10,157 +40,118 @@ export function HomePage() {
   const { data: classes = [], isLoading: loadingClasses } = useClasses();
 
   const hour = new Date().getHours();
-  const greeting =
-    hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
   return (
-      <main id="main-content" className="max-w-3xl mx-auto px-4 py-6">
-        {/* Hero */}
-        <div className="mb-8">
-          <p className="text-sm text-lumi-600 font-semibold mb-1">{greeting}</p>
-          <h2 className="text-3xl font-black text-gray-900 text-balance">
-            {student?.firstName}
-          </h2>
-        </div>
+    <main id="main" className="mx-auto max-w-3xl px-4 py-8">
+      {/* Hero */}
+      <div className="mb-8">
+        <p className="text-sm font-semibold text-lumi-600">{greeting}</p>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink-primary">{student?.firstName}</h1>
+      </div>
 
-        {/* Personal stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
-          <div className="clay-sm p-4 text-center">
-            <Flame size={24} className="mx-auto text-orange-500 mb-1" />
-            <p className="text-2xl font-black text-gray-900 tabular-nums">
-              {loadingProgress ? '--' : progress?.streak ?? 0}
-            </p>
-            <p className="text-xs text-gray-500 font-semibold">Streak</p>
-          </div>
-          <div className="clay-sm p-4 text-center">
-            <CheckCircle2 size={24} className="mx-auto text-lumi-500 mb-1" />
-            <p className="text-2xl font-black text-gray-900 tabular-nums">
-              {loadingProgress ? '--' : progress?.completed ?? 0}
-            </p>
-            <p className="text-xs text-gray-500 font-semibold">Completed</p>
-          </div>
-          <div className="clay-sm p-4 text-center">
-            <Clock size={24} className="mx-auto text-blue-500 mb-1" />
-            <p className="text-2xl font-black text-gray-900 tabular-nums">
-              {loadingProgress ? '--' : progress?.inProgress ?? 0}
-            </p>
-            <p className="text-xs text-gray-500 font-semibold">In Progress</p>
-          </div>
-          <div className="clay-sm p-4 text-center">
-            <BookOpen size={24} className="mx-auto text-purple-500 mb-1" />
-            <p className="text-2xl font-black text-gray-900 tabular-nums">
-              {loadingProgress ? '--' : progress?.totalLessons ?? 0}
-            </p>
-            <p className="text-xs text-gray-500 font-semibold">Total Lessons</p>
-          </div>
-        </div>
+      {/* Personal stats */}
+      <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <StatCard Icon={Flame}        label="Streak"        value={progress?.streak}        loading={loadingProgress} tone="amber"  />
+        <StatCard Icon={CheckCircle2} label="Completed"     value={progress?.completed}     loading={loadingProgress} tone="lumi"   />
+        <StatCard Icon={Clock}        label="In progress"   value={progress?.inProgress}    loading={loadingProgress} tone="blue"   />
+        <StatCard Icon={BookOpen}     label="Total lessons" value={progress?.totalLessons}  loading={loadingProgress} tone="purple" />
+      </div>
 
-        {/* My Classes */}
-        <div className="mb-8">
-          <h3 className="text-lg font-black text-gray-900 mb-4">My Classes</h3>
+      {/* My Classes */}
+      <section className="mb-10">
+        <h2 className="mb-4 text-lg font-bold text-ink-primary">My classes</h2>
 
-          {loadingClasses ? (
-            <div className="space-y-3">
-              {[1, 2].map((i) => (
-                <div key={i} className="clay p-5 animate-pulse">
-                  <div className="flex items-start justify-between mb-2">
-                    <div className="space-y-2 flex-1">
-                      <div className="h-5 w-32 rounded bg-gray-200" />
-                      <div className="h-3 w-24 rounded bg-gray-200" />
-                      <div className="h-3 w-20 rounded bg-gray-200" />
-                    </div>
-                    <div className="h-8 w-24 rounded-xl bg-gray-200" />
+        {loadingClasses ? (
+          <div className="space-y-3">
+            {[1, 2].map((i) => (
+              <Card key={i} padded className="animate-pulse">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1 space-y-2">
+                    <div className="h-5 w-32 rounded bg-line-subtle" />
+                    <div className="h-3 w-24 rounded bg-line-subtle" />
+                    <div className="h-3 w-20 rounded bg-line-subtle" />
                   </div>
-                  <div className="mt-3 space-y-1">
-                    <div className="h-3 w-20 rounded bg-gray-200" />
-                    <div className="h-2 w-full rounded-full bg-gray-200" />
-                  </div>
+                  <div className="h-9 w-28 rounded-md bg-line-subtle" />
                 </div>
-              ))}
-            </div>
-          ) : classes.length === 0 ? (
-            <div className="clay p-10 text-center">
-              <BookOpen size={48} className="mx-auto text-gray-300 mb-3" />
-              <p className="text-lg font-bold text-gray-900">
-                No classes assigned yet
-              </p>
-              <p className="text-sm text-gray-500 mt-1">
-                Your teacher will add you to a class soon.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {classes.map((cls) => {
-                const pct =
-                  cls.totalLessons > 0
-                    ? Math.round((cls.completedLessons / cls.totalLessons) * 100)
-                    : 0;
+                <div className="mt-3 h-2 w-full rounded-full bg-line-subtle" />
+              </Card>
+            ))}
+          </div>
+        ) : classes.length === 0 ? (
+          <EmptyState
+            icon={<BookOpen className="h-5 w-5" />}
+            title="No classes assigned yet"
+            description="Your teacher will add you to a class soon."
+          />
+        ) : (
+          <ul className="space-y-3">
+            {classes.map((cls) => {
+              const pct = cls.totalLessons > 0
+                ? Math.round((cls.completedLessons / cls.totalLessons) * 100)
+                : 0;
 
-                return (
-                  <div key={cls.classId} className="clay p-5">
-                    <div className="flex items-start justify-between mb-2">
-                      <div>
-                        <h4 className="font-bold text-gray-900">{cls.className}</h4>
-                        <p className="text-xs text-gray-500 font-medium mt-0.5">
-                          {cls.grade} &middot; {cls.subject}
-                        </p>
-                        <p className="text-xs text-gray-400 font-medium mt-0.5">
-                          {cls.teacherName}
-                        </p>
+              return (
+                <li key={cls.classId}>
+                  <Card padded>
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="min-w-0">
+                        <h3 className="font-bold text-ink-primary">{cls.className}</h3>
+                        <p className="mt-0.5 text-xs font-medium text-ink-muted">{cls.grade} · {cls.subject}</p>
+                        <p className="mt-0.5 text-xs text-ink-subtle">{cls.teacherName}</p>
                       </div>
                       <PrefetchLink
                         to={`/class/${cls.classId}`}
-                        className="clay-btn text-xs font-bold px-3 py-1.5 inline-flex items-center gap-1 text-lumi-700 bg-lumi-50 hover:bg-lumi-100"
+                        className="btn btn-sm btn-soft flex-none"
                       >
-                        Enter Class <ArrowRight size={12} />
+                        Open class
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </PrefetchLink>
                     </div>
-                    <div className="mt-3">
-                      <div className="flex justify-between text-xs text-gray-500 font-semibold mb-1">
-                        <span>
-                          {cls.completedLessons}/{cls.totalLessons} lessons
-                        </span>
+                    <div className="mt-4">
+                      <div className="mb-1 flex justify-between text-xs font-semibold text-ink-muted">
+                        <span>{cls.completedLessons}/{cls.totalLessons} lessons</span>
                         <span className="tabular-nums">{pct}%</span>
                       </div>
-                      <div
-                        className="w-full rounded-full h-2 overflow-hidden"
-                        style={{ background: '#e5e7eb', border: '1px solid #d1d5db' }}
-                      >
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-line-subtle">
                         <div
-                          className="h-full rounded-full bg-lumi-500 transition-all duration-700"
+                          className="h-full rounded-full bg-lumi-500 transition-all duration-500"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+                  </Card>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
 
-        {/* Recent Activity */}
-        {progress?.recentActivity && progress.recentActivity.length > 0 && (
-          <div className="mb-8">
-            <div className="flex items-center gap-2 mb-4">
-              <Activity size={18} className="text-gray-500" />
-              <h3 className="text-lg font-black text-gray-900">Recent Activity</h3>
-            </div>
-            <ul className="clay divide-y divide-gray-100" aria-label="Recent activity">
+      {/* Recent Activity */}
+      {progress?.recentActivity && progress.recentActivity.length > 0 && (
+        <section className="mb-10">
+          <div className="mb-4 flex items-center gap-2">
+            <Activity className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+            <h2 className="text-lg font-bold text-ink-primary">Recent activity</h2>
+          </div>
+          <Card>
+            <ul className="divide-y divide-line" aria-label="Recent activity">
               {progress.recentActivity.slice(0, 5).map((item) => (
-                <li key={item.id} className="px-5 py-3 flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-bold text-gray-900">{item.lessonTitle}</p>
-                    <p className="text-xs text-gray-500 font-medium mt-0.5">{item.event}</p>
+                <li key={item.id} className="flex items-center justify-between px-5 py-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-ink-primary">{item.lessonTitle}</p>
+                    <p className="mt-0.5 text-xs text-ink-muted">{item.event}</p>
                   </div>
-                  <time className="text-xs text-gray-400 font-medium tabular-nums shrink-0 ml-4">
+                  <time className="ml-4 flex-none text-xs tabular-nums text-ink-subtle">
                     {new Date(item.date).toLocaleDateString()}
                   </time>
                 </li>
               ))}
             </ul>
-          </div>
-        )}
-      </main>
+          </Card>
+        </section>
+      )}
+    </main>
   );
 }

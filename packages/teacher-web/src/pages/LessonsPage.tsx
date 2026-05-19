@@ -1,7 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, FilePlus, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, FilePlus, Trash2, BookOpen, X } from 'lucide-react';
 import { api } from '../lib/api';
+import { Button } from '../components/ui/Button';
+import { Input, Field } from '../components/ui/Input';
+import { Badge } from '../components/ui/Badge';
+import { Banner } from '../components/ui/Banner';
+import { CenteredSpinner } from '../components/ui/Spinner';
+import { EmptyState } from '../components/ui/EmptyState';
 
 interface Lesson {
   id: string;
@@ -12,11 +18,11 @@ interface Lesson {
   _count: { adaptations: number; items: number };
 }
 
-const STATUS_COLORS: Record<string, string> = {
-  DRAFT: 'bg-gray-100 text-gray-600',
-  ADAPTING: 'bg-purple-100 text-purple-700',
-  ADAPTED: 'bg-indigo-100 text-indigo-700',
-  DISTRIBUTED: 'bg-emerald-100 text-emerald-700',
+const STATUS_TONE: Record<string, 'neutral' | 'warning' | 'info' | 'success'> = {
+  DRAFT: 'neutral',
+  ADAPTING: 'warning',
+  ADAPTED: 'info',
+  DISTRIBUTED: 'success',
 };
 
 export function LessonsPage() {
@@ -70,125 +76,112 @@ export function LessonsPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="flex justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-lumi-500" role="status" aria-label="Loading" />
-      </div>
-    );
-  }
+  if (loading) return <CenteredSpinner />;
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link to={`/app/classes/${classId}`} className="inline-flex items-center gap-1 text-sm text-lumi-600 hover:underline">
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to Class
+          <Link to={`/app/classes/${classId}`} className="btn btn-sm btn-link px-0">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to class
           </Link>
-          <h2 className="text-2xl font-semibold text-gray-900 mt-1">Lessons</h2>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink-primary">Lessons</h1>
         </div>
-        <button
+        <Button
+          size="sm"
           onClick={() => setShowForm(!showForm)}
-          className="inline-flex items-center gap-1.5 bg-lumi-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-lumi-600 transition"
+          leadingIcon={showForm ? <X className="h-4 w-4" /> : <FilePlus className="h-4 w-4" />}
+          variant={showForm ? 'secondary' : 'primary'}
         >
-          <FilePlus className="h-4 w-4" aria-hidden="true" />
-          {showForm ? 'Cancel' : 'New Lesson'}
-        </button>
-      </div>
+          {showForm ? 'Cancel' : 'New lesson'}
+        </Button>
+      </header>
 
-      {error && <div className="bg-red-50 text-red-600 text-sm p-3 rounded-xl mb-4">{error}</div>}
+      {error && <Banner tone="danger" className="mb-4">{error}</Banner>}
 
       {showForm && (
-        <form onSubmit={handleCreate} className="bg-white rounded-xl shadow-sm border p-6 mb-6 space-y-4">
+        <form onSubmit={handleCreate} className="card-padded mb-6 space-y-4">
           <div>
-            <h3 className="font-semibold text-gray-900">New lesson</h3>
-            <p className="text-sm text-gray-500 mt-0.5">Just a title for now. You'll add files and text on the next page.</p>
+            <h2 className="text-md font-semibold text-ink-primary">New lesson</h2>
+            <p className="mt-0.5 text-sm text-ink-muted">Just a title for now. You'll add files and text on the next page.</p>
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
-            <input
+          <Field label="Title" htmlFor="lesson-title" required>
+            <Input
+              id="lesson-title"
               value={form.title}
               onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-              className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-lumi-500 outline-none"
-              placeholder="e.g. Photosynthesis"
+              placeholder="e.g. The Water Cycle"
               maxLength={200}
               required
               autoFocus
             />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Short description <span className="text-gray-400 font-normal">(optional)</span>
-            </label>
-            <input
+          </Field>
+          <Field label="Short description" htmlFor="lesson-description" help="Optional — one line for your reference">
+            <Input
+              id="lesson-description"
               value={form.description}
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-              className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-lumi-500 outline-none"
               placeholder="One line for your reference"
               maxLength={1000}
             />
+          </Field>
+          <div className="flex justify-end">
+            <Button type="submit" loading={creating} disabled={!form.title.trim()} trailingIcon={<ArrowRight className="h-4 w-4" />}>
+              Create &amp; add content
+            </Button>
           </div>
-          <button
-            type="submit"
-            disabled={creating || !form.title.trim()}
-            className="inline-flex items-center gap-1.5 bg-lumi-500 text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-lumi-600 disabled:opacity-50 transition"
-          >
-            {creating ? 'Creating...' : (
-              <>
-                Create &amp; add content
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </>
-            )}
-          </button>
         </form>
       )}
 
       {lessons.length === 0 ? (
-        <div className="bg-white rounded-xl shadow-sm border p-8 text-center text-gray-500">
-          <p className="text-lg">No lessons yet</p>
-          <p className="mt-1 text-sm">Create a lesson, then attach files (PDF, DOCX, images) or paste text.</p>
-        </div>
+        <EmptyState
+          icon={<BookOpen className="h-5 w-5" />}
+          title="No lessons yet"
+          description="Create a lesson, then attach files (PDF, DOCX, images) or paste text."
+          action={
+            <Button size="sm" onClick={() => setShowForm(true)} leadingIcon={<FilePlus className="h-4 w-4" />}>
+              New lesson
+            </Button>
+          }
+        />
       ) : (
-        <div className="space-y-3">
+        <ul className="space-y-3" aria-label="Lessons">
           {lessons.map((lesson) => {
             const itemCount = lesson._count?.items ?? 0;
             const adaptCount = lesson._count?.adaptations ?? 0;
             return (
-              <div key={lesson.id} className="bg-white rounded-xl shadow-sm border p-5 flex justify-between items-start hover:shadow-md transition">
-                <div className="flex-1 min-w-0 pr-4">
-                  <Link to={`/app/lessons/${lesson.id}`} className="text-lg font-medium text-gray-900 hover:text-lumi-600 transition">
+              <li
+                key={lesson.id}
+                className="flex items-start justify-between gap-4 rounded-lg border border-line bg-surface p-4 shadow-card transition-shadow hover:shadow-elevated"
+              >
+                <div className="min-w-0 flex-1">
+                  <Link to={`/app/lessons/${lesson.id}`} className="font-semibold text-ink-primary hover:text-lumi-700">
                     {lesson.title}
                   </Link>
                   {lesson.description && (
-                    <p className="text-sm text-gray-500 mt-0.5 truncate">{lesson.description}</p>
+                    <p className="mt-0.5 truncate text-sm text-ink-muted">{lesson.description}</p>
                   )}
-                  <div className="flex items-center gap-3 mt-2 text-xs">
-                    <span className={`px-2 py-0.5 rounded-full ${STATUS_COLORS[lesson.status] || 'bg-gray-100'}`}>
-                      {lesson.status}
-                    </span>
-                    <span className="text-gray-400">
-                      {itemCount} item{itemCount === 1 ? '' : 's'}
-                    </span>
-                    <span className="text-gray-400">
-                      {adaptCount} adaptation{adaptCount === 1 ? '' : 's'}
-                    </span>
-                    <span className="text-gray-400">
-                      {new Date(lesson.createdAt).toLocaleDateString()}
-                    </span>
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+                    <Badge tone={STATUS_TONE[lesson.status] || 'neutral'}>{lesson.status}</Badge>
+                    <span>{itemCount} item{itemCount === 1 ? '' : 's'}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{adaptCount} adaptation{adaptCount === 1 ? '' : 's'}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{new Date(lesson.createdAt).toLocaleDateString()}</span>
                   </div>
                 </div>
                 <button
                   onClick={() => handleDelete(lesson.id, lesson.title)}
-                  className="inline-flex items-center gap-1 text-gray-400 hover:text-red-500 text-xs"
+                  className="inline-flex items-center gap-1 rounded-md p-1.5 text-xs text-ink-subtle hover:bg-danger-50 hover:text-danger-600"
                   aria-label={`Delete ${lesson.title}`}
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   Delete
                 </button>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </div>
   );

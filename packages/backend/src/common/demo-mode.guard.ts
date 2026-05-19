@@ -18,10 +18,12 @@ export class DemoModeGuard implements CanActivate {
   /** [METHOD, regex matching the URL path (post-prefix, no /api)] */
   private readonly allowlist: Array<[string, RegExp]> = [
     ['POST', /^\/auth\/login\/?$/],
-    ['POST', /^\/auth\/login\/student\/?$/],
+    ['POST', /^\/auth\/student-login\/?$/],
     ['POST', /^\/auth\/refresh\/?$/],
-    ['POST', /^\/auth\/logout\/?$/],
-    ['POST', /^\/me\/lessons\/[^/]+\/events\/?$/],
+    // Pomodoro is ephemeral, in-memory state with a 15s TTL — no persisted
+    // demo data, just lets a study session survive a refresh.
+    ['PUT',    /^\/me\/pomodoro\/?$/],
+    ['DELETE', /^\/me\/pomodoro\/?$/],
   ];
 
   constructor() {

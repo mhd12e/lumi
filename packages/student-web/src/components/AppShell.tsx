@@ -1,8 +1,8 @@
 import { Outlet, useLocation } from 'react-router-dom';
-import { StudentNav } from './StudentNav';
-import { LoadingBar } from './LoadingBar';
 import { useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { StudentNav } from './StudentNav';
+import { LoadingBar } from './LoadingBar';
 import { api } from '../lib/api';
 
 export function AppShell() {
@@ -10,23 +10,16 @@ export function AppShell() {
   const isFirstRender = useRef(true);
   const queryClient = useQueryClient();
 
-  // Prefetch home page data on shell mount so "Back to Home" is always instant
+  // Prefetch home-page data so back-navigation feels instant.
   useEffect(() => {
     queryClient.prefetchQuery({ queryKey: ['progress'], queryFn: () => api.get('/me/progress') });
     queryClient.prefetchQuery({ queryKey: ['classes'], queryFn: () => api.get('/me/classes') });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    // Skip on initial mount
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
-
-    // Scroll to top on navigation
+    if (isFirstRender.current) { isFirstRender.current = false; return; }
     window.scrollTo(0, 0);
-
-    // Move focus to the main heading for screen readers
     requestAnimationFrame(() => {
       const heading = document.querySelector('main h1, main h2');
       if (heading instanceof HTMLElement) {
@@ -37,7 +30,7 @@ export function AppShell() {
   }, [pathname]);
 
   return (
-    <div className="min-h-dvh" style={{ background: '#FFFBF5', fontFamily: 'Nunito, sans-serif' }}>
+    <div className="min-h-dvh bg-surface-subtle">
       <LoadingBar />
       <StudentNav />
       <Outlet />

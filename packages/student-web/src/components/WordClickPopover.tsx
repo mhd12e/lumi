@@ -241,76 +241,50 @@ export function WordClickPopover({ text, glossary, profileType, accentColor, hig
           ref={popoverRef}
           role="dialog"
           aria-label="Word definition"
-          className="clay"
+          className="absolute z-popover w-[300px] max-w-[calc(100vw-32px)] rounded-xl border border-line bg-surface p-4 shadow-overlay"
           style={{
-            position: 'absolute',
-            zIndex: 20,
-            padding: '16px',
-            maxWidth: '300px',
             left: `${Math.max(20, Math.min(popoverPos.x, 280))}px`,
             top: `${popoverPos.y}px`,
             transform:
               popoverPos.placement === 'above'
                 ? 'translate(-50%, -100%)'
                 : 'translate(-50%, 0%)',
-            backgroundColor: '#fff',
-            color: '#1f2937',
+            color: '#1c1917',
           }}
           onClick={(e) => e.stopPropagation()}
           onMouseDown={(e) => e.stopPropagation()}
         >
           <button
+            type="button"
             onClick={() => setSelectedTerm(null)}
-            className="clay-btn"
-            style={{
-              position: 'absolute',
-              top: '8px',
-              right: '8px',
-              width: '26px',
-              height: '26px',
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              padding: 0,
-            }}
-            aria-label="Close"
+            aria-label="Close definition"
+            className="absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted hover:text-ink-primary transition-colors"
           >
-            <X size={14} />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
-            <BookOpen size={16} style={{ color: accentColor, flexShrink: 0 }} />
-            <p style={{ fontWeight: 800, fontSize: '18px', color: accentColor, margin: 0 }}>{selectedTerm}</p>
+          <div className="mb-2 flex items-center gap-2 pr-7">
+            <BookOpen className="h-4 w-4 flex-none" style={{ color: accentColor }} aria-hidden="true" />
+            <p className="m-0 text-base font-bold" style={{ color: accentColor }}>{selectedTerm}</p>
           </div>
 
           {imageLoading && (
-            <div
-              className="animate-pulse"
-              style={{
-                width: '100%',
-                height: '90px',
-                borderRadius: '8px',
-                backgroundColor: '#f3f4f6',
-                marginBottom: '8px',
-              }}
-            />
+            <div className="mb-2 h-24 w-full animate-pulse rounded-md bg-surface-muted" />
           )}
           {pexels?.image && !imageLoading && (
-            <div style={{ marginBottom: '8px' }}>
+            <div className="mb-2">
               <img
                 src={pexels.image}
                 alt={selectedTerm}
-                style={{ width: '100%', height: 'auto', borderRadius: '8px', display: 'block' }}
+                className="block w-full rounded-md"
               />
-              <p style={{ fontSize: '10px', color: '#9ca3af', margin: '4px 0 0 0', textAlign: 'right' }}>
+              <p className="mt-1 text-right text-[10px] text-ink-subtle">
                 Photo by{' '}
-                <a href={pexels.photographerUrl || '#'} target="_blank" rel="noopener noreferrer" style={{ color: '#9ca3af', textDecoration: 'underline' }}>
+                <a href={pexels.photographerUrl || '#'} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink-muted">
                   {pexels.photographer}
                 </a>
                 {' on '}
-                <a href="https://www.pexels.com" target="_blank" rel="noopener noreferrer" style={{ color: '#9ca3af', textDecoration: 'underline' }}>
+                <a href="https://www.pexels.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-ink-muted">
                   Pexels
                 </a>
               </p>
@@ -318,9 +292,9 @@ export function WordClickPopover({ text, glossary, profileType, accentColor, hig
           )}
 
           {glossaryMatch ? (
-            <p style={{ fontSize: '14px', color: '#374151', margin: 0, lineHeight: 1.5 }}>{glossaryMatch.definition}</p>
+            <p className="m-0 text-sm leading-relaxed text-ink-secondary">{glossaryMatch.definition}</p>
           ) : (
-            <p style={{ fontSize: '14px', fontStyle: 'italic', color: '#6b7280', margin: 0, lineHeight: 1.5 }}>
+            <p className="m-0 text-sm italic leading-relaxed text-ink-muted">
               Tap a dotted word for its definition
             </p>
           )}

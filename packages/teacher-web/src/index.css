@@ -2,29 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #FFFBF5;
-  --foreground: #3D2817;
-  --card: #FFFFFF;
-  --card-foreground: #3D2817;
-  --popover: #FFFFFF;
-  --popover-foreground: #3D2817;
-  --primary: #F97316;
-  --primary-foreground: #FFFFFF;
-  --secondary: #FFEDD5;
-  --secondary-foreground: #7C2D12;
-  --muted: #FFF7ED;
-  --muted-foreground: #78716C;
-  --accent: #FED7AA;
-  --accent-foreground: #7C2D12;
-  --destructive: #DC2626;
-  --destructive-foreground: #FFFFFF;
-  --border: #FED7AA;
-  --input: #FED7AA;
-  --ring: #F97316;
-  --radius: 0.75rem;
-}
-
+/* ─── Fonts ────────────────────────────────────────────────────────── */
 @font-face {
   font-family: 'OpenDyslexic';
   src: url('/fonts/OpenDyslexic-Regular.woff2') format('woff2'),
@@ -33,7 +11,6 @@
   font-style: normal;
   font-display: swap;
 }
-
 @font-face {
   font-family: 'OpenDyslexic';
   src: url('/fonts/OpenDyslexic-Bold.woff2') format('woff2'),
@@ -43,18 +20,129 @@
   font-display: swap;
 }
 
-body {
-  margin: 0;
-  font-family: Inter, system-ui, -apple-system, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* ─── Base ─────────────────────────────────────────────────────────── */
+@layer base {
+  html, body {
+    margin: 0;
+    height: 100%;
+  }
+  body {
+    font-family: theme('fontFamily.sans');
+    color: theme('colors.ink.primary');
+    background: theme('colors.surface.subtle');
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  /* Consistent focus ring across all interactive elements */
+  :focus-visible {
+    outline: none;
+    box-shadow: theme('boxShadow.focus');
+    border-radius: 6px;
+  }
+  /* Better default headings */
+  h1, h2, h3, h4 { letter-spacing: -0.015em; }
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
+/* ─── Components ───────────────────────────────────────────────────── */
+@layer components {
+  /* Button base + variants */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 font-medium rounded-lg
+           transition-colors transition-shadow disabled:opacity-50 disabled:pointer-events-none
+           whitespace-nowrap select-none;
+  }
+  .btn-sm  { @apply h-8  px-3 text-sm; }
+  .btn-md  { @apply h-9  px-4 text-sm; }
+  .btn-lg  { @apply h-11 px-5 text-base; }
+
+  .btn-primary   { @apply bg-lumi-500 text-white hover:bg-lumi-600 shadow-xs active:bg-lumi-700; }
+  .btn-secondary { @apply bg-surface text-ink-primary border border-line hover:bg-surface-muted; }
+  .btn-ghost     { @apply text-ink-secondary hover:bg-surface-muted; }
+  .btn-danger    { @apply bg-danger-600 text-white hover:bg-danger-700; }
+  .btn-link      { @apply text-lumi-600 hover:text-lumi-700 underline-offset-4 hover:underline; }
+
+  /* Card */
+  .card {
+    @apply bg-surface border border-line rounded-xl shadow-card;
+  }
+  .card-padded { @apply card p-6; }
+
+  /* Form controls */
+  .input,
+  .textarea,
+  .select {
+    @apply block w-full bg-surface text-ink-primary placeholder:text-ink-subtle
+           border border-line rounded-lg px-3 py-2 text-sm
+           focus:border-lumi-400 transition-colors disabled:bg-surface-muted disabled:cursor-not-allowed;
+  }
+  .input { @apply h-9; }
+  .select { @apply h-9; }
+  .textarea { @apply min-h-[88px] py-2; }
+
+  /* Field group */
+  .field-label {
+    @apply block text-sm font-medium text-ink-secondary mb-1.5;
+  }
+  .field-help {
+    @apply text-xs text-ink-muted mt-1.5;
+  }
+  .field-error {
+    @apply text-xs text-danger-600 mt-1.5;
+  }
+
+  /* Badge */
+  .badge {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border;
+  }
+  .badge-neutral { @apply bg-surface-muted text-ink-secondary border-line; }
+  .badge-brand   { @apply bg-lumi-50 text-lumi-700 border-lumi-200; }
+  .badge-success { @apply bg-success-50 text-success-700 border-success-500/30; }
+  .badge-warning { @apply bg-warning-50 text-warning-700 border-warning-500/30; }
+  .badge-danger  { @apply bg-danger-50 text-danger-700 border-danger-500/30; }
+  .badge-info    { @apply bg-info-50 text-info-700 border-info-500/30; }
+
+  /* Banner / inline alert */
+  .banner {
+    @apply flex items-start gap-3 rounded-lg border px-4 py-3 text-sm;
+  }
+  .banner-info    { @apply bg-info-50    border-info-500/30    text-info-700; }
+  .banner-success { @apply bg-success-50 border-success-500/30 text-success-700; }
+  .banner-warning { @apply bg-warning-50 border-warning-500/30 text-warning-700; }
+  .banner-danger  { @apply bg-danger-50  border-danger-500/30  text-danger-700; }
+
+  /* Visual separator between page sections */
+  .divider { @apply h-px bg-line w-full; }
+}
+
+/* ─── Animations ───────────────────────────────────────────────────── */
 @keyframes slide-in {
-  from { opacity: 0; transform: translateX(100%); }
-  to { opacity: 1; transform: translateX(0); }
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0);   }
 }
+.animate-slide-in { animation: slide-in 200ms cubic-bezier(0.4, 0, 0.2, 1); }
 
-.animate-slide-in {
-  animation: slide-in 0.3s ease-out;
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.animate-fade-in { animation: fade-in 150ms ease-out; }
+
+/* ─── Utilities ────────────────────────────────────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }

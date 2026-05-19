@@ -71,6 +71,7 @@ export default defineConfig({
     },
   },
   server: {
+    allowedHosts: ['student-lumi.mhd12.dev'],
     port: 5174,
     host: '0.0.0.0',
     proxy: (() => {

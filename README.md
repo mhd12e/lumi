@@ -41,34 +41,50 @@ Open the portals once everything is healthy (`docker compose ps`):
 
 ### Demo accounts
 
-The landing page and both login screens display these credentials and
-pre-fill the forms.
+The landing page pre-fills the teacher credentials, and the student login
+page shows a pick-a-student card so judges can sign in as any learner with
+one tap.
 
-| Portal  | Field      | Value                  |
-|---------|------------|------------------------|
-| Teacher | email      | `l.bukai@alnooris.com` |
-| Teacher | password   | `demo1234`             |
-| Student | code       | `ALNOOR-001`           |
-| Student | PIN        | `1234`                 |
+**Teacher (admin):**
 
-The student account belongs to **Mohamad Moneer** (dyslexia + ADHD profile)
-in the `8A Science` class. They have one fully personalised lesson - **CVC
-Words** - with eight AI-generated educational infographics and per-section
-ElevenLabs narration baked in.
+| Field    | Value                          |
+|----------|--------------------------------|
+| email    | `m.abdelrahim@alnooris.com`    |
+| password | `demo1234`                     |
+
+**Students (PIN is `1234` for all):**
+
+| Code         | Name                | Grade     | Profile          |
+|--------------|---------------------|-----------|------------------|
+| `ALNOOR-001` | Mohamad Al Hammadi  | Grade 5A  | DYSLEXIA         |
+| `ALNOOR-002` | Fatima Al Marzooqi  | Grade 5A  | ADHD             |
+| `ALNOOR-003` | Yousef Al Nuaimi    | Grade 5A  | DYSLEXIA + ADHD  |
+
+The school is **Al Noor International School** (code `ALNOOR`). Two classes
+are seeded — *Grade 5A — Science* and *Grade 5A — English* — and every
+student is enrolled in both. Two lessons are pre-adapted for each student:
+
+- **The Water Cycle: Nature's Endless Journey** (Science)
+- **The Falcon and the Desert: A Bedouin Folktale** (English)
+
+Every adaptation ships with AI-generated educational infographics
+(`gpt-image-2`, medium quality, 1536×1024 landscape) and per-section
+ElevenLabs narration with word-level timestamps.
 
 ### Demo mode = read-only
 
 The deployed demo runs with `DEMO_MODE=true`. A backend guard returns 403
 on every mutating request (POST / PATCH / DELETE / PUT) **except**:
 
-- `POST /api/auth/login` and `/login/student`
-- `POST /api/auth/refresh` and `/logout`
-- `POST /api/me/lessons/:id/events` (engagement events from the student
-  portal so judges can answer Quick Checks and mark complete)
+- `POST /api/auth/login` and `POST /api/auth/student-login`
+- `POST /api/auth/refresh`
+- `POST /api/me/lessons/:adaptationId/events` (engagement events from the
+  student portal so judges can answer Quick Checks and mark complete)
 
 Any attempt to create a lesson, register an account, upload a file,
-trigger an adaptation, etc. returns `403 Forbidden`. The seed data stays
-intact across restarts.
+trigger an adaptation, etc. returns `403 Forbidden`, and the frontend
+shows a friendly modal pointing at this repo so visitors can clone and
+try the real thing. Seed data is restored idempotently on every restart.
 
 ---
 
@@ -162,17 +178,24 @@ Teacher uploads files -> MinIO (raw, untouched)
 
 ## What's bundled in `seed-data/`
 
-- 1 school (`alnoor school`)
-- 1 teacher / admin account (Lana)
-- 1 class (`8A Science`)
-- 1 student (Mohamad Moneer · DYSLEXIA + ADHD profiles)
-- 1 lesson (`CVC Words`) with raw lesson files in MinIO
-- 1 fully-completed adaptation:
-  - Personalised text JSON
-  - 8 generated educational infographics (PNG)
-  - 8 per-section MP3 narrations w/ ElevenLabs alignment
-  - Snapshot of teacher notes + document IDs that informed it
-- Full audit trail of the LLM + image + TTS calls
+- 1 school (`Al Noor International School`, code `ALNOOR`)
+- 1 admin / teacher account (Mohamed Abdelrahim)
+- 2 classes (`Grade 5A — Science`, `Grade 5A — English`)
+- 3 students, all enrolled in both classes:
+  - Mohamad Al Hammadi · DYSLEXIA
+  - Fatima Al Marzooqi · ADHD
+  - Yousef Al Nuaimi · DYSLEXIA + ADHD
+- 2 lessons with markdown source items in the DB:
+  - *The Water Cycle: Nature's Endless Journey* (Science)
+  - *The Falcon and the Desert: A Bedouin Folktale* (English)
+- 6 fully-completed adaptations (3 students × 2 lessons), each with:
+  - Personalised text JSON (sections, glossary, checkpoints, vocab)
+  - AI-generated educational infographics (`gpt-image-2`, 1536×1024 medium)
+  - Per-section MP3 narrations with ElevenLabs word-level alignment
+  - Snapshot of teacher notes + document refs that informed it
+- Engagement events seeded against two adaptations so the analytics views
+  have real interaction data
+- Full audit trail of LLM + image + TTS calls
 
 ---
 

@@ -15,90 +15,25 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   render() {
-    if (this.state.hasError) {
-      return (
-        <div
-          style={{
-            minHeight: '100dvh',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: '#FFFBF5',
-            padding: '16px',
-            fontFamily: 'Nunito, sans-serif',
-          }}
-        >
-          <div
-            className="clay"
-            style={{
-              padding: '40px',
-              maxWidth: '420px',
-              textAlign: 'center',
-            }}
-          >
-            <div
-              className="clay-sm"
-              style={{
-                width: '56px',
-                height: '56px',
-                borderRadius: '50%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                margin: '0 auto 16px',
-                backgroundColor: '#fef3c7',
-              }}
-            >
-              <AlertTriangle size={28} style={{ color: '#d97706' }} />
-            </div>
-
-            <h2
-              style={{
-                fontSize: '22px',
-                fontWeight: 800,
-                color: '#1f2937',
-                marginBottom: '8px',
-                margin: '0 0 8px',
-              }}
-            >
-              Oops! Something went wrong
-            </h2>
-
-            <p
-              style={{
-                color: '#6b7280',
-                marginBottom: '24px',
-                fontSize: '15px',
-                lineHeight: 1.5,
-                margin: '0 0 24px',
-              }}
-            >
-              Don't worry, your progress is saved.
-            </p>
-
-            <button
-              onClick={() => window.location.reload()}
-              className="clay-btn clay-green"
-              style={{
-                color: '#fff',
-                padding: '12px 28px',
-                borderRadius: '14px',
-                fontSize: '17px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                fontFamily: 'Nunito, sans-serif',
-              }}
-            >
-              <RefreshCw size={18} />
-              Try Again
-            </button>
+    if (!this.state.hasError) return this.props.children;
+    return (
+      <div className="min-h-dvh flex items-center justify-center bg-surface-subtle p-4">
+        <div className="card-padded max-w-md w-full text-center">
+          <div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-warning-50 text-warning-600">
+            <AlertTriangle className="h-6 w-6" aria-hidden="true" />
           </div>
+          <h2 className="text-xl font-bold text-ink-primary">Oops! Something went wrong</h2>
+          <p className="mt-2 text-base text-ink-muted">Don't worry, your progress is saved.</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="btn btn-md btn-primary mt-5"
+          >
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            Try again
+          </button>
         </div>
-      );
-    }
-    return this.props.children;
+      </div>
+    );
   }
 }

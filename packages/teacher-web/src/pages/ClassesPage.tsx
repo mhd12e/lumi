@@ -1,6 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { Plus, Trash2, GraduationCap, ArrowRight, X } from 'lucide-react';
 import { api } from '../lib/api';
+import { Button } from '../components/ui/Button';
+import { Input, Field } from '../components/ui/Input';
+import { CenteredSpinner } from '../components/ui/Spinner';
+import { EmptyState } from '../components/ui/EmptyState';
+import { Banner } from '../components/ui/Banner';
 
 interface ClassItem {
   id: string;
@@ -60,114 +66,107 @@ export function ClassesPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="flex justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-lumi-500" role="status" aria-label="Loading" />
-      </div>
-    );
-  }
+  if (loading) return <CenteredSpinner />;
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-semibold text-gray-900">Classes</h2>
-        <button
+      <header className="mb-6 flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink-primary">Classes</h1>
+        <Button
+          variant={showCreate ? 'secondary' : 'primary'}
+          size="sm"
           onClick={() => setShowCreate(!showCreate)}
-          className="bg-lumi-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-lumi-600 transition"
+          leadingIcon={showCreate ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
         >
-          {showCreate ? 'Cancel' : '+ New Class'}
-        </button>
-      </div>
+          {showCreate ? 'Cancel' : 'New class'}
+        </Button>
+      </header>
 
-      {error && (
-        <div className="bg-red-50 text-red-600 text-sm p-3 rounded-xl mb-4">{error}</div>
-      )}
+      {error && <Banner tone="danger" className="mb-4">{error}</Banner>}
 
       {showCreate && (
-        <form onSubmit={handleCreate} className="bg-white rounded-xl shadow-sm border p-6 mb-6 space-y-4">
-          <h3 className="font-medium text-gray-900">Create New Class</h3>
-          <div className="grid grid-cols-3 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Class Name</label>
-              <input
-                type="text"
+        <form onSubmit={handleCreate} className="card-padded mb-6 space-y-4">
+          <h2 className="text-md font-semibold text-ink-primary">Create new class</h2>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label="Class name" htmlFor="class-name" required>
+              <Input
+                id="class-name"
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-lumi-500 outline-none"
-                placeholder="e.g. 8A Science"
+                placeholder="e.g. 5A Science"
                 required
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Grade</label>
-              <input
+            </Field>
+            <Field label="Grade" htmlFor="class-grade" required>
+              <Input
+                id="class-grade"
                 type="number"
                 min="1"
                 max="13"
                 value={form.grade}
                 onChange={(e) => setForm((f) => ({ ...f, grade: e.target.value }))}
-                className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-lumi-500 outline-none"
-                placeholder="e.g. 8"
+                placeholder="e.g. 5"
                 required
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
-              <input
-                type="text"
+            </Field>
+            <Field label="Subject" htmlFor="class-subject" required>
+              <Input
+                id="class-subject"
                 value={form.subject}
                 onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}
-                className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-lumi-500 outline-none"
                 placeholder="e.g. Science"
                 required
               />
-            </div>
+            </Field>
           </div>
-          <button
-            type="submit"
-            disabled={saving}
-            className="bg-lumi-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-lumi-600 disabled:opacity-50 transition"
-          >
-            {saving ? 'Creating...' : 'Create Class'}
-          </button>
+          <div className="flex justify-end">
+            <Button type="submit" loading={saving}>Create class</Button>
+          </div>
         </form>
       )}
 
       {classes.length === 0 ? (
-        <div className="bg-white rounded-xl shadow-sm border p-8 text-center text-gray-500">
-          <p className="text-lg">No classes yet</p>
-          <p className="mt-1 text-sm">Create your first class to get started.</p>
-        </div>
+        <EmptyState
+          icon={<GraduationCap className="h-5 w-5" />}
+          title="No classes yet"
+          description="Create your first class to get started."
+          action={<Button size="sm" onClick={() => setShowCreate(true)} leadingIcon={<Plus className="h-4 w-4" />}>New class</Button>}
+        />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {classes.map((cls) => (
-            <div key={cls.id} className="bg-white rounded-xl shadow-sm border p-5 hover:shadow-md transition">
-              <div className="flex justify-between items-start mb-3">
-                <div>
-                  <Link
-                    to={`/app/classes/${cls.id}`}
-                    className="text-lg font-semibold text-gray-900 hover:text-lumi-600 transition"
-                  >
+            <div key={cls.id} className="group relative rounded-lg border border-line bg-surface p-4 shadow-card transition-shadow hover:shadow-elevated">
+              <div className="flex items-start justify-between gap-2">
+                <Link to={`/app/classes/${cls.id}`} className="min-w-0 flex-1">
+                  <p className="truncate font-semibold text-ink-primary group-hover:text-lumi-700">
                     {cls.name}
-                  </Link>
-                  <p className="text-sm text-gray-500">
-                    Grade {cls.grade} &middot; {cls.subject}
                   </p>
-                </div>
+                  <p className="mt-0.5 text-xs font-medium text-ink-muted">
+                    Grade {cls.grade} · {cls.subject}
+                  </p>
+                </Link>
                 <button
+                  type="button"
                   onClick={() => handleDelete(cls.id, cls.name)}
-                  className="text-gray-400 hover:text-red-500 text-sm transition"
-                  title="Delete class"
+                  className="flex-none rounded-md p-1 text-ink-subtle transition hover:bg-danger-50 hover:text-danger-600"
+                  aria-label={`Delete class ${cls.name}`}
                 >
-                  Delete
+                  <Trash2 className="h-4 w-4" />
                 </button>
               </div>
-              <div className="flex gap-4 text-sm text-gray-500">
+              <div className="mt-3 flex items-center gap-3 text-xs text-ink-subtle">
                 <span>{cls._count.students} students</span>
+                <span aria-hidden="true">·</span>
                 <span>{cls._count.lessons} lessons</span>
               </div>
-              <p className="text-xs text-gray-400 mt-2">Teacher: {cls.teacher.name}</p>
+              <Link
+                to={`/app/classes/${cls.id}`}
+                className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-lumi-600 transition group-hover:text-lumi-700"
+              >
+                Open class
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </Link>
+              <p className="mt-3 text-xs text-ink-subtle">Teacher · {cls.teacher.name}</p>
             </div>
           ))}
         </div>

@@ -1,8 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { Search, Plus, Trash2, ChevronRight, X, FileText, Users } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuthStore } from '../stores/auth.store';
-import { Search, Plus, Trash2, ChevronRight, X, FileText } from 'lucide-react';
+import { Button } from '../components/ui/Button';
+import { Input, Field } from '../components/ui/Input';
+import { Badge } from '../components/ui/Badge';
+import { Banner } from '../components/ui/Banner';
+import { CenteredSpinner } from '../components/ui/Spinner';
+import { EmptyState } from '../components/ui/EmptyState';
 
 interface ClassEnrollment {
   studentId: string;
@@ -28,11 +34,10 @@ interface SchoolClass {
 }
 
 const PROFILE_TYPES = ['DYSLEXIA', 'ADHD'];
-const PROFILE_COLORS: Record<string, string> = {
-  DYSLEXIA: 'bg-amber-100 text-amber-700',
-  ADHD: 'bg-lumi-100 text-lumi-700',
+const PROFILE_TONE: Record<string, 'warning' | 'info' | 'neutral'> = {
+  DYSLEXIA: 'warning',
+  ADHD: 'info',
 };
-
 
 export function StudentsPage() {
   const { user } = useAuthStore();
@@ -142,9 +147,7 @@ export function StudentsPage() {
     }
   };
 
-
   const refreshSelectedStudent = (studentId: string) => {
-    // Refresh from latest data after loadStudents completes
     setStudents((prev) => {
       const updated = prev.find((s) => s.id === studentId);
       if (updated) setSelectedStudent(updated);
@@ -152,7 +155,6 @@ export function StudentsPage() {
     });
   };
 
-  // Re-sync selectedStudent when students array changes
   useEffect(() => {
     if (selectedStudent) {
       const updated = students.find((s) => s.id === selectedStudent.id);
@@ -170,75 +172,64 @@ export function StudentsPage() {
     );
   });
 
-  if (loading) {
-    return (
-      <div className="flex justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-lumi-500" role="status" aria-label="Loading" />
-      </div>
-    );
-  }
+  if (loading) return <CenteredSpinner />;
 
   return (
     <div>
-      {/* Header */}
-      <div className="flex justify-between items-center mb-6">
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-semibold text-gray-900">Students</h2>
-          <p className="text-sm text-gray-500">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-primary">Students</h1>
+          <p className="mt-1 text-sm text-ink-muted">
             {students.length} student{students.length !== 1 ? 's' : ''} in your school
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -transtone-y-1/2 size-4 text-gray-400" />
-            <input
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle" aria-hidden="true" />
+            <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Search students"
               placeholder="Search by name or code..."
-              className="pl-9 pr-3 py-2 border rounded-xl text-sm w-64 focus:ring-2 focus:ring-lumi-500 outline-none"
+              className="w-64 pl-9"
             />
           </div>
-          <button
+          <Button
+            size="sm"
             onClick={() => setShowAddForm(!showAddForm)}
-            className="flex items-center gap-1.5 bg-lumi-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-lumi-600 transition"
+            leadingIcon={showAddForm ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+            variant={showAddForm ? 'secondary' : 'primary'}
           >
-            <Plus className="size-4" />
-            {showAddForm ? 'Cancel' : 'Add Student'}
-          </button>
+            {showAddForm ? 'Cancel' : 'Add student'}
+          </Button>
         </div>
-      </div>
+      </header>
 
-      {error && (
-        <div className="bg-red-50 text-red-600 text-sm p-3 rounded-xl mb-4">{error}</div>
-      )}
+      {error && <Banner tone="danger" className="mb-4">{error}</Banner>}
 
-      {/* Add student form */}
       {showAddForm && (
-        <form onSubmit={handleAddStudent} className="bg-white rounded-xl shadow-sm border p-6 mb-6 space-y-4">
-          <h3 className="font-medium text-gray-900">Add Student</h3>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">First Name</label>
-              <input
+        <form onSubmit={handleAddStudent} className="card-padded mb-6 space-y-4">
+          <h2 className="text-md font-semibold text-ink-primary">Add student</h2>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label="First name" htmlFor="student-first" required>
+              <Input
+                id="student-first"
                 value={studentForm.firstName}
                 onChange={(e) => setStudentForm((f) => ({ ...f, firstName: e.target.value }))}
-                className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-lumi-500 outline-none"
                 required
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
-              <input
+            </Field>
+            <Field label="Last name" htmlFor="student-last" required>
+              <Input
+                id="student-last"
                 value={studentForm.lastName}
                 onChange={(e) => setStudentForm((f) => ({ ...f, lastName: e.target.value }))}
-                className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-lumi-500 outline-none"
                 required
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">PIN (4 digits)</label>
-              <input
+            </Field>
+            <Field label="PIN" htmlFor="student-pin" help="4 digits" required>
+              <Input
+                id="student-pin"
                 type="text"
                 inputMode="numeric"
                 value={studentForm.pin}
@@ -246,175 +237,162 @@ export function StudentsPage() {
                   const v = e.target.value.replace(/\D/g, '').slice(0, 4);
                   setStudentForm((f) => ({ ...f, pin: v }));
                 }}
-                className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-lumi-500 outline-none font-mono tracking-widest text-center"
+                className="text-center font-mono tracking-widest"
                 maxLength={4}
                 pattern="\d{4}"
                 placeholder="1234"
                 required
               />
-            </div>
+            </Field>
           </div>
-          <button
-            type="submit"
-            disabled={saving}
-            className="bg-lumi-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-lumi-600 disabled:opacity-50 transition"
-          >
-            {saving ? 'Adding...' : 'Add Student'}
-          </button>
+          <div className="flex justify-end">
+            <Button type="submit" loading={saving}>Add student</Button>
+          </div>
         </form>
       )}
 
-      {/* Content: table + detail panel */}
-      <div className="flex gap-6">
-        {/* Student table */}
-        <div className={`${selectedStudent ? 'w-2/3' : 'w-full'} transition-all`}>
+      <div className="flex flex-wrap gap-6">
+        <div className={`${selectedStudent ? 'flex-1 lg:basis-2/3' : 'w-full'} min-w-0 transition-all`}>
           {filtered.length === 0 ? (
-            <div className="bg-white rounded-xl shadow-sm border p-8 text-center text-gray-500">
-              {search ? 'No students match your search.' : 'No students yet. Click "Add Student" to create one.'}
-            </div>
+            <EmptyState
+              icon={<Users className="h-5 w-5" />}
+              title={search ? 'No matches' : 'No students yet'}
+              description={search ? 'Try a different search term.' : 'Click "Add student" to create one.'}
+            />
           ) : (
-            <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
-              <table className="w-full text-sm">
-                <thead className="bg-gray-50 border-b">
-                  <tr>
-                    <th scope="col" className="text-left px-4 py-3 font-medium text-gray-600">Name</th>
-                    <th scope="col" className="text-left px-4 py-3 font-medium text-gray-600">Code</th>
-                    <th scope="col" className="text-left px-4 py-3 font-medium text-gray-600">Classes</th>
-                    <th scope="col" className="text-left px-4 py-3 font-medium text-gray-600">Profiles</th>
-                    <th scope="col" className="text-right px-4 py-3 font-medium text-gray-600">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {filtered.map((s) => (
-                    <tr
-                      key={s.id}
-                      className={`hover:bg-gray-50 cursor-pointer transition ${
-                        selectedStudent?.id === s.id ? 'bg-lumi-50' : ''
-                      }`}
-                      onClick={() => setSelectedStudent(s)}
-                    >
-                      <td className="px-4 py-3 font-medium text-gray-900">
-                        <div className="flex items-center gap-2">
-                          {s.firstName} {s.lastName}
-                          <ChevronRight className="size-3.5 text-gray-400" />
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-gray-500 font-mono text-xs">{s.studentCode}</td>
-                      <td className="px-4 py-3">
-                        <div className="flex gap-1 flex-wrap">
-                          {s.classes.length > 0 ? (
-                            s.classes.map((c) => (
-                              <span
-                                key={c.classId}
-                                className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700"
-                              >
-                                {c.class.name}
-                              </span>
-                            ))
-                          ) : (
-                            <span className="text-xs text-gray-400">None</span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex gap-1 flex-wrap">
-                          {s.profiles.length > 0 ? (
-                            s.profiles.map((p) => (
-                              <span
-                                key={p.profile.type}
-                                className={`text-xs px-2 py-0.5 rounded-full ${PROFILE_COLORS[p.profile.type] || 'bg-gray-100 text-gray-600'}`}
-                              >
-                                {p.profile.type}
-                              </span>
-                            ))
-                          ) : (
-                            <span className="text-xs text-gray-400">None</span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-right space-x-3">
-                        {user?.role === 'ADMIN' && (
-                          <Link
-                            to={`/app/admin/activity/students/${s.id}`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="text-lumi-600 hover:underline text-xs"
-                          >
-                            Activity
-                          </Link>
-                        )}
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteStudent(s.id, `${s.firstName} ${s.lastName}`);
-                          }}
-                          className="text-gray-400 hover:text-red-500 text-xs inline-flex items-center gap-1"
-                        >
-                          <Trash2 className="size-3" />
-                          Delete
-                        </button>
-                      </td>
+            <div className="card overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="border-b border-line bg-surface-subtle">
+                    <tr>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink-muted">Name</th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink-muted">Code</th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink-muted">Classes</th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink-muted">Profiles</th>
+                      <th scope="col" className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-ink-muted">Actions</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {filtered.map((s) => (
+                      <tr
+                        key={s.id}
+                        className={`cursor-pointer transition hover:bg-surface-subtle ${selectedStudent?.id === s.id ? 'bg-lumi-50' : ''}`}
+                        onClick={() => setSelectedStudent(s)}
+                      >
+                        <td className="px-4 py-3 font-semibold text-ink-primary">
+                          <div className="flex items-center gap-2">
+                            {s.firstName} {s.lastName}
+                            <ChevronRight className="h-3.5 w-3.5 text-ink-subtle" aria-hidden="true" />
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 font-mono text-xs text-ink-muted">{s.studentCode}</td>
+                        <td className="px-4 py-3">
+                          <div className="flex flex-wrap gap-1">
+                            {s.classes.length > 0 ? (
+                              s.classes.map((c) => (
+                                <Badge key={c.classId} tone="neutral">{c.class.name}</Badge>
+                              ))
+                            ) : (
+                              <span className="text-xs text-ink-subtle">None</span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex flex-wrap gap-1">
+                            {s.profiles.length > 0 ? (
+                              s.profiles.map((p) => (
+                                <Badge key={p.profile.type} tone={PROFILE_TONE[p.profile.type] || 'neutral'}>
+                                  {p.profile.type}
+                                </Badge>
+                              ))
+                            ) : (
+                              <span className="text-xs text-ink-subtle">None</span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="inline-flex items-center gap-3">
+                            {user?.role === 'ADMIN' && (
+                              <Link
+                                to={`/app/admin/activity/students/${s.id}`}
+                                onClick={(e) => e.stopPropagation()}
+                                className="text-xs font-semibold text-lumi-600 hover:underline"
+                              >
+                                Activity
+                              </Link>
+                            )}
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteStudent(s.id, `${s.firstName} ${s.lastName}`);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-semibold text-ink-subtle hover:bg-danger-50 hover:text-danger-600"
+                              aria-label={`Delete ${s.firstName} ${s.lastName}`}
+                            >
+                              <Trash2 className="h-3 w-3" />
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>
 
-        {/* Detail panel */}
         {selectedStudent && (
-          <div className="w-1/3">
-            <div className="bg-white rounded-xl shadow-sm border p-5 sticky top-4 space-y-5">
-              <div className="flex justify-between items-start">
-                <div>
-                  <h3 className="font-semibold text-gray-900">
+          <aside className="w-full lg:w-80 lg:flex-none">
+            <div className="card-padded sticky top-4 space-y-5">
+              <div className="flex items-start justify-between">
+                <div className="min-w-0">
+                  <h2 className="truncate font-semibold text-ink-primary">
                     {selectedStudent.firstName} {selectedStudent.lastName}
-                  </h3>
-                  <p className="text-sm text-gray-500 font-mono">{selectedStudent.studentCode}</p>
+                  </h2>
+                  <p className="font-mono text-xs text-ink-muted">{selectedStudent.studentCode}</p>
                 </div>
                 <button
                   onClick={() => setSelectedStudent(null)}
                   aria-label="Close student details"
-                  className="text-gray-400 hover:text-gray-600"
+                  className="rounded-md p-1 text-ink-subtle hover:bg-surface-muted hover:text-ink-secondary"
                 >
-                  <X className="size-5" />
+                  <X className="h-5 w-5" />
                 </button>
               </div>
 
-              {/* Primary action: open student detail page (docs + notes) */}
               <Link
                 to={`/app/students/${selectedStudent.id}`}
-                className="flex items-center justify-between w-full px-4 py-3 rounded-xl bg-lumi-50 border border-lumi-200 text-lumi-700 hover:bg-lumi-100 hover:border-lumi-300 transition group"
+                className="group flex items-center justify-between rounded-lg border border-lumi-200 bg-lumi-50 px-4 py-3 text-lumi-700 transition hover:bg-lumi-100"
               >
                 <span className="inline-flex items-center gap-2 text-sm font-semibold">
-                  <FileText className="size-4" aria-hidden="true" />
+                  <FileText className="h-4 w-4" aria-hidden="true" />
                   Docs &amp; notes
                 </span>
-                <ChevronRight className="size-4 text-lumi-500 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+                <ChevronRight className="h-4 w-4 text-lumi-500 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
 
-              {/* L1 Language (locked to English) */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">L1 Language</label>
-                <p className="w-full px-3 py-2 border rounded-xl text-sm bg-gray-50 text-gray-600">English</p>
+                <p className="field-label">L1 language</p>
+                <p className="mt-0.5 rounded-md border border-line bg-surface-subtle px-3 py-2 text-sm text-ink-secondary">English</p>
               </div>
 
-              {/* Class assignments */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Classes</label>
+                <p className="field-label mb-2">Classes</p>
                 <div className="space-y-2">
                   {allClasses.map((cls) => {
                     const assigned = selectedStudent.classes.some((c) => c.classId === cls.id);
                     return (
                       <div
                         key={cls.id}
-                        className={`flex items-center justify-between px-3 py-2 rounded-xl border text-sm ${
-                          assigned ? 'border-lumi-200 bg-lumi-50' : 'border-gray-200'
+                        className={`flex items-center justify-between rounded-md border px-3 py-2 text-sm ${
+                          assigned ? 'border-lumi-200 bg-lumi-50' : 'border-line'
                         }`}
                       >
                         <div className="flex items-center gap-2">
-                          <span className={`size-2 rounded-full ${assigned ? 'bg-lumi-500' : 'bg-gray-300'}`} />
-                          <span className={assigned ? 'text-gray-900 font-medium' : 'text-gray-500'}>
+                          <span className={`h-2 w-2 rounded-full ${assigned ? 'bg-lumi-500' : 'bg-ink-subtle/40'}`} aria-hidden="true" />
+                          <span className={assigned ? 'font-semibold text-ink-primary' : 'text-ink-muted'}>
                             {cls.name}
                           </span>
                         </div>
@@ -424,9 +402,9 @@ export function StudentsPage() {
                               ? handleUnassignClass(selectedStudent.id, cls.id)
                               : handleAssignClass(selectedStudent.id, cls.id)
                           }
-                          className={`text-xs px-2 py-1 rounded ${
+                          className={`rounded-md px-2 py-0.5 text-xs font-semibold transition ${
                             assigned
-                              ? 'text-red-600 hover:bg-red-50'
+                              ? 'text-danger-600 hover:bg-danger-50'
                               : 'text-lumi-600 hover:bg-lumi-100'
                           }`}
                         >
@@ -436,27 +414,26 @@ export function StudentsPage() {
                     );
                   })}
                   {allClasses.length === 0 && (
-                    <p className="text-xs text-gray-400">No classes available.</p>
+                    <p className="text-xs text-ink-subtle">No classes available.</p>
                   )}
                 </div>
               </div>
 
-              {/* Learner Profiles */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Learner Profiles</label>
+                <p className="field-label mb-2">Learner profiles</p>
                 <div className="space-y-2">
                   {PROFILE_TYPES.map((type) => {
                     const assigned = selectedStudent.profiles.find((p) => p.profile.type === type);
                     return (
                       <div
                         key={type}
-                        className={`flex items-center justify-between px-3 py-2 rounded-xl border text-sm ${
-                          assigned ? 'border-lumi-200 bg-lumi-50' : 'border-gray-200'
+                        className={`flex items-center justify-between rounded-md border px-3 py-2 text-sm ${
+                          assigned ? 'border-lumi-200 bg-lumi-50' : 'border-line'
                         }`}
                       >
                         <div className="flex items-center gap-2">
-                          <span className={`size-2 rounded-full ${assigned ? 'bg-lumi-500' : 'bg-gray-300'}`} />
-                          <span className={assigned ? 'text-gray-900 font-medium' : 'text-gray-500'}>
+                          <span className={`h-2 w-2 rounded-full ${assigned ? 'bg-lumi-500' : 'bg-ink-subtle/40'}`} aria-hidden="true" />
+                          <span className={assigned ? 'font-semibold text-ink-primary' : 'text-ink-muted'}>
                             {type}
                           </span>
                         </div>
@@ -466,9 +443,9 @@ export function StudentsPage() {
                               ? handleRemoveProfile(selectedStudent.id, type)
                               : handleAssignProfile(selectedStudent.id, type)
                           }
-                          className={`text-xs px-2 py-1 rounded ${
+                          className={`rounded-md px-2 py-0.5 text-xs font-semibold transition ${
                             assigned
-                              ? 'text-red-600 hover:bg-red-50'
+                              ? 'text-danger-600 hover:bg-danger-50'
                               : 'text-lumi-600 hover:bg-lumi-100'
                           }`}
                         >
@@ -480,7 +457,7 @@ export function StudentsPage() {
                 </div>
               </div>
             </div>
-          </div>
+          </aside>
         )}
       </div>
     </div>

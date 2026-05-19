@@ -28,9 +28,14 @@ class ApiClient {
 
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
-      throw new Error(body.message || 'Request failed');
+      const message = body.message || 'Request failed';
+      if (res.status === 403 && typeof message === 'string' && message.includes('read-only demo')) {
+        window.dispatchEvent(new CustomEvent('lumi:demo-blocked'));
+      }
+      throw new Error(message);
     }
 
+    if (res.status === 204) return null;
     return res.json();
   }
 
@@ -68,6 +73,14 @@ class ApiClient {
 
   post(path: string, data?: unknown) {
     return this.fetch(path, { method: 'POST', body: JSON.stringify(data) });
+  }
+
+  put(path: string, data?: unknown) {
+    return this.fetch(path, { method: 'PUT', body: JSON.stringify(data) });
+  }
+
+  delete(path: string) {
+    return this.fetch(path, { method: 'DELETE' });
   }
 }
 

@@ -2,7 +2,6 @@ import { Link, useParams } from 'react-router-dom';
 import { PrefetchLink } from '../components/PrefetchLink';
 import { useAuthStore } from '../stores/auth.store';
 import { useClassLessons } from '../lib/queries';
-import { cn } from '../lib/cn';
 import {
   CheckCircle2,
   Clock,
@@ -13,16 +12,8 @@ import {
   BookOpen,
   Target,
 } from 'lucide-react';
-
-interface LessonItem {
-  id: string;
-  lessonTitle: string;
-  profileType: string;
-  status: 'new' | 'in_progress' | 'completed';
-  hasAudio: boolean;
-  feedbackGiven: boolean;
-  createdAt: string;
-}
+import { Card } from '../components/ui/Card';
+import { EmptyState } from '../components/ui/EmptyState';
 
 const PROFILE_LABELS: Record<string, string> = {
   DYSLEXIA: 'Dyslexia-friendly',
@@ -30,13 +21,13 @@ const PROFILE_LABELS: Record<string, string> = {
 };
 
 const PROFILE_ICON: Record<string, React.ReactNode> = {
-  DYSLEXIA: <BookOpen size={18} />,
-  ADHD: <Target size={18} />,
+  DYSLEXIA: <BookOpen className="h-4 w-4" />,
+  ADHD: <Target className="h-4 w-4" />,
 };
 
-const PROFILE_COLOR: Record<string, string> = {
-  DYSLEXIA: 'bg-amber-500',
-  ADHD: 'bg-blue-500',
+const PROFILE_TINT: Record<string, string> = {
+  DYSLEXIA: 'bg-warning-50 text-warning-700',
+  ADHD:     'bg-info-50    text-info-700',
 };
 
 const DEFAULT_LABEL = 'Personalized';
@@ -49,122 +40,107 @@ export function ClassLessonsPage() {
   const classInfo = student?.classes?.find((c) => c.classId === classId)?.class;
 
   return (
-      <main id="main-content" className="max-w-3xl mx-auto px-4 py-6">
-        {/* Header */}
-        <div className="mb-6">
-          <PrefetchLink
-            to="/"
-            className="clay-btn inline-flex items-center gap-1 text-sm font-bold text-lumi-700 bg-lumi-50 px-3 py-1.5 mb-3 hover:bg-lumi-100"
-          >
-            <ArrowLeft size={14} /> Back to Dashboard
-          </PrefetchLink>
-          <h2 className="text-3xl font-black text-gray-900">
-            {classInfo?.name ?? 'Class'}
-          </h2>
-          {classInfo && (
-            <p className="text-sm text-gray-500 font-medium mt-1">
-              {classInfo.grade} &middot; {classInfo.subject}
-            </p>
-          )}
+    <main id="main" className="mx-auto max-w-3xl px-4 py-8">
+      {/* Header */}
+      <div className="mb-6">
+        <PrefetchLink
+          to="/"
+          className="btn btn-sm btn-secondary mb-4"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          Back to dashboard
+        </PrefetchLink>
+        <h1 className="text-3xl font-bold tracking-tight text-ink-primary">
+          {classInfo?.name ?? 'Class'}
+        </h1>
+        {classInfo && (
+          <p className="mt-1 text-sm font-medium text-ink-muted">
+            {classInfo.grade} · {classInfo.subject}
+          </p>
+        )}
+      </div>
+
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="text-lg font-bold text-ink-primary">Lessons</h2>
+        <span className="badge badge-neutral">{lessons.length} total</span>
+      </div>
+
+      {loading ? (
+        <div className="space-y-3">
+          {[1, 2, 3].map((i) => (
+            <Card key={i} padded className="space-y-3 animate-pulse">
+              <div className="h-4 w-2/3 rounded bg-line-subtle" />
+              <div className="h-3 w-1/3 rounded bg-line-subtle" />
+            </Card>
+          ))}
         </div>
+      ) : lessons.length === 0 ? (
+        <EmptyState
+          icon={<BookOpen className="h-5 w-5" />}
+          title="No lessons yet"
+          description="Your teacher will share lessons with you soon."
+        />
+      ) : (
+        <ul className="space-y-3" aria-label="Lessons">
+          {lessons.map((lesson) => {
+            const tint = PROFILE_TINT[lesson.profileType] || 'bg-surface-muted text-ink-secondary';
+            const icon = PROFILE_ICON[lesson.profileType] || <BookOpen className="h-4 w-4" />;
+            const isDone = lesson.status === 'completed';
+            const isNew  = lesson.status === 'new';
 
-        {/* Lessons header */}
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="text-lg font-black text-gray-900">Lessons</h3>
-          <span className="text-xs font-bold text-gray-400 clay-sm px-2 py-1">
-            {lessons.length} total
-          </span>
-        </div>
-
-        {loading ? (
-          <div className="space-y-3 py-4">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="clay p-4 space-y-3">
-                <div className="h-4 w-2/3 rounded bg-gray-200 animate-pulse" />
-                <div className="h-3 w-1/3 rounded bg-gray-200 animate-pulse" />
-              </div>
-            ))}
-          </div>
-        ) : lessons.length === 0 ? (
-          <div className="clay p-10 text-center">
-            <BookOpen size={48} className="mx-auto text-gray-300 mb-3" />
-            <p className="text-lg font-bold text-gray-900">No lessons yet</p>
-            <p className="text-sm text-gray-500 mt-1">
-              Your teacher will share lessons with you soon!
-            </p>
-          </div>
-        ) : (
-          <ul className="space-y-3" aria-label="Lessons">
-            {lessons.map((lesson) => {
-              const color = PROFILE_COLOR[lesson.profileType] || 'bg-gray-500';
-              const icon = PROFILE_ICON[lesson.profileType] || <BookOpen size={18} />;
-              const isDone = lesson.status === 'completed';
-              const isNew = lesson.status === 'new';
-
-              return (
-                <li key={lesson.id} className="list-none">
-                  <Link
-                    to={`/lesson/${lesson.id}`}
-                    className="block clay clay-press overflow-hidden"
-                  >
-                    <div className="flex items-stretch">
-                      <div className={cn('w-1.5', color)} />
-                      <div className="flex-1 p-4">
-                        <div className="flex items-start justify-between">
-                          <div className="flex items-start gap-3">
-                            <div
-                              className={cn(
-                                'size-10 rounded-xl flex items-center justify-center text-white shrink-0',
-                                color,
-                              )}
-                              style={{ boxShadow: '3px 3px 0px rgba(0,0,0,0.15)' }}
-                            >
-                              {icon}
-                            </div>
-                            <div>
-                              <h4 className="font-bold text-gray-900">
-                                {lesson.lessonTitle}
-                              </h4>
-                              <p className="text-xs text-gray-500 font-medium mt-0.5">
-                                {PROFILE_LABELS[lesson.profileType] || DEFAULT_LABEL}
-                              </p>
-                            </div>
-                          </div>
-                          {isDone && (
-                            <span className="clay-sm text-xs font-bold px-2.5 py-1 text-lumi-700 bg-lumi-50 flex items-center gap-1">
-                              <CheckCircle2 size={12} /> Done
-                            </span>
-                          )}
-                          {lesson.status === 'in_progress' && (
-                            <span className="clay-sm text-xs font-bold px-2.5 py-1 text-amber-700 bg-amber-50 flex items-center gap-1">
-                              <Clock size={12} /> Active
-                            </span>
-                          )}
-                          {isNew && (
-                            <span className="clay-sm text-xs font-bold px-2.5 py-1 text-blue-700 bg-blue-50 flex items-center gap-1">
-                              <Sparkles size={12} /> New
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-3 mt-3">
-                          {lesson.hasAudio && (
-                            <span className="text-xs text-gray-400 flex items-center gap-1 font-medium">
-                              <Volume2 size={12} /> Audio
-                            </span>
-                          )}
-                          <span className="ml-auto text-xs font-bold text-lumi-500 flex items-center gap-1">
-                            {isDone ? 'Review' : isNew ? 'Start' : 'Continue'}{' '}
-                            <ArrowRight size={12} />
-                          </span>
+            return (
+              <li key={lesson.id}>
+                <Link
+                  to={`/lesson/${lesson.id}`}
+                  className="group block overflow-hidden rounded-xl border border-line bg-surface shadow-card transition-shadow hover:shadow-elevated"
+                >
+                  <div className="p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex flex-1 items-start gap-3">
+                        <span className={['flex h-9 w-9 flex-none items-center justify-center rounded-md', tint].join(' ')} aria-hidden="true">
+                          {icon}
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="font-bold text-ink-primary">{lesson.lessonTitle}</h3>
+                          <p className="mt-0.5 text-xs font-medium text-ink-muted">
+                            {PROFILE_LABELS[lesson.profileType] || DEFAULT_LABEL}
+                          </p>
                         </div>
                       </div>
+                      {isDone && (
+                        <span className="badge badge-success">
+                          <CheckCircle2 className="h-3 w-3" aria-hidden="true" /> Done
+                        </span>
+                      )}
+                      {lesson.status === 'in_progress' && (
+                        <span className="badge badge-warning">
+                          <Clock className="h-3 w-3" aria-hidden="true" /> Active
+                        </span>
+                      )}
+                      {isNew && (
+                        <span className="badge badge-info">
+                          <Sparkles className="h-3 w-3" aria-hidden="true" /> New
+                        </span>
+                      )}
                     </div>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </main>
+                    <div className="mt-3 flex items-center gap-3">
+                      {lesson.hasAudio && (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted">
+                          <Volume2 className="h-3 w-3" aria-hidden="true" /> Audio
+                        </span>
+                      )}
+                      <span className="ml-auto inline-flex items-center gap-1 text-sm font-bold text-lumi-600 group-hover:text-lumi-700">
+                        {isDone ? 'Review' : isNew ? 'Start' : 'Continue'}
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </main>
   );
 }

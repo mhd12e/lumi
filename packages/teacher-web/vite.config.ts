@@ -15,6 +15,7 @@ export default defineConfig({
     },
   },
   server: {
+    allowedHosts: ['lumi.mhd12.dev'],
     port: 5173,
     host: '0.0.0.0',
     proxy: {

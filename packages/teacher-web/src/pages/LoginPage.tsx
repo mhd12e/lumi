@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/auth.store';
+import { Button } from '../components/ui/Button';
+import { Input, Field } from '../components/ui/Input';
+import { Banner } from '../components/ui/Banner';
 
 const DEMO_MODE = (import.meta.env.VITE_DEMO_MODE ?? 'true') !== 'false';
-const DEMO_EMAIL = 'l.bukai@alnooris.com';
+const DEMO_EMAIL = 'm.abdelrahim@alnooris.com';
 const DEMO_PASSWORD = 'demo1234';
 
 export function LoginPage() {
@@ -35,65 +38,54 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-lumi-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl shadow-lg p-8 w-full max-w-md">
-        <div className="text-center mb-6">
-          <img src="/logo.png" alt="Lumi" className="h-12 w-12 rounded-xl mx-auto mb-3" />
-          <h1 className="text-3xl font-bold text-lumi-700">Lumi</h1>
-          <p className="text-gray-500 mt-1">Teacher Portal</p>
+    <div className="min-h-dvh flex items-center justify-center p-4 bg-surface-subtle">
+      <div className="w-full max-w-sm space-y-6">
+        <div className="text-center">
+          <img src="/logo.png" alt="" className="h-10 w-10 rounded-md mx-auto" />
+          <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink-primary">Sign in to Lumi</h1>
+          <p className="mt-1 text-sm text-ink-muted">Teacher portal</p>
         </div>
 
         {DEMO_MODE && (
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-5 text-sm">
-            <p className="font-semibold text-amber-900 mb-0.5">Demo account is pre-filled</p>
-            <p className="text-amber-800/90 font-mono text-xs">
-              {DEMO_EMAIL} / {DEMO_PASSWORD}
-            </p>
-            <p className="text-amber-800/80 text-xs mt-1">Read-only - no new lessons or accounts can be created.</p>
-          </div>
+          <Banner tone="warning" title="Demo account pre-filled">
+            <p className="font-mono text-xs">{DEMO_EMAIL} · {DEMO_PASSWORD}</p>
+            <p className="mt-1">Read-only — creating, editing, and deleting are disabled.</p>
+          </Banner>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-            <input
+        <form onSubmit={handleSubmit} className="card-padded space-y-4">
+          <Field label="Email" htmlFor="email">
+            <Input
+              id="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-lumi-500 focus:border-lumi-500 outline-none"
               placeholder="teacher@school.edu"
               required
             />
-          </div>
+          </Field>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-            <input
+          <Field label="Password" htmlFor="password">
+            <Input
+              id="password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-lumi-500 focus:border-lumi-500 outline-none"
-              placeholder="Enter your password"
+              placeholder="••••••••"
               required
             />
-          </div>
+          </Field>
 
-          {error && (
-            <div className="bg-red-50 text-red-600 text-sm p-3 rounded-xl">{error}</div>
-          )}
+          {error ? <p role="alert" className="text-sm text-danger-600">{error}</p> : null}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-lumi-500 text-white py-2.5 rounded-xl font-medium hover:bg-lumi-600 disabled:opacity-50 disabled:cursor-not-allowed transition"
-          >
-            {loading ? 'Signing in...' : 'Sign In'}
-          </button>
+          <Button type="submit" loading={loading} fullWidth size="lg">
+            Sign in
+          </Button>
         </form>
 
-        <p className="text-center text-sm text-gray-400 mt-6">Contact your administrator for access</p>
+        <p className="text-center text-xs text-ink-muted">Contact your administrator for access.</p>
       </div>
     </div>
   );

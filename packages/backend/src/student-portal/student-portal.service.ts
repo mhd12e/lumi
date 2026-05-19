@@ -155,6 +155,41 @@ export class StudentPortalService {
     return adaptation.audioUrl;
   }
 
+  /**
+   * Resolve the MinIO key for a checkpoint's hint or reveal audio.
+   * URLs are stored inline on the checkpoint inside `adaptedContent`.
+   */
+  async getCheckpointAudioKey(
+    adaptationId: string,
+    sectionIdx: number,
+    cpIdx: number,
+    kind: 'hint' | 'reveal' | 'question',
+    level: number = 0,
+  ): Promise<string | null> {
+    const adaptation = await this.prisma.adaptation.findUnique({
+      where: { id: adaptationId },
+    });
+    if (!adaptation) return null;
+    const content: any = adaptation.adaptedContent;
+    const cp = content?.sections?.[sectionIdx]?.checkpoints?.[cpIdx];
+    if (!cp) return null;
+    let url: any;
+    if (kind === 'reveal') {
+      url = cp.revealAudioUrl;
+    } else if (kind === 'question') {
+      url = cp.questionAudioUrl;
+    } else {
+      // hint — prefer the per-level array; fall back to the legacy single URL
+      // for older adaptations that only have one hint.
+      const arr = Array.isArray(cp.hintAudioUrls) ? cp.hintAudioUrls : null;
+      const safeLevel = Number.isFinite(level) && level >= 0 ? level : 0;
+      url =
+        (arr && (arr[safeLevel] || arr[arr.length - 1])) ||
+        cp.hintAudioUrl;
+    }
+    return typeof url === 'string' && url.length > 0 ? url : null;
+  }
+
   async logEvent(
     adaptationId: string,
     studentId: string,
@@ -369,4 +404,52 @@ export class StudentPortalService {
       return { image: null, photographer: null, photographerUrl: null };
     }
   }
+
+  // ─── Pomodoro session state ──────────────────────────────────────────
+  //
+  // Stored in Redis with a 15-second TTL. Every heartbeat from the client
+  // refreshes the TTL. If the tab is closed, hidden, or the student walks
+  // away, the key expires and the timer effectively stops — so the next
+  // refresh returns no active session. This keeps the timer surviving a
+  // genuine reload without bookkeeping a "stop" call on every nav.
+
+  private pomodoroKey(studentId: string) {
+    return `pomodoro:${studentId}`;
+  }
+
+  async getPomodoro(studentId: string): Promise<PomodoroState | null> {
+    const raw = await this.redis.getClient().get(this.pomodoroKey(studentId));
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw) as PomodoroState;
+    } catch {
+      return null;
+    }
+  }
+
+  async upsertPomodoro(studentId: string, state: PomodoroState): Promise<PomodoroState> {
+    const payload: PomodoroState = {
+      isFocus: state.isFocus,
+      endsAt: state.endsAt,
+      isActive: state.isActive,
+      focusMinutes: state.focusMinutes,
+      breakMinutes: state.breakMinutes,
+    };
+    await this.redis
+      .getClient()
+      .set(this.pomodoroKey(studentId), JSON.stringify(payload), 'EX', 15);
+    return payload;
+  }
+
+  async deletePomodoro(studentId: string): Promise<void> {
+    await this.redis.getClient().del(this.pomodoroKey(studentId));
+  }
+}
+
+export interface PomodoroState {
+  isFocus: boolean;
+  endsAt: string;
+  isActive: boolean;
+  focusMinutes: number;
+  breakMinutes: number;
 }

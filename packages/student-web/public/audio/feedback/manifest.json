@@ -1,0 +1,52 @@
+{
+  "correct": [
+    {
+      "filename": "correct-1.mp3",
+      "phrase": "Good job!"
+    },
+    {
+      "filename": "correct-2.mp3",
+      "phrase": "Nice work!"
+    },
+    {
+      "filename": "correct-3.mp3",
+      "phrase": "Excellent!"
+    },
+    {
+      "filename": "correct-4.mp3",
+      "phrase": "You got it!"
+    },
+    {
+      "filename": "correct-5.mp3",
+      "phrase": "That's right — well done!"
+    },
+    {
+      "filename": "correct-6.mp3",
+      "phrase": "Way to go!"
+    }
+  ],
+  "wrong": [
+    {
+      "filename": "wrong-1.mp3",
+      "phrase": "Not quite. Let's try again."
+    },
+    {
+      "filename": "wrong-2.mp3",
+      "phrase": "Hmm, that's not it. Give it another go."
+    },
+    {
+      "filename": "wrong-3.mp3",
+      "phrase": "Almost — try once more."
+    },
+    {
+      "filename": "wrong-4.mp3",
+      "phrase": "Close, but not quite. Try again."
+    }
+  ],
+  "lastTry": [
+    {
+      "filename": "last-try-1.mp3",
+      "phrase": "One more try!"
+    }
+  ]
+}

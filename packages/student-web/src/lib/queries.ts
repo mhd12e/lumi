@@ -92,13 +92,20 @@ export function useLesson(adaptationId: string | undefined) {
   });
 }
 
+const DEMO_MODE = (import.meta.env.VITE_DEMO_MODE ?? 'true') !== 'false';
+
 export function useLessonEvent(adaptationId: string | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: { eventType: string; payload: Record<string, unknown> }) =>
-      api.post(`/me/lessons/${adaptationId}/event`, data),
+    // In demo mode, engagement events stay client-side. We resolve immediately
+    // so the UI can still react (mark answered, mark complete, show feedback
+    // confirmation) without writing anything to the server.
+    mutationFn: async (data: { eventType: string; payload: Record<string, unknown> }) => {
+      if (DEMO_MODE) return { skipped: true };
+      return api.post(`/me/lessons/${adaptationId}/event`, data);
+    },
     onSettled: () => {
-      // Refresh progress + class data after any event
+      if (DEMO_MODE) return;
       queryClient.invalidateQueries({ queryKey: ['progress'] });
       queryClient.invalidateQueries({ queryKey: ['classes'] });
       queryClient.invalidateQueries({ queryKey: ['lessons'] });

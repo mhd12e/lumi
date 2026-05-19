@@ -1,7 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuthStore } from '../stores/auth.store';
-import { BookOpen, Focus, CheckCircle2, Github, Star } from 'lucide-react';
+import {
+  BookOpen, Focus, CheckCircle2, Github, ArrowRight, Upload, Sparkles, Send,
+  ShieldCheck, FileSearch, ScrollText, Lock as LockIcon,
+} from 'lucide-react';
+import { Button } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
 
 // Sample text for live demos
 const ORIGINAL_TEXT = `Photosynthesis is the complex biological process through which green plants, algae, and certain bacteria convert light energy - usually from the sun - into chemical energy stored in glucose. This remarkable transformation occurs primarily in the chloroplasts, tiny organelles that contain the green pigment chlorophyll. The process can be summarized by the equation: 6CO₂ + 6H₂O + light energy -> C₆H₁₂O₆ + 6O₂. In essence, plants "eat" sunlight and "breathe out" the very oxygen we depend on - a perfect example of nature's elegant engineering.`;
@@ -448,93 +453,104 @@ export function LandingPage() {
   const ctaLink = needsSetup ? '/app/setup' : '/app/login';
 
   return (
-    <div className="min-h-dvh bg-white">
-      {/* Nav */}
-      <nav className="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-gray-100">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
-          <span className="flex items-center gap-2"><img src="/logo.png" alt="Lumi" className="h-8 w-8 rounded-xl" /><span className="text-xl font-bold text-lumi-700">Lumi</span></span>
-          <div className="flex gap-3">
-            <a href="#research" className="text-sm text-gray-600 px-3 py-2 hover:bg-gray-100 rounded-xl transition">Research</a>
-            <a href="#demo" className="text-sm text-gray-600 px-3 py-2 hover:bg-gray-100 rounded-xl transition">Try It</a>
-            <Link to={ctaLink} className="text-sm bg-lumi-500 text-white px-4 py-2 rounded-xl hover:bg-lumi-600 transition">Get Started</Link>
+    <div className="min-h-dvh bg-surface">
+      {/* Top nav */}
+      <nav className="sticky top-0 z-nav border-b border-line bg-surface/85 backdrop-blur supports-[backdrop-filter]:bg-surface/70">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <span className="flex items-center gap-2 font-semibold text-ink-primary">
+            <img src="/logo.png" alt="" className="h-7 w-7 rounded-md" />
+            <span className="text-base tracking-tight">Lumi</span>
+          </span>
+          <div className="flex items-center gap-1">
+            <a href="#research" className="rounded-md px-3 py-1.5 text-sm text-ink-muted hover:bg-surface-muted hover:text-ink-primary transition-colors">Research</a>
+            <a href="#demo"     className="rounded-md px-3 py-1.5 text-sm text-ink-muted hover:bg-surface-muted hover:text-ink-primary transition-colors">Try it</a>
+            <Link to={ctaLink} className="btn btn-sm btn-primary">
+              {needsSetup ? 'Get started' : 'Sign in'}
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </nav>
 
-      {/* Demo accounts banner - prominent */}
       <DemoAccountsBanner />
 
       {/* Hero */}
-      <header className="bg-lumi-50 pt-20 pb-16">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <h1 className="text-5xl md:text-6xl font-bold text-gray-900 leading-tight">
-            Every lesson, adapted for<br />
+      <header className="border-b border-line bg-gradient-to-b from-lumi-50/60 via-surface to-surface">
+        <div className="mx-auto max-w-4xl px-4 py-20 text-center sm:px-6 lg:px-8 lg:py-24">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-lumi-200 bg-lumi-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-lumi-700">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            Safe AI Cup 2026
+          </span>
+          <h1 className="mt-5 text-4xl font-semibold tracking-tight text-ink-primary md:text-5xl lg:text-6xl">
+            Every lesson, adapted for{' '}
             <span className="text-lumi-600">every learner</span>
           </h1>
-          <p className="text-xl text-gray-600 mt-6 max-w-2xl mx-auto">
-            AI-powered content adaptation backed by peer-reviewed research in special education, linguistics, and accessibility science.
+          <p className="mx-auto mt-5 max-w-2xl text-lg text-ink-muted">
+            AI-powered content adaptation, grounded in peer-reviewed research across special education,
+            linguistics, and accessibility science.
           </p>
-          <div className="flex justify-center gap-6 mt-10">
-            <div className="bg-white rounded-xl shadow-sm border px-6 py-4 text-center">
-              <p className="text-3xl font-bold text-lumi-600">1 in 5</p>
-              <p className="text-sm text-gray-500 mt-1">students have a learning difference</p>
-              <p className="text-xs text-gray-400 mt-1">CDC, 2023</p>
-            </div>
-            <div className="bg-white rounded-xl shadow-sm border px-6 py-4 text-center">
-              <p className="text-3xl font-bold text-lumi-600">6</p>
-              <p className="text-sm text-gray-500 mt-1">research-backed learner profiles</p>
-              <p className="text-xs text-gray-400 mt-1">Distinct adaptations</p>
-            </div>
-            <div className="bg-white rounded-xl shadow-sm border px-6 py-4 text-center">
-              <p className="text-3xl font-bold text-lumi-600">&lt;60s</p>
-              <p className="text-sm text-gray-500 mt-1">to adapt any lesson</p>
-              <p className="text-xs text-gray-400 mt-1">All 6 profiles at once</p>
-            </div>
+
+          <div className="mt-10 grid gap-4 sm:grid-cols-3">
+            {[
+              { stat: '1 in 5', label: 'students have a learning difference', source: 'CDC, 2023' },
+              { stat: '6',      label: 'research-backed learner profiles',     source: 'Distinct adaptations' },
+              { stat: '<60s',   label: 'to adapt any lesson',                  source: 'All profiles at once' },
+            ].map((s) => (
+              <Card key={s.label} padded className="text-center">
+                <p className="text-3xl font-semibold text-lumi-600">{s.stat}</p>
+                <p className="mt-1 text-sm text-ink-secondary">{s.label}</p>
+                <p className="mt-0.5 text-xs text-ink-subtle">{s.source}</p>
+              </Card>
+            ))}
           </div>
         </div>
       </header>
 
-      {/* Live Demo */}
-      <section id="demo" className="py-20 bg-[#FFFBF5]">
-        <div className="max-w-6xl mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center text-gray-900 mb-2">See the Difference</h2>
-          <p className="text-center text-gray-600 mb-10 max-w-2xl mx-auto">
-            Click a profile to see how the same lesson looks to each student. This is the actual rendering engine.
-          </p>
-
-          {/* Profile selector */}
-          <div className="flex flex-wrap justify-center gap-2 mb-8">
-            {PROFILES.map((p) => (
-              <button
-                key={p.key}
-                onClick={() => setActiveProfile(p.key)}
-                className={`px-4 py-2.5 rounded-full text-sm font-medium transition ${
-                  activeProfile === p.key
-                    ? 'text-white shadow-lg scale-105'
-                    : 'bg-white border border-gray-200 text-gray-600 hover:border-gray-400'
-                }`}
-                style={activeProfile === p.key ? { backgroundColor: p.color } : {}}
-              >
-                {p.name}
-              </button>
-            ))}
+      {/* Live demo */}
+      <section id="demo" className="border-b border-line bg-surface-subtle py-20 sm:py-24">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">See the difference</h2>
+            <p className="mt-3 text-base text-ink-muted">
+              Pick a learner profile to see how the same lesson looks to each student.
+              This is the actual rendering engine.
+            </p>
           </div>
 
-          {/* Side-by-side: Original -> Adapted viewer */}
-          <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto items-start">
-            {/* Original */}
-            <div>
-              <p className="text-sm font-medium text-gray-500 mb-2 uppercase">Original Lesson</p>
-              <div className="bg-white rounded-xl border p-6 text-gray-700 text-sm leading-relaxed">
-                <h3 className="font-semibold text-gray-900 mb-3">Photosynthesis</h3>
-                {ORIGINAL_TEXT}
-              </div>
-            </div>
+          {/* Profile selector */}
+          <div className="mt-8 flex flex-wrap justify-center gap-2">
+            {PROFILES.map((p) => {
+              const active = activeProfile === p.key;
+              return (
+                <button
+                  key={p.key}
+                  onClick={() => setActiveProfile(p.key)}
+                  aria-pressed={active}
+                  className={[
+                    'rounded-full border px-4 py-2 text-sm font-medium transition-colors',
+                    active
+                      ? 'border-transparent bg-ink-primary text-white shadow-card'
+                      : 'border-line bg-surface text-ink-secondary hover:bg-surface-muted hover:text-ink-primary',
+                  ].join(' ')}
+                >
+                  {p.name}
+                </button>
+              );
+            })}
+          </div>
 
-            {/* Adapted - rich interactive viewer */}
+          {/* Original ↔ Adapted */}
+          <div className="mx-auto mt-10 grid max-w-5xl items-start gap-6 md:grid-cols-2">
             <div>
-              <p className="text-sm font-medium uppercase mb-2" style={{ color: PROFILES.find((p) => p.key === activeProfile)!.color }}>
-                Student View - {PROFILES.find((p) => p.key === activeProfile)!.name}
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">Original lesson</p>
+              <Card padded className="text-sm leading-relaxed text-ink-secondary">
+                <h3 className="mb-3 font-semibold text-ink-primary">Photosynthesis</h3>
+                {ORIGINAL_TEXT}
+              </Card>
+            </div>
+            <div>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                Student view — {PROFILES.find((p) => p.key === activeProfile)!.name}
               </p>
               <DemoViewer profile={activeProfile} />
             </div>
@@ -543,148 +559,141 @@ export function LandingPage() {
       </section>
 
       {/* Research-backed profiles */}
-      <section id="research" className="py-20">
-        <div className="max-w-4xl mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center text-gray-900 mb-2">Backed by Research</h2>
-          <p className="text-center text-gray-600 mb-16 max-w-2xl mx-auto">
-            Every adaptation rule in Lumi is grounded in peer-reviewed research from education science, cognitive psychology, linguistics, and accessibility studies.
-          </p>
+      <section id="research" className="border-b border-line py-20 sm:py-24">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">Backed by research</h2>
+            <p className="mt-3 text-base text-ink-muted">
+              Every adaptation rule in Lumi is grounded in peer-reviewed research from education science,
+              cognitive psychology, linguistics, and accessibility studies.
+            </p>
+          </div>
 
-          <div className="space-y-20">
+          <div className="mt-16 space-y-16">
             {PROFILES.map((profile) => (
-              <div key={profile.key} id={`profile-${profile.key.toLowerCase()}`}>
-                {/* Profile header */}
-                <div className="flex items-center gap-4 mb-6">
-                  <div className="size-14 rounded-2xl flex items-center justify-center shrink-0" style={{ backgroundColor: profile.bgColor }}>
-                    {profile.key === 'DYSLEXIA' && <BookOpen size={28} style={{ color: profile.color }} />}
-                    {profile.key === 'ADHD' && <Focus size={28} style={{ color: profile.color }} />}
+              <article key={profile.key} id={`profile-${profile.key.toLowerCase()}`}>
+                <div className="mb-6 flex items-center gap-4">
+                  <div className="flex h-12 w-12 flex-none items-center justify-center rounded-lg bg-lumi-50 text-lumi-700">
+                    {profile.key === 'DYSLEXIA' && <BookOpen className="h-6 w-6" aria-hidden="true" />}
+                    {profile.key === 'ADHD' && <Focus className="h-6 w-6" aria-hidden="true" />}
                   </div>
                   <div>
-                    <h3 className="text-2xl font-bold text-gray-900">{profile.name}</h3>
-                    <p className="text-sm text-gray-500">Affects {profile.prevalence}</p>
+                    <h3 className="text-xl font-semibold text-ink-primary">{profile.name}</h3>
+                    <p className="text-sm text-ink-muted">Affects {profile.prevalence}</p>
                   </div>
                 </div>
 
-                {/* What & Challenge */}
-                <div className="grid md:grid-cols-2 gap-6 mb-6">
-                  <div className="rounded-xl p-5" style={{ backgroundColor: profile.bgColor + '80' }}>
-                    <p className="text-sm font-semibold mb-2" style={{ color: profile.color }}>What is it?</p>
-                    <p className="text-sm text-gray-700">{profile.what}</p>
-                  </div>
-                  <div className="bg-gray-50 rounded-xl p-5">
-                    <p className="text-sm font-semibold text-gray-700 mb-2">The Learning Challenge</p>
-                    <p className="text-sm text-gray-600">{profile.challenge}</p>
-                  </div>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <Card padded>
+                    <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-lumi-700">What is it?</p>
+                    <p className="text-sm text-ink-secondary">{profile.what}</p>
+                  </Card>
+                  <Card padded className="bg-surface-subtle">
+                    <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-ink-muted">Learning challenge</p>
+                    <p className="text-sm text-ink-secondary">{profile.challenge}</p>
+                  </Card>
                 </div>
 
-                {/* Our approach */}
-                <div className="bg-white rounded-xl border p-5 mb-6">
-                  <p className="text-sm font-semibold mb-3" style={{ color: profile.color }}>How Lumi Adapts</p>
+                <Card padded className="mt-4">
+                  <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-lumi-700">How Lumi adapts</p>
                   <ul className="space-y-2">
                     {profile.approach.map((item, i) => (
-                      <li key={i} className="flex gap-3 text-sm text-gray-700 items-start">
-                        <CheckCircle2
-                          className="shrink-0 mt-0.5"
-                          size={16}
-                          style={{ color: profile.color }}
-                          aria-hidden="true"
-                        />
-                        {item}
+                      <li key={i} className="flex items-start gap-2.5 text-sm text-ink-secondary">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 flex-none text-lumi-500" aria-hidden="true" />
+                        <span>{item}</span>
                       </li>
                     ))}
                   </ul>
-                </div>
+                </Card>
 
-                {/* Research citations */}
-                <div className="space-y-3">
-                  <p className="text-sm font-semibold text-gray-700">Supporting Research</p>
+                <div className="mt-4 space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Supporting research</p>
                   {profile.research.map((ref, i) => (
-                    <blockquote key={i} className="border-l-3 pl-4 py-2" style={{ borderColor: profile.color + '60' }}>
-                      <p className="text-sm text-gray-600 italic">"{ref.quote}"</p>
-                      <p className="text-xs mt-1">
-                        <a href={ref.url} target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: profile.color }}>
+                    <blockquote key={i} className="border-l-2 border-lumi-300 pl-4 py-1.5">
+                      <p className="text-sm italic text-ink-secondary">"{ref.quote}"</p>
+                      <p className="mt-1 text-xs">
+                        <a
+                          href={ref.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-lumi-600 hover:text-lumi-700 hover:underline"
+                        >
                           {ref.source}
                         </a>
                       </p>
                     </blockquote>
                   ))}
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
       {/* How it works */}
-      <section className="py-20 bg-[#FFFBF5]">
-        <div className="max-w-4xl mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center text-gray-900 mb-12">How It Works</h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            <div className="text-center">
-              <div className="size-14 bg-lumi-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl font-bold text-lumi-600">1</span>
-              </div>
-              <h4 className="text-lg font-semibold text-gray-900 mb-2">Upload</h4>
-              <p className="text-gray-600 text-sm">Upload any lesson - PDF, Word, or text. AI extracts and structures the content automatically.</p>
-            </div>
-            <div className="text-center">
-              <div className="size-14 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl font-bold text-green-600">2</span>
-              </div>
-              <h4 className="text-lg font-semibold text-gray-900 mb-2">Adapt</h4>
-              <p className="text-gray-600 text-sm">One click generates 6 research-backed adaptations with AI narration and word-level audio sync.</p>
-            </div>
-            <div className="text-center">
-              <div className="size-14 bg-purple-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl font-bold text-purple-600">3</span>
-              </div>
-              <h4 className="text-lg font-semibold text-gray-900 mb-2">Deliver</h4>
-              <p className="text-gray-600 text-sm">Students receive lessons styled for their profile - on any device, even offline, with progress tracking.</p>
-            </div>
+      <section className="border-b border-line bg-surface-subtle py-20 sm:py-24">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <h2 className="text-center text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">How it works</h2>
+          <div className="mt-12 grid gap-4 md:grid-cols-3">
+            {[
+              { Icon: Upload,   title: 'Upload',  body: 'Upload any lesson — PDF, Word, or text. AI extracts and structures the content automatically.' },
+              { Icon: Sparkles, title: 'Adapt',   body: 'One click generates research-backed adaptations with AI narration and word-level audio sync.' },
+              { Icon: Send,     title: 'Deliver', body: 'Students receive lessons styled for their profile, on any device — even offline, with progress tracking.' },
+            ].map((step, i) => (
+              <Card key={step.title} padded>
+                <div className="mb-4 flex items-center gap-3">
+                  <div className="flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-lumi-50 text-lumi-700">
+                    <step.Icon className="h-4 w-4" aria-hidden="true" />
+                  </div>
+                  <span className="text-xs font-mono text-ink-subtle">{String(i + 1).padStart(2, '0')}</span>
+                </div>
+                <h4 className="text-md font-semibold text-ink-primary">{step.title}</h4>
+                <p className="mt-1 text-sm text-ink-secondary">{step.body}</p>
+              </Card>
+            ))}
           </div>
         </div>
       </section>
 
       {/* Ethics */}
-      <section className="py-20">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <h2 className="text-3xl font-bold text-gray-900 mb-8">Ethics First</h2>
-          <div className="grid md:grid-cols-2 gap-6 text-left">
-            <div className="bg-green-50 rounded-xl p-6">
-              <h4 className="font-semibold text-green-800 mb-2">Human-in-the-Loop</h4>
-              <p className="text-green-700 text-sm">Every AI adaptation requires teacher review and approval. No content reaches students without human oversight.</p>
-            </div>
-            <div className="bg-lumi-50 rounded-xl p-6">
-              <h4 className="font-semibold text-lumi-800 mb-2">Full Audit Trail</h4>
-              <p className="text-lumi-700 text-sm">Every prompt, response, and action is logged. Complete transparency for bias review and accountability.</p>
-            </div>
-            <div className="bg-purple-50 rounded-xl p-6">
-              <h4 className="font-semibold text-purple-800 mb-2">GDPR/FERPA Compliant</h4>
-              <p className="text-purple-700 text-sm">Full data export and right-to-erasure built in. Student data isolated by school with row-level permissions.</p>
-            </div>
-            <div className="bg-amber-50 rounded-xl p-6">
-              <h4 className="font-semibold text-amber-800 mb-2">No Training on Student Data</h4>
-              <p className="text-amber-700 text-sm">Student content is never used to train AI models. Your data stays under your school's control.</p>
-            </div>
+      <section className="border-b border-line py-20 sm:py-24">
+        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+          <h2 className="text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">Ethics first</h2>
+          <div className="mt-10 grid gap-4 text-left md:grid-cols-2">
+            {[
+              { Icon: ShieldCheck, title: 'Human-in-the-loop',     body: 'Every AI adaptation requires teacher review and approval. No content reaches students without human oversight.' },
+              { Icon: ScrollText,  title: 'Full audit trail',      body: 'Every prompt, response, and action is logged — complete transparency for bias review and accountability.' },
+              { Icon: FileSearch,  title: 'GDPR / FERPA compliant',body: 'Full data export and right-to-erasure built in. Student data isolated by school with row-level permissions.' },
+              { Icon: LockIcon,    title: 'No training on student data', body: "Student content is never used to train AI models. Your data stays under your school's control." },
+            ].map((item) => (
+              <Card key={item.title} padded>
+                <div className="mb-2 inline-flex h-8 w-8 items-center justify-center rounded-md bg-lumi-50 text-lumi-700">
+                  <item.Icon className="h-4 w-4" aria-hidden="true" />
+                </div>
+                <h4 className="font-semibold text-ink-primary">{item.title}</h4>
+                <p className="mt-1 text-sm text-ink-secondary">{item.body}</p>
+              </Card>
+            ))}
           </div>
         </div>
       </section>
 
       {/* CTA */}
-      <section className="py-20 bg-gray-900 text-white">
-        <div className="max-w-3xl mx-auto px-4 text-center">
-          <h2 className="text-3xl font-bold mb-4">Ready to transform your classroom?</h2>
-          <p className="text-gray-400 mb-8">Set up Lumi in under 2 minutes. No credit card required.</p>
-          <Link to={ctaLink} className="inline-block bg-lumi-500 text-white px-10 py-4 rounded-xl text-lg font-medium hover:bg-lumi-600 shadow-lg shadow-lumi-900/30 transition">
-            {needsSetup ? 'Start Setup' : 'Sign In'}
+      <section className="bg-ink-primary py-20 sm:py-24 text-white">
+        <div className="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
+          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Ready to transform your classroom?</h2>
+          <p className="mt-3 text-base text-white/70">Set up Lumi in under two minutes. No credit card required.</p>
+          <Link to={ctaLink} className="btn btn-lg btn-primary mt-8">
+            {needsSetup ? 'Start setup' : 'Sign in'}
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="py-8 bg-[#FFFBF5] text-center text-sm text-gray-500">
-        <p>Lumi &mdash; Adaptive Learning Platform for Inclusive Education</p>
-        <p className="mt-1">Every lesson, adapted for every learner</p>
+      <footer className="bg-surface py-10 text-center text-sm text-ink-muted">
+        <p>Lumi — Adaptive learning platform for inclusive education</p>
+        <p className="mt-1 text-xs text-ink-subtle">Every lesson, adapted for every learner.</p>
       </footer>
     </div>
   );
@@ -698,88 +707,80 @@ function DemoAccountsBanner() {
   const enabled = (import.meta.env.VITE_DEMO_MODE ?? 'true') !== 'false';
   if (!enabled) return null;
 
-  // Student portal lives on a separate origin (different vite dev server / port).
+  // Student portal lives on a separate origin. Production sets VITE_STUDENT_PORTAL_URL
+  // to a subdomain; dev falls back to localhost:5174 (the Vite dev server port).
+  const envUrl = (import.meta.env.VITE_STUDENT_PORTAL_URL ?? '').toString().trim();
   const studentPortalUrl =
-    typeof window !== 'undefined'
+    envUrl ||
+    (typeof window !== 'undefined'
       ? `${window.location.protocol}//${window.location.hostname}:5174`
-      : 'http://localhost:5174';
+      : 'http://localhost:5174');
 
   return (
-    <div className="bg-amber-50 border-b border-amber-200">
-      <div className="max-w-6xl mx-auto px-4 py-5">
-        <div className="flex flex-col md:flex-row gap-4 items-stretch">
-          <div className="md:w-48 flex md:flex-col items-start gap-2 md:gap-1">
-            <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wide bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">
-              <span className="size-1.5 rounded-full bg-amber-700" /> Demo
+    <div className="border-b border-warning-500/30 bg-warning-50/60">
+      <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-4 md:flex-row md:items-stretch">
+          <div className="flex items-start gap-2 md:w-48 md:flex-col md:gap-1">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-500/15 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-warning-700">
+              <span className="h-1.5 w-1.5 rounded-full bg-warning-600" /> Demo
             </span>
-            <h2 className="text-base font-semibold text-amber-900 leading-tight">
+            <h2 className="text-base font-semibold leading-tight text-warning-700">
               Read-only demo. Try logging in:
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
-            <div className="bg-white rounded-xl border border-amber-200 p-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-amber-700">Teacher portal</p>
-              <p className="text-sm font-mono text-gray-900 mt-1">
-                <span className="text-gray-500">email:</span> l.bukai@alnooris.com
+          <div className="grid flex-1 gap-3 sm:grid-cols-2">
+            <Card padded className="bg-surface">
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Teacher portal</p>
+              <p className="mt-1 font-mono text-sm text-ink-primary">
+                <span className="text-ink-subtle">email </span>m.abdelrahim@alnooris.com
               </p>
-              <p className="text-sm font-mono text-gray-900">
-                <span className="text-gray-500">pass:</span> demo1234
+              <p className="font-mono text-sm text-ink-primary">
+                <span className="text-ink-subtle">pass  </span>demo1234
               </p>
-              <Link
-                to="/app/login"
-                className="inline-block mt-2 text-sm bg-lumi-500 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-lumi-600 transition"
-              >
-                Open teacher login →
+              <Link to="/app/login" className="btn btn-sm btn-primary mt-3">
+                Open teacher login
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
-            </div>
-            <div className="bg-white rounded-xl border border-amber-200 p-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-amber-700">Student portal</p>
-              <p className="text-sm font-mono text-gray-900 mt-1">
-                <span className="text-gray-500">code:</span> ALNOOR-001
-              </p>
-              <p className="text-sm font-mono text-gray-900">
-                <span className="text-gray-500">PIN:</span> 1234
-              </p>
-              <a
-                href={studentPortalUrl}
-                className="inline-block mt-2 text-sm bg-lumi-500 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-lumi-600 transition"
-              >
-                Open student portal →
+            </Card>
+
+            <Card padded className="bg-surface">
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Student portal</p>
+              <p className="mt-1 text-sm text-ink-secondary">Pick any student in the picker:</p>
+              <ul className="mt-1 space-y-0.5 text-xs text-ink-secondary">
+                <li><span className="font-mono text-ink-muted">ALNOOR-001</span> · Mohamad (dyslexia)</li>
+                <li><span className="font-mono text-ink-muted">ALNOOR-002</span> · Fatima (ADHD)</li>
+                <li><span className="font-mono text-ink-muted">ALNOOR-003</span> · Yousef (dyslexia + ADHD)</li>
+              </ul>
+              <p className="mt-1 text-xs text-ink-subtle">PIN 1234 for all</p>
+              <a href={studentPortalUrl} className="btn btn-sm btn-primary mt-3">
+                Open student portal
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
-            </div>
+            </Card>
           </div>
         </div>
-        {/* Source-code CTA - sits right under the demo cards */}
-        <div className="mt-4 grid sm:grid-cols-[1fr_auto] items-center gap-3 bg-gray-900 text-white rounded-xl p-4">
+
+        {/* Source-code CTA */}
+        <div className="mt-4 grid items-center gap-3 rounded-lg bg-ink-primary px-4 py-3 text-white sm:grid-cols-[1fr_auto]">
           <div className="flex items-center gap-3">
-            <Github className="h-6 w-6 shrink-0" aria-hidden="true" />
+            <Github className="h-5 w-5 flex-none" aria-hidden="true" />
             <div>
               <p className="text-sm font-semibold leading-tight">Open source on GitHub</p>
-              <p className="text-xs text-gray-300 mt-0.5">
-                New lessons, students, and accounts are disabled in this demo.
-                Clone the repo to run your own copy with real AI keys.
+              <p className="mt-0.5 text-xs text-white/70">
+                Mutations are disabled in this demo. Clone the repo to run your own with real AI keys.
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap gap-2 sm:flex-nowrap">
-            <a
-              href="https://github.com/mhd12e/lumi"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 bg-white text-gray-900 px-3 py-2 rounded-lg text-sm font-semibold hover:bg-gray-100 transition"
-            >
-              <Github className="h-4 w-4" aria-hidden="true" /> View source
-            </a>
-            <a
-              href="https://github.com/mhd12e/lumi"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 bg-amber-400 text-gray-900 px-3 py-2 rounded-lg text-sm font-semibold hover:bg-amber-300 transition"
-            >
-              <Star className="h-4 w-4 fill-current" aria-hidden="true" /> Star us
-            </a>
-          </div>
+          <a
+            href="https://github.com/mhd12e/lumi"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1.5 rounded-md bg-white px-3 py-1.5 text-sm font-semibold text-ink-primary hover:bg-white/90 transition-colors"
+          >
+            <Github className="h-3.5 w-3.5" aria-hidden="true" />
+            View on GitHub
+          </a>
         </div>
       </div>
     </div>

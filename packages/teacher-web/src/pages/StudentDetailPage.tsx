@@ -1,7 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Check, FileText, PencilLine } from 'lucide-react';
+import { ArrowLeft, Check, FileText, PencilLine, Upload, Trash2 } from 'lucide-react';
 import { api } from '../lib/api';
+import { Textarea } from '../components/ui/Input';
+import { Banner } from '../components/ui/Banner';
+import { CenteredSpinner } from '../components/ui/Spinner';
 
 interface DocItem {
   id: string;
@@ -154,48 +157,42 @@ export function StudentDetailPage() {
     }
   };
 
-  if (!student) {
-    return (
-      <div className="flex justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-lumi-500" role="status" aria-label="Loading" />
-      </div>
-    );
-  }
+  if (!student) return <CenteredSpinner />;
 
   const profileType = student.profiles[0]?.profile.type ?? null;
   const className = student.classes[0]?.class.name;
 
   return (
     <div>
-      <Link to="/app/students" className="inline-flex items-center gap-1 text-sm text-lumi-600 hover:underline">
+      <Link to="/app/students" className="btn btn-sm btn-link px-0">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to students
       </Link>
 
-      <header className="mt-3 mb-6 flex items-center gap-4">
-        <div className="size-14 rounded-2xl bg-lumi-100 text-lumi-700 flex items-center justify-center text-2xl font-bold">
+      <header className="mb-6 mt-3 flex flex-wrap items-center gap-4">
+        <div className="flex h-14 w-14 flex-none items-center justify-center rounded-xl bg-lumi-100 text-2xl font-bold text-lumi-700" aria-hidden="true">
           {student.firstName.charAt(0)}
         </div>
-        <div className="flex-1">
-          <h2 className="text-2xl font-semibold text-gray-900">
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-2xl font-semibold tracking-tight text-ink-primary">
             {student.firstName} {student.lastName}
-          </h2>
-          <p className="text-sm text-gray-500">
-            Code: {student.studentCode}
+          </h1>
+          <p className="mt-0.5 text-sm text-ink-muted">
+            <span className="font-mono">{student.studentCode}</span>
             {className && <> · Class: {className}</>}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-500">Profile:</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-semibold text-ink-secondary">Profile:</span>
           {PROFILE_TYPES.map((type) => {
             const assigned = student.profiles.some((p) => p.profile.type === type);
             return (
               <button
                 key={type}
                 onClick={() => (assigned ? handleRemoveProfile(type) : handleAssignProfile(type))}
-                className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium border transition ${
+                className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition ${
                   assigned
-                    ? 'bg-amber-100 text-amber-700 border-amber-300'
-                    : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50'
+                    ? 'border-warning-300 bg-warning-50 text-warning-700'
+                    : 'border-line bg-surface text-ink-muted hover:bg-surface-subtle'
                 }`}
               >
                 {assigned && <Check className="h-3 w-3" aria-hidden="true" />}
@@ -206,17 +203,17 @@ export function StudentDetailPage() {
         </div>
       </header>
 
-      {error && <div className="bg-red-50 text-red-600 text-sm p-3 rounded-xl mb-4">{error}</div>}
+      {error && <Banner tone="danger" className="mb-4">{error}</Banner>}
 
-      <div className="grid md:grid-cols-2 gap-5 mb-6">
-        {/* Documents card */}
-        <section className="bg-white rounded-xl shadow-sm border p-5">
-          <h3 className="inline-flex items-center gap-2 font-semibold text-gray-900 mb-3">
-            <FileText className="h-4 w-4" aria-hidden="true" /> Documents ({docs.length})
-          </h3>
+      <div className="grid gap-5 md:grid-cols-2">
+        <section className="card-padded">
+          <h2 className="mb-3 inline-flex items-center gap-2 text-md font-semibold text-ink-primary">
+            <FileText className="h-4 w-4" aria-hidden="true" /> Documents
+            <span className="text-xs font-medium text-ink-subtle">({docs.length})</span>
+          </h2>
           <label
-            className={`block rounded-xl border-2 border-dashed p-5 text-center cursor-pointer transition ${
-              uploading ? 'bg-gray-50 border-gray-200' : 'border-lumi-200 hover:border-lumi-400 hover:bg-lumi-50/40'
+            className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-6 text-center transition ${
+              uploading ? 'border-line bg-surface-subtle' : 'border-lumi-200 hover:border-lumi-400 hover:bg-lumi-50/40'
             }`}
           >
             <input
@@ -224,36 +221,37 @@ export function StudentDetailPage() {
               type="file"
               accept=".pdf,.doc,.docx,.rtf,.odt,.ppt,.pptx,.xls,.xlsx,.csv,.tsv,.txt,.md,.html,.json,.xml,.jpg,.jpeg,.png"
               onChange={handleUpload}
-              className="hidden"
+              className="sr-only"
               disabled={uploading}
             />
-            <span className="text-sm text-gray-600">
-              {uploading ? 'Uploading...' : 'Click to upload assessment, IEP, or other context'}
+            <Upload className="h-5 w-5 text-lumi-600" aria-hidden="true" />
+            <span className="text-sm font-semibold text-ink-primary">
+              {uploading ? 'Uploading…' : 'Click to upload assessment, IEP, or other context'}
             </span>
-            <p className="text-xs text-gray-400 mt-1">PDF, DOC/DOCX/RTF/ODT, PPT/PPTX, XLS/XLSX, CSV/TSV, TXT/MD/HTML, JPG/PNG (max 10MB)</p>
+            <p className="text-xs text-ink-subtle">PDF, DOC/DOCX/RTF, PPT, XLS, CSV, TXT, MD, JPG/PNG · max 10 MB</p>
           </label>
 
           {docs.length === 0 ? (
-            <p className="text-sm text-gray-500 mt-4 text-center italic">
-              Nothing yet - upload an assessment or IEP so the AI understands {student.firstName}.
+            <p className="mt-4 text-center text-sm italic text-ink-muted">
+              Nothing yet — upload an assessment or IEP so the AI understands {student.firstName}.
             </p>
           ) : (
             <ul className="mt-4 space-y-2">
               {docs.map((d) => (
                 <li
                   key={d.id}
-                  className="flex items-center gap-3 rounded-xl border border-gray-100 p-3 hover:bg-gray-50"
+                  className="flex items-center gap-3 rounded-md border border-line p-3 transition hover:bg-surface-subtle"
                 >
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">{d.filename}</p>
-                    <p className="text-xs text-gray-500">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-ink-primary">{d.filename}</p>
+                    <p className="text-xs text-ink-muted">
                       {(d.fileSize / 1024).toFixed(0)} KB · {d.mimeType}
                     </p>
                   </div>
                   <select
                     value={d.category}
                     onChange={(e) => handleCategoryChange(d.id, e.target.value)}
-                    className="text-xs border border-gray-200 rounded-lg px-2 py-1 bg-white"
+                    className="select h-8 text-xs"
                     aria-label="Document category"
                   >
                     {CATEGORIES.map((cat) => (
@@ -264,10 +262,10 @@ export function StudentDetailPage() {
                   </select>
                   <button
                     onClick={() => handleDelete(d.id, d.filename)}
-                    className="text-xs text-red-500 hover:text-red-700"
+                    className="rounded-md p-1.5 text-ink-subtle transition hover:bg-danger-50 hover:text-danger-600"
                     aria-label={`Delete ${d.filename}`}
                   >
-                    Delete
+                    <Trash2 className="h-4 w-4" />
                   </button>
                 </li>
               ))}
@@ -275,28 +273,30 @@ export function StudentDetailPage() {
           )}
         </section>
 
-        {/* Notes card */}
-        <section className="bg-white rounded-xl shadow-sm border p-5 flex flex-col">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="inline-flex items-center gap-2 font-semibold text-gray-900">
+        <section className="card-padded flex flex-col">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="inline-flex items-center gap-2 text-md font-semibold text-ink-primary">
               <PencilLine className="h-4 w-4" aria-hidden="true" /> Teacher notes
-            </h3>
-            <span className="text-xs text-gray-400">
-              {notesStatus === 'saving' && 'Saving...'}
+            </h2>
+            <span
+              className="text-xs text-ink-subtle"
+              aria-live="polite"
+            >
+              {notesStatus === 'saving' && 'Saving…'}
               {notesStatus === 'saved' && notesSavedAt && `Saved ${formatRelative(notesSavedAt)}`}
-              {notesStatus === 'error' && 'Save failed'}
+              {notesStatus === 'error' && <span className="text-danger-600">Save failed</span>}
             </span>
           </div>
-          <textarea
+          <Textarea
             value={notesDraft}
             onChange={(e) => handleNotesChange(e.target.value)}
             onBlur={handleNotesBlur}
-            placeholder={`What works for ${student.firstName}? What should the AI know?\n\nExample: "${student.firstName} responds well to lessons broken into 3 mini-quests with small wins. They lose focus with abstract analogies - keep examples concrete."`}
-            className="flex-1 min-h-[300px] px-3 py-2 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-lumi-500 outline-none resize-none"
+            placeholder={`What works for ${student.firstName}? What should the AI know?\n\nExample: "${student.firstName} responds well to lessons broken into 3 mini-quests with small wins. They lose focus with abstract analogies — keep examples concrete."`}
+            className="min-h-[300px] flex-1 resize-none"
           />
-          <p className="text-xs text-gray-400 mt-2">
+          <p className="mt-2 text-xs text-ink-subtle">
             {notesDraft.length} / 10,000 characters
-            {profileType ? <> · Profile baseline: <strong>{profileType}</strong></> : <> · No profile assigned</>}
+            {profileType ? <> · Profile baseline: <strong className="text-ink-secondary">{profileType}</strong></> : <> · No profile assigned</>}
           </p>
         </section>
       </div>

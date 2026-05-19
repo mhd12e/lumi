@@ -5,6 +5,7 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { ToastProvider } from './components/Toast';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
+import { DemoLockModal } from './components/DemoLockModal';
 
 // Public pages (no split needed - small)
 import { LandingPage } from './pages/LandingPage';
@@ -34,8 +35,8 @@ function AppShell() {
       <Layout>
         <Suspense fallback={
           <div className="space-y-4 animate-pulse">
-            <div className="h-8 w-48 bg-gray-200 rounded" />
-            <div className="h-64 bg-gray-100 rounded-xl" />
+            <div className="h-8 w-48 rounded bg-line-subtle" />
+            <div className="h-64 rounded-lg border border-line bg-surface" />
           </div>
         }>
           <Outlet />
@@ -52,6 +53,7 @@ function App() {
   return (
     <ErrorBoundary>
       <ToastProvider>
+        <DemoLockModal />
         <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <Routes>
             {/* Public */}

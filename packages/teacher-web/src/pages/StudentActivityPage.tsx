@@ -1,9 +1,28 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Eye, CheckCircle2, Activity } from 'lucide-react';
 import { api } from '../lib/api';
+import { Card } from '../components/ui/Card';
+import { Badge } from '../components/ui/Badge';
+import { Banner } from '../components/ui/Banner';
+import { CenteredSpinner } from '../components/ui/Spinner';
+import { EmptyState } from '../components/ui/EmptyState';
 
 const EVENT_LABELS: Record<string, string> = { VIEW: 'Viewed', COMPLETE: 'Completed', CHECKPOINT_ANSWER: 'Answered', FEEDBACK: 'Feedback' };
+
+function StatTile({ icon: Icon, label, value }: { icon: React.ComponentType<{ className?: string }>; label: string; value: number }) {
+  return (
+    <Card padded className="flex items-center gap-4">
+      <span className="inline-flex h-10 w-10 flex-none items-center justify-center rounded-lg bg-lumi-50 text-lumi-700" aria-hidden="true">
+        <Icon className="h-5 w-5" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-xs font-medium text-ink-muted">{label}</p>
+        <p className="mt-0.5 text-2xl font-semibold tabular-nums text-ink-primary">{value}</p>
+      </div>
+    </Card>
+  );
+}
 
 export function StudentActivityPage() {
   const { id } = useParams<{ id: string }>();
@@ -12,41 +31,56 @@ export function StudentActivityPage() {
 
   useEffect(() => { api.get(`/admin/activity/students/${id}`).then(setData).catch(() => {}).finally(() => setLoading(false)); }, [id]);
 
-  if (loading) return <div className="flex justify-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-lumi-500" role="status" aria-label="Loading" /></div>;
-  if (!data) return <div className="text-center text-red-500 py-12" role="alert">Student not found</div>;
+  if (loading) return <CenteredSpinner />;
+  if (!data) return <Banner tone="danger">Student not found.</Banner>;
 
   return (
     <div>
-      <Link to="/app/admin/students" className="inline-flex items-center gap-1 text-sm text-lumi-600 hover:underline">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to Students
+      <Link to="/app/admin/students" className="btn btn-sm btn-link px-0">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to students
       </Link>
-      <h2 className="text-2xl font-semibold text-gray-900 mt-2 mb-1">{data.student.firstName} {data.student.lastName}</h2>
-      <p className="text-sm text-gray-500 mb-2">{data.student.studentCode} &middot; {data.student.className || 'No class'}</p>
-      <div className="flex gap-2 mb-6">
+      <h1 className="mb-1 mt-2 text-2xl font-semibold tracking-tight text-ink-primary">{data.student.firstName} {data.student.lastName}</h1>
+      <p className="mb-2 text-sm text-ink-muted">
+        <span className="font-mono">{data.student.studentCode}</span>
+        {' · '}
+        {data.student.className || 'No class'}
+      </p>
+      <div className="mb-6 flex flex-wrap gap-2">
         {data.student.profiles.map((p: string) => (
-          <span key={p} className="text-xs bg-lumi-100 text-lumi-700 px-2 py-0.5 rounded-full">{p}</span>
+          <Badge key={p} tone="info">{p}</Badge>
         ))}
       </div>
 
-      <div className="grid grid-cols-3 gap-4 mb-8">
-        <div className="bg-white rounded-xl shadow-sm border p-5"><p className="text-sm text-gray-500">Viewed</p><p className="text-3xl font-bold text-gray-900 mt-1">{data.summary.lessonsViewed}</p></div>
-        <div className="bg-white rounded-xl shadow-sm border p-5"><p className="text-sm text-gray-500">Completed</p><p className="text-3xl font-bold text-gray-900 mt-1">{data.summary.lessonsCompleted}</p></div>
-        <div className="bg-white rounded-xl shadow-sm border p-5"><p className="text-sm text-gray-500">Events</p><p className="text-3xl font-bold text-gray-900 mt-1">{data.summary.totalEvents}</p></div>
+      <div className="mb-8 grid gap-3 sm:grid-cols-3">
+        <StatTile icon={Eye} label="Viewed" value={data.summary.lessonsViewed} />
+        <StatTile icon={CheckCircle2} label="Completed" value={data.summary.lessonsCompleted} />
+        <StatTile icon={Activity} label="Events" value={data.summary.totalEvents} />
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
-        <div className="px-5 py-4 border-b"><h3 className="font-medium text-gray-900">Recent Activity</h3></div>
+      <div className="card overflow-hidden">
+        <div className="border-b border-line px-5 py-4">
+          <h2 className="text-md font-semibold text-ink-primary">Recent activity</h2>
+        </div>
         {data.recentActivity.length === 0 ? (
-          <div className="p-8 text-center text-gray-500">No activity yet</div>
+          <EmptyState
+            icon={<Activity className="h-5 w-5" />}
+            title="No activity yet"
+            description="Events will appear here once the student opens a lesson."
+          />
         ) : (
-          <div className="divide-y">
+          <ul className="divide-y divide-line">
             {data.recentActivity.map((a: any, i: number) => (
-              <div key={i} className="px-5 py-3 flex justify-between items-center">
-                <div><p className="text-sm font-medium text-gray-900">{EVENT_LABELS[a.eventType] || a.eventType}</p><p className="text-xs text-gray-500">{a.lessonTitle} ({a.profileType})</p></div>
-                <p className="text-xs text-gray-400">{new Date(a.createdAt).toLocaleDateString()}</p>
-              </div>
+              <li key={i} className="flex items-center justify-between px-5 py-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-ink-primary">{EVENT_LABELS[a.eventType] || a.eventType}</p>
+                  <p className="text-xs text-ink-muted">{a.lessonTitle} <span className="text-ink-subtle">({a.profileType})</span></p>
+                </div>
+                <time className="flex-none text-xs font-medium text-ink-subtle tabular-nums">
+                  {new Date(a.createdAt).toLocaleDateString()}
+                </time>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
     </div>

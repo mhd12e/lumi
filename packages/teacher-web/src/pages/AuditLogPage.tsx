@@ -1,5 +1,11 @@
 import { useState, useEffect } from 'react';
+import { X } from 'lucide-react';
 import { api } from '../lib/api';
+import { Select, Field } from '../components/ui/Input';
+import { Badge } from '../components/ui/Badge';
+import { CenteredSpinner } from '../components/ui/Spinner';
+import { EmptyState } from '../components/ui/EmptyState';
+import { Banner } from '../components/ui/Banner';
 
 interface AuditEntry {
   id: string;
@@ -51,109 +57,106 @@ export function AuditLogPage() {
 
   if (accessDenied) {
     return (
-      <div className="text-center py-12">
-        <h2 className="text-xl font-semibold text-gray-900 mb-2">Admin Access Required</h2>
-        <p className="text-gray-500">The audit log is only accessible to school administrators.</p>
-      </div>
+      <Banner tone="warning" title="Admin access required">
+        The audit log is only accessible to school administrators.
+      </Banner>
     );
   }
 
   return (
     <div>
-      <h2 className="text-2xl font-semibold text-gray-900 mb-1">Audit Log</h2>
-      <p className="text-sm text-gray-500 mb-6">Complete trail of all system actions</p>
+      <h1 className="mb-1 text-2xl font-semibold tracking-tight text-ink-primary">Audit log</h1>
+      <p className="mb-6 text-sm text-ink-muted">Complete trail of all system actions</p>
 
-      {/* Filters */}
-      <div className="bg-white rounded-xl shadow-sm border p-4 mb-6 flex gap-4 items-end">
-        <div>
-          <label className="block text-xs font-medium text-gray-600 mb-1">Action</label>
-          <select
+      <div className="card-padded mb-6 flex flex-wrap items-end gap-4">
+        <Field label="Action" htmlFor="audit-action">
+          <Select
+            id="audit-action"
             value={filters.action}
             onChange={(e) => setFilters((f) => ({ ...f, action: e.target.value, page: 1 }))}
-            className="px-3 py-2 border rounded-xl text-sm"
           >
             <option value="">All</option>
             {actions.map((a) => <option key={a} value={a}>{a}</option>)}
-          </select>
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-gray-600 mb-1">Resource</label>
-          <select
+          </Select>
+        </Field>
+        <Field label="Resource" htmlFor="audit-resource">
+          <Select
+            id="audit-resource"
             value={filters.resourceType}
             onChange={(e) => setFilters((f) => ({ ...f, resourceType: e.target.value, page: 1 }))}
-            className="px-3 py-2 border rounded-xl text-sm"
           >
             <option value="">All</option>
             <option value="Adaptation">Adaptation</option>
             <option value="Student">Student</option>
             <option value="Lesson">Lesson</option>
-          </select>
-        </div>
-        <div className="text-sm text-gray-500">
+          </Select>
+        </Field>
+        <p className="text-sm text-ink-muted">
           {logs ? `${logs.total} entries` : ''}
-        </div>
+        </p>
       </div>
 
-      {/* Table */}
-      <div className="flex gap-6">
-        <div className={selectedEntry ? 'w-2/3' : 'w-full'}>
-          <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
+      <div className="flex flex-wrap gap-6">
+        <div className={`${selectedEntry ? 'flex-1 lg:basis-2/3' : 'w-full'} min-w-0`}>
+          <div className="card overflow-hidden">
             {loading ? (
-              <div className="p-8 text-center"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-lumi-500 mx-auto" /></div>
+              <CenteredSpinner />
             ) : !logs?.data.length ? (
-              <div className="p-8 text-center text-gray-500">No audit entries found</div>
+              <EmptyState
+                title="No audit entries"
+                description="Try changing the filters above."
+              />
             ) : (
               <>
-                <table className="w-full text-sm">
-                  <thead className="bg-gray-50 border-b">
-                    <tr>
-                      <th className="text-left px-4 py-3 font-medium text-gray-600">Time</th>
-                      <th className="text-left px-4 py-3 font-medium text-gray-600">Action</th>
-                      <th className="text-left px-4 py-3 font-medium text-gray-600">Resource</th>
-                      <th className="text-left px-4 py-3 font-medium text-gray-600">Actor</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y">
-                    {logs.data.map((entry) => (
-                      <tr
-                        key={entry.id}
-                        className={`hover:bg-gray-50 cursor-pointer ${selectedEntry?.id === entry.id ? 'bg-lumi-50' : ''}`}
-                        onClick={() => setSelectedEntry(entry)}
-                      >
-                        <td className="px-4 py-3 text-gray-500 text-xs whitespace-nowrap">
-                          {new Date(entry.createdAt).toLocaleString()}
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full font-mono">
-                            {entry.action}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-gray-600 text-xs">
-                          {entry.resourceType}
-                          {entry.resourceId && <span className="text-gray-400 ml-1">({entry.resourceId.slice(0, 8)}...)</span>}
-                        </td>
-                        <td className="px-4 py-3 text-gray-500 text-xs font-mono">
-                          {entry.actorId?.slice(0, 8) || 'system'}
-                        </td>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead className="border-b border-line bg-surface-subtle">
+                      <tr>
+                        <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink-muted">Time</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink-muted">Action</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink-muted">Resource</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink-muted">Actor</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-                {/* Pagination */}
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                      {logs.data.map((entry) => (
+                        <tr
+                          key={entry.id}
+                          className={`cursor-pointer transition hover:bg-surface-subtle ${selectedEntry?.id === entry.id ? 'bg-lumi-50' : ''}`}
+                          onClick={() => setSelectedEntry(entry)}
+                        >
+                          <td className="whitespace-nowrap px-4 py-3 text-xs text-ink-muted">
+                            {new Date(entry.createdAt).toLocaleString()}
+                          </td>
+                          <td className="px-4 py-3">
+                            <Badge tone="neutral" className="font-mono">{entry.action}</Badge>
+                          </td>
+                          <td className="px-4 py-3 text-xs text-ink-secondary">
+                            {entry.resourceType}
+                            {entry.resourceId && <span className="ml-1 font-mono text-ink-subtle">({entry.resourceId.slice(0, 8)}…)</span>}
+                          </td>
+                          <td className="px-4 py-3 font-mono text-xs text-ink-muted">
+                            {entry.actorId?.slice(0, 8) || 'system'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
                 {logs.totalPages > 1 && (
-                  <div className="px-4 py-3 border-t flex justify-between items-center">
+                  <div className="flex items-center justify-between border-t border-line px-4 py-3">
                     <button
                       disabled={filters.page <= 1}
                       onClick={() => setFilters((f) => ({ ...f, page: f.page - 1 }))}
-                      className="text-sm text-lumi-600 disabled:text-gray-400"
+                      className="text-sm font-semibold text-lumi-600 disabled:cursor-not-allowed disabled:text-ink-subtle"
                     >
                       Previous
                     </button>
-                    <span className="text-sm text-gray-500">Page {logs.page} of {logs.totalPages}</span>
+                    <span className="text-sm text-ink-muted">Page {logs.page} of {logs.totalPages}</span>
                     <button
                       disabled={filters.page >= logs.totalPages}
                       onClick={() => setFilters((f) => ({ ...f, page: f.page + 1 }))}
-                      className="text-sm text-lumi-600 disabled:text-gray-400"
+                      className="text-sm font-semibold text-lumi-600 disabled:cursor-not-allowed disabled:text-ink-subtle"
                     >
                       Next
                     </button>
@@ -164,36 +167,43 @@ export function AuditLogPage() {
           </div>
         </div>
 
-        {/* Detail Panel */}
         {selectedEntry && (
-          <div className="w-1/3">
-            <div className="bg-white rounded-xl shadow-sm border p-5 sticky top-4">
-              <div className="flex justify-between items-start mb-4">
-                <h3 className="font-semibold text-gray-900 text-sm">{selectedEntry.action}</h3>
-                <button onClick={() => setSelectedEntry(null)} className="text-gray-400" aria-label="Close">&times;</button>
+          <aside className="w-full lg:w-80 lg:flex-none">
+            <div className="card-padded sticky top-4">
+              <div className="mb-4 flex items-start justify-between">
+                <h2 className="text-sm font-semibold text-ink-primary">{selectedEntry.action}</h2>
+                <button
+                  onClick={() => setSelectedEntry(null)}
+                  className="rounded-md p-1 text-ink-subtle hover:bg-surface-muted hover:text-ink-secondary"
+                  aria-label="Close details"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
-              <div className="space-y-3 text-sm">
+              <dl className="space-y-3 text-sm">
                 <div>
-                  <p className="text-xs text-gray-500">Resource</p>
-                  <p className="text-gray-800">{selectedEntry.resourceType} {selectedEntry.resourceId || ''}</p>
+                  <dt className="text-xs font-semibold text-ink-muted">Resource</dt>
+                  <dd className="text-ink-primary">{selectedEntry.resourceType} {selectedEntry.resourceId || ''}</dd>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500">Actor</p>
-                  <p className="text-gray-800 font-mono text-xs">{selectedEntry.actorId || 'system'}</p>
+                  <dt className="text-xs font-semibold text-ink-muted">Actor</dt>
+                  <dd className="font-mono text-xs text-ink-secondary">{selectedEntry.actorId || 'system'}</dd>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500">Time</p>
-                  <p className="text-gray-800">{new Date(selectedEntry.createdAt).toLocaleString()}</p>
+                  <dt className="text-xs font-semibold text-ink-muted">Time</dt>
+                  <dd className="text-ink-secondary">{new Date(selectedEntry.createdAt).toLocaleString()}</dd>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500">Payload</p>
-                  <pre className="text-xs bg-gray-50 rounded-xl p-3 overflow-auto max-h-60 text-gray-700">
-                    {JSON.stringify(selectedEntry.payload, null, 2)}
-                  </pre>
+                  <dt className="text-xs font-semibold text-ink-muted">Payload</dt>
+                  <dd>
+                    <pre className="max-h-60 overflow-auto rounded-md bg-surface-subtle p-3 text-xs text-ink-secondary">
+                      {JSON.stringify(selectedEntry.payload, null, 2)}
+                    </pre>
+                  </dd>
                 </div>
-              </div>
+              </dl>
             </div>
-          </div>
+          </aside>
         )}
       </div>
     </div>

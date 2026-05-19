@@ -255,7 +255,7 @@ export class LlmService implements OnModuleInit {
       `      "heading": "string",`,
       `      "content": "string - the adapted body for this section (use \\n\\n for paragraphs)",`,
       `      "glossary": [{"term": "string", "definition": "string"}],`,
-      `      "checkpoints": [{"question": "string", "options": ["string","string","string","string"], "answer": "string"}],`,
+      `      "checkpoints": [{"question": "string", "options": ["string","string","string","string"], "answer": "string", "hints": ["string - hint 1: a subtle nudge (≤140 chars) — point to where in the section to look, or restate the key idea in plainer words. Never reveal the answer.", "string - hint 2: a MORE OBVIOUS hint (≤140 chars) — narrow it further; eliminate a clearly-wrong option, name the concept directly, or give a structural cue. Still must NOT state the answer verbatim."]}],`,
       `      "notes": "string - optional extra info, may be empty",`,
       `      "generatedImages": [`,
       `        { "id": "img_1", "prompt": "string 60-150 words", "alt": "string 10-300 chars", "caption": "string ≤200 chars optional", "placement": "inline" }`,

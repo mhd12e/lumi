@@ -21,27 +21,10 @@ export function OfflineIndicator() {
     <div
       role="status"
       aria-live="polite"
-      className="clay"
-      style={{
-        position: 'fixed',
-        bottom: '16px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        zIndex: 50,
-        display: 'flex',
-        alignItems: 'center',
-        gap: '10px',
-        padding: '12px 20px',
-        fontFamily: 'Nunito, sans-serif',
-        fontSize: '14px',
-        fontWeight: 700,
-        color: '#92400e',
-        backgroundColor: '#fef3c7',
-        animation: 'fadeIn 0.3s ease-out',
-      }}
+      className="fixed bottom-4 left-1/2 -translate-x-1/2 z-toast inline-flex items-center gap-2 rounded-lg border border-warning-500/30 bg-warning-50 px-4 py-2.5 text-sm font-semibold text-warning-700 shadow-overlay animate-slide-in"
     >
-      <WifiOff size={18} strokeWidth={2.5} aria-hidden="true" />
-      <span>You're offline -- cached lessons still work</span>
+      <WifiOff className="h-4 w-4" aria-hidden="true" />
+      You're offline — cached lessons still work.
     </div>
   );
 }

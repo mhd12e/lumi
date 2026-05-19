@@ -1,7 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { Search, UserPlus, X, Trash2, ArrowLeft, ArrowRight, FilePlus, BookOpen, Edit2 } from 'lucide-react';
 import { api } from '../lib/api';
-import { Search, UserPlus, X, Trash2, ArrowLeft, ArrowRight, FilePlus } from 'lucide-react';
+import { Button } from '../components/ui/Button';
+import { Input, Field } from '../components/ui/Input';
+import { Badge } from '../components/ui/Badge';
+import { Banner } from '../components/ui/Banner';
+import { CenteredSpinner } from '../components/ui/Spinner';
+import { EmptyState } from '../components/ui/EmptyState';
 
 interface Profile {
   profile: { id: string; type: string };
@@ -41,11 +47,11 @@ interface Lesson {
   _count: { adaptations: number; items?: number };
 }
 
-const STATUS_COLORS: Record<string, string> = {
-  DRAFT: 'bg-gray-100 text-gray-600',
-  ADAPTING: 'bg-purple-100 text-purple-700',
-  ADAPTED: 'bg-indigo-100 text-indigo-700',
-  DISTRIBUTED: 'bg-emerald-100 text-emerald-700',
+const STATUS_TONE: Record<string, 'neutral' | 'brand' | 'success' | 'warning' | 'info'> = {
+  DRAFT: 'neutral',
+  ADAPTING: 'warning',
+  ADAPTED: 'info',
+  DISTRIBUTED: 'success',
 };
 
 export function ClassDetailPage() {
@@ -59,13 +65,11 @@ export function ClassDetailPage() {
   const [editingClass, setEditingClass] = useState(false);
   const [classForm, setClassForm] = useState({ name: '', grade: '', subject: '' });
 
-  // Assign student picker state
   const [showAssignPicker, setShowAssignPicker] = useState(false);
   const [allStudents, setAllStudents] = useState<Student[]>([]);
   const [assignSearch, setAssignSearch] = useState('');
   const [assigning, setAssigning] = useState(false);
 
-  // Lesson creation state (just the title; files/text added on the detail page)
   const [showLessonForm, setShowLessonForm] = useState(false);
   const [creatingLesson, setCreatingLesson] = useState(false);
   const [lessonForm, setLessonForm] = useState({ title: '', description: '' });
@@ -159,7 +163,6 @@ export function ClassDetailPage() {
     }
   };
 
-  // Get students not already in this class for the picker
   const classStudentIds = new Set(cls?.students.map((cs) => cs.student.id) || []);
   const availableStudents = allStudents.filter((s) => {
     if (classStudentIds.has(s.id)) return false;
@@ -171,249 +174,225 @@ export function ClassDetailPage() {
     );
   });
 
-  if (loading) {
-    return (
-      <div className="flex justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-lumi-500" role="status" aria-label="Loading" />
-      </div>
-    );
-  }
+  if (loading) return <CenteredSpinner />;
 
   if (!cls) {
-    return <div className="text-center text-red-500 py-12" role="alert">Class not found</div>;
+    return <Banner tone="danger">Class not found.</Banner>;
   }
 
   return (
     <div>
-      {/* Header */}
       <div className="mb-6">
-        <Link to="/app/classes" className="inline-flex items-center gap-1 text-sm text-lumi-600 hover:underline mb-2">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to Classes
+        <Link to="/app/classes" className="btn btn-sm btn-link mb-3 px-0">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to classes
         </Link>
-        <div className="flex justify-between items-start">
-          <div>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
             {editingClass ? (
-              <form onSubmit={handleUpdateClass} className="flex gap-2 items-end">
-                <input
+              <form onSubmit={handleUpdateClass} className="flex flex-wrap items-end gap-2">
+                <Input
                   value={classForm.name}
                   onChange={(e) => setClassForm((f) => ({ ...f, name: e.target.value }))}
-                  className="px-2 py-1 border rounded text-lg font-semibold"
+                  className="w-48 text-lg font-semibold"
                   placeholder="Class name"
                 />
-                <input
+                <Input
                   type="number"
                   min={1}
                   max={13}
                   value={classForm.grade}
                   onChange={(e) => setClassForm((f) => ({ ...f, grade: e.target.value }))}
-                  className="px-2 py-1 border rounded w-20"
+                  className="w-24"
                   placeholder="Grade"
                 />
-                <input
+                <Input
                   value={classForm.subject}
                   onChange={(e) => setClassForm((f) => ({ ...f, subject: e.target.value }))}
-                  className="px-2 py-1 border rounded"
+                  className="w-40"
                   placeholder="Subject"
                 />
-                <button type="submit" disabled={saving} className="text-sm bg-lumi-500 text-white px-3 py-1.5 rounded">
-                  Save
-                </button>
-                <button type="button" onClick={() => setEditingClass(false)} className="text-sm text-gray-500">
-                  Cancel
-                </button>
+                <Button type="submit" size="sm" loading={saving}>Save</Button>
+                <Button type="button" size="sm" variant="ghost" onClick={() => setEditingClass(false)}>Cancel</Button>
               </form>
             ) : (
               <>
-                <h2 className="text-2xl font-semibold text-gray-900">{cls.name}</h2>
-                <p className="text-gray-500">
-                  Grade {cls.grade} &middot; {cls.subject} &middot; {cls.students.length} students &middot; {lessons.length} lessons
+                <h1 className="text-2xl font-semibold tracking-tight text-ink-primary">{cls.name}</h1>
+                <p className="mt-1 inline-flex items-center gap-2 text-sm text-ink-muted">
+                  <span>Grade {cls.grade} · {cls.subject}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{cls.students.length} students</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{lessons.length} lessons</span>
                   <button
                     onClick={() => {
                       setClassForm({ name: cls.name, grade: cls.grade, subject: cls.subject });
                       setEditingClass(true);
                     }}
-                    className="ml-2 text-lumi-600 text-sm hover:underline"
+                    className="ml-1 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold text-lumi-600 hover:bg-lumi-50"
                   >
-                    Edit
+                    <Edit2 className="h-3 w-3" aria-hidden="true" /> Edit
                   </button>
                 </p>
               </>
             )}
           </div>
-          <div className="flex gap-2">
-            <Link
-              to={`/app/classes/${id}/analytics`}
-              className="border border-gray-300 text-gray-700 px-4 py-2 rounded-xl text-sm font-medium hover:bg-gray-50 transition"
-            >
+          <div className="flex flex-wrap gap-2">
+            <Link to={`/app/classes/${id}/analytics`} className="btn btn-sm btn-secondary">
               Analytics
             </Link>
-            <button
-              onClick={handleOpenAssignPicker}
-              className="flex items-center gap-1.5 border border-gray-300 text-gray-700 px-4 py-2 rounded-xl text-sm font-medium hover:bg-gray-50 transition"
-            >
-              <UserPlus className="size-4" />
-              Assign Student
-            </button>
-            <button
+            <Button size="sm" variant="secondary" onClick={handleOpenAssignPicker} leadingIcon={<UserPlus className="h-4 w-4" />}>
+              Assign student
+            </Button>
+            <Button
+              size="sm"
               onClick={() => setShowLessonForm((v) => !v)}
-              className="inline-flex items-center gap-1.5 bg-lumi-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-lumi-600 transition"
+              leadingIcon={showLessonForm ? <X className="h-4 w-4" /> : <FilePlus className="h-4 w-4" />}
             >
-              <FilePlus className="size-4" aria-hidden="true" />
-              {showLessonForm ? 'Cancel' : 'New Lesson'}
-            </button>
+              {showLessonForm ? 'Cancel' : 'New lesson'}
+            </Button>
           </div>
         </div>
       </div>
 
-      {error && <div className="bg-red-50 text-red-600 text-sm p-3 rounded-xl mb-4">{error}</div>}
+      {error && <Banner tone="danger" className="mb-4">{error}</Banner>}
 
-      {/* Assign student picker */}
       {showAssignPicker && (
-        <div className="bg-white rounded-xl shadow-sm border p-6 mb-6">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="font-medium text-gray-900">Assign Existing Student to Class</h3>
-            <button onClick={() => setShowAssignPicker(false)} className="text-gray-400 hover:text-gray-600">
-              <X className="size-5" />
+        <section className="card-padded mb-6">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-md font-semibold text-ink-primary">Assign existing student to class</h2>
+            <button
+              onClick={() => setShowAssignPicker(false)}
+              className="rounded-md p-1 text-ink-subtle hover:bg-surface-muted hover:text-ink-secondary"
+              aria-label="Close"
+            >
+              <X className="h-5 w-5" />
             </button>
           </div>
           <div className="relative mb-3">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-gray-400" />
-            <input
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle" aria-hidden="true" />
+            <Input
               value={assignSearch}
               onChange={(e) => setAssignSearch(e.target.value)}
               placeholder="Search students by name or code..."
-              className="w-full pl-9 pr-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-lumi-500 outline-none"
+              className="pl-9"
               autoFocus
             />
           </div>
           {availableStudents.length === 0 ? (
-            <p className="text-sm text-gray-500 py-3 text-center">
+            <p className="py-3 text-center text-sm text-ink-muted">
               {assignSearch ? 'No matching students found.' : 'All students are already assigned to this class.'}
             </p>
           ) : (
-            <div className="max-h-60 overflow-y-auto border rounded-xl divide-y">
-              {availableStudents.map((s) => (
-                <div
-                  key={s.id}
-                  className="flex items-center justify-between px-4 py-2.5 hover:bg-gray-50"
-                >
-                  <div>
-                    <span className="text-sm font-medium text-gray-900">
-                      {s.firstName} {s.lastName}
-                    </span>
-                    <span className="ml-2 text-xs text-gray-500 font-mono">{s.studentCode}</span>
-                  </div>
-                  <button
-                    onClick={() => handleAssignStudent(s.id)}
-                    disabled={assigning}
-                    className="text-xs bg-lumi-500 text-white px-3 py-1 rounded hover:bg-lumi-600 disabled:opacity-50 transition"
-                  >
-                    Assign
-                  </button>
-                </div>
-              ))}
+            <div className="max-h-60 overflow-y-auto rounded-md border border-line">
+              <ul className="divide-y divide-line">
+                {availableStudents.map((s) => (
+                  <li key={s.id} className="flex items-center justify-between px-4 py-2.5 transition hover:bg-surface-muted">
+                    <div className="min-w-0">
+                      <span className="text-sm font-semibold text-ink-primary">
+                        {s.firstName} {s.lastName}
+                      </span>
+                      <span className="ml-2 font-mono text-xs text-ink-muted">{s.studentCode}</span>
+                    </div>
+                    <Button
+                      size="sm"
+                      onClick={() => handleAssignStudent(s.id)}
+                      disabled={assigning}
+                    >
+                      Assign
+                    </Button>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
-        </div>
+        </section>
       )}
 
-      {/* Lesson creation form: just a title + optional description, then redirect to detail page for content */}
       {showLessonForm && (
-        <form onSubmit={handleCreateLesson} className="bg-white rounded-xl shadow-sm border p-6 mb-6 space-y-4">
+        <form onSubmit={handleCreateLesson} className="card-padded mb-6 space-y-4">
           <div>
-            <h3 className="font-semibold text-gray-900">New lesson</h3>
-            <p className="text-sm text-gray-500 mt-0.5">Just a title for now. You'll attach files or text on the next page.</p>
+            <h2 className="text-md font-semibold text-ink-primary">New lesson</h2>
+            <p className="mt-0.5 text-sm text-ink-muted">Just a title for now. You'll attach files or text on the next page.</p>
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
-            <input
+          <Field label="Title" htmlFor="lesson-title" required>
+            <Input
+              id="lesson-title"
               value={lessonForm.title}
               onChange={(e) => setLessonForm((f) => ({ ...f, title: e.target.value }))}
-              className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-lumi-500 outline-none"
-              placeholder="e.g. Photosynthesis"
+              placeholder="e.g. The Water Cycle"
               maxLength={200}
               required
               autoFocus
             />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Short description <span className="text-gray-400 font-normal">(optional)</span>
-            </label>
-            <input
+          </Field>
+          <Field label="Short description" htmlFor="lesson-description" help="Optional — one line for your reference">
+            <Input
+              id="lesson-description"
               value={lessonForm.description}
               onChange={(e) => setLessonForm((f) => ({ ...f, description: e.target.value }))}
-              className="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-lumi-500 outline-none"
               placeholder="One line for your reference"
               maxLength={1000}
             />
+          </Field>
+          <div className="flex justify-end">
+            <Button type="submit" loading={creatingLesson} disabled={!lessonForm.title.trim()} trailingIcon={<ArrowRight className="h-4 w-4" />}>
+              Create &amp; add content
+            </Button>
           </div>
-          <button
-            type="submit"
-            disabled={creatingLesson || !lessonForm.title.trim()}
-            className="inline-flex items-center gap-1.5 bg-lumi-500 text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-lumi-600 disabled:opacity-50 transition"
-          >
-            {creatingLesson ? 'Creating...' : (
-              <>
-                Create &amp; add content
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </>
-            )}
-          </button>
         </form>
       )}
 
-      {/* Lessons list */}
-      <div className="space-y-3">
-        {lessons.length === 0 ? (
-          <div className="bg-white rounded-xl shadow-sm border p-8 text-center text-gray-500">
-            <p className="text-lg">No lessons yet</p>
-            <p className="mt-1 text-sm">Click "+ New Lesson" to upload your first lesson and adapt it for your students.</p>
-          </div>
-        ) : (
-          lessons.map((lesson) => (
-            <div key={lesson.id} className="bg-white rounded-xl shadow-sm border p-5 flex justify-between items-center hover:shadow-md transition">
-              <div className="flex-1 min-w-0">
-                <Link to={`/app/lessons/${lesson.id}`} className="text-lg font-medium text-gray-900 hover:text-lumi-600 transition">
+      {lessons.length === 0 ? (
+        <EmptyState
+          icon={<BookOpen className="h-5 w-5" />}
+          title="No lessons yet"
+          description="Click 'New lesson' to upload your first lesson and adapt it for your students."
+          action={
+            <Button size="sm" onClick={() => setShowLessonForm(true)} leadingIcon={<FilePlus className="h-4 w-4" />}>
+              New lesson
+            </Button>
+          }
+        />
+      ) : (
+        <ul className="space-y-3" aria-label="Lessons">
+          {lessons.map((lesson) => (
+            <li
+              key={lesson.id}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface p-4 shadow-card transition-shadow hover:shadow-elevated"
+            >
+              <div className="min-w-0 flex-1">
+                <Link
+                  to={`/app/lessons/${lesson.id}`}
+                  className="font-semibold text-ink-primary hover:text-lumi-700"
+                >
                   {lesson.title}
                 </Link>
-                <div className="flex items-center gap-3 mt-1">
-                  <span className={`text-xs px-2 py-0.5 rounded-full ${STATUS_COLORS[lesson.status] || 'bg-gray-100'}`}>
-                    {lesson.status}
-                  </span>
-                  <span className="text-xs text-gray-400">
-                    {new Date(lesson.createdAt).toLocaleDateString()}
-                  </span>
-                  <span className="text-xs text-gray-400">
-                    {lesson._count.adaptations} adaptation{lesson._count.adaptations === 1 ? '' : 's'}
-                  </span>
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+                  <Badge tone={STATUS_TONE[lesson.status] || 'neutral'}>{lesson.status}</Badge>
+                  <span>{new Date(lesson.createdAt).toLocaleDateString()}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{lesson._count.adaptations} adaptation{lesson._count.adaptations === 1 ? '' : 's'}</span>
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <Link
-                  to={`/app/lessons/${lesson.id}`}
-                  className="text-sm border border-gray-300 text-gray-700 px-3 py-1.5 rounded-xl hover:bg-gray-50 transition"
-                >
-                  View / Edit
+                <Link to={`/app/lessons/${lesson.id}`} className="btn btn-sm btn-secondary">
+                  View / edit
                 </Link>
-                <Link
-                  to={`/app/lessons/${lesson.id}/adapt`}
-                  className="text-sm bg-lumi-500 text-white px-3 py-1.5 rounded-xl hover:bg-lumi-600 transition"
-                >
+                <Link to={`/app/lessons/${lesson.id}/adapt`} className="btn btn-sm btn-primary">
                   Adapt
                 </Link>
                 <button
                   onClick={() => handleDeleteLesson(lesson.id, lesson.title)}
-                  className="text-gray-400 hover:text-red-500 p-1.5"
+                  className="rounded-md p-1.5 text-ink-subtle transition hover:bg-danger-50 hover:text-danger-600"
                   aria-label={`Delete ${lesson.title}`}
                 >
-                  <Trash2 className="size-4" />
+                  <Trash2 className="h-4 w-4" />
                 </button>
               </div>
-            </div>
-          ))
-        )}
-      </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

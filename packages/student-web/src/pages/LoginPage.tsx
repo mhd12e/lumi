@@ -1,15 +1,40 @@
 import { useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
+import { ArrowRight, Delete } from 'lucide-react';
 import { useAuthStore } from '../stores/auth.store';
-import { Rocket } from 'lucide-react';
+import { Button } from '../components/ui/Button';
 
 const DEMO_MODE = (import.meta.env.VITE_DEMO_MODE ?? 'true') !== 'false';
-const DEMO_CODE = 'ALNOOR-001';
-const DEMO_PIN = '1234';
+
+type ProfileTag = 'DYSLEXIA' | 'ADHD';
+
+interface DemoStudent {
+  code: string;
+  pin: string;
+  firstName: string;
+  lastName: string;
+  grade: string;
+  profiles: ProfileTag[];
+}
+
+const DEMO_STUDENTS: DemoStudent[] = [
+  { code: 'ALNOOR-001', pin: '1234', firstName: 'Mohamad', lastName: 'Al Hammadi', grade: 'Grade 5A', profiles: ['DYSLEXIA']           },
+  { code: 'ALNOOR-002', pin: '1234', firstName: 'Fatima',  lastName: 'Al Marzooqi', grade: 'Grade 5A', profiles: ['ADHD']               },
+  { code: 'ALNOOR-003', pin: '1234', firstName: 'Yousef',  lastName: 'Al Nuaimi',   grade: 'Grade 5A', profiles: ['DYSLEXIA', 'ADHD']   },
+];
+
+const PROFILE_BADGE: Record<ProfileTag, string> = {
+  DYSLEXIA: 'bg-warning-50 text-warning-700 border-warning-500/30',
+  ADHD:     'bg-info-50    text-info-700    border-info-500/30',
+};
+
+function initials(s: DemoStudent) {
+  return `${s.firstName[0] ?? ''}${s.lastName[0] ?? ''}`.toUpperCase();
+}
 
 export function LoginPage() {
-  const [studentCode, setStudentCode] = useState(DEMO_MODE ? DEMO_CODE : '');
-  const [pin, setPin] = useState(DEMO_MODE ? DEMO_PIN : '');
+  const [studentCode, setStudentCode] = useState('');
+  const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const login = useAuthStore((s) => s.login);
@@ -17,16 +42,13 @@ export function LoginPage() {
   const isLoading = useAuthStore((s) => s.isLoading);
   const navigate = useNavigate();
 
-  if (!isLoading && isAuthenticated) {
-    return <Navigate to="/" replace />;
-  }
+  if (!isLoading && isAuthenticated) return <Navigate to="/" replace />;
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const doLogin = async (code: string, p: string) => {
     setError('');
     setLoading(true);
     try {
-      await login(studentCode, pin);
+      await login(code, p);
       navigate('/');
     } catch (err: any) {
       setError(err.message || 'Could not log in. Check your code and PIN.');
@@ -35,111 +57,156 @@ export function LoginPage() {
     }
   };
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    doLogin(studentCode, pin);
+  };
+
   const addToPin = (digit: string) => {
     if (pin.length < 4) setPin((prev) => prev + digit);
   };
-
-  const clearPin = () => setPin('');
+  const backspace = () => setPin((prev) => prev.slice(0, -1));
 
   return (
-    <div className="min-h-dvh flex items-center justify-center p-4" style={{ background: '#FFFBF5' }}>
-      <div className="w-full max-w-sm">
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <img src="/logo.png" alt="Lumi" className="h-16 w-16 rounded-2xl mb-4 inline-block" />
-          <h1 className="text-3xl font-black text-gray-900">
-            <span className="text-lumi-500">Lumi</span>
-          </h1>
-          <p className="text-gray-500 mt-1">Student Portal</p>
+    <div className="min-h-dvh flex items-center justify-center p-4 bg-surface-subtle">
+      <div className="w-full max-w-sm space-y-5">
+        {/* Brand */}
+        <div className="text-center">
+          <img src="/logo.png" alt="" className="h-12 w-12 rounded-lg mx-auto" />
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-ink-primary">Welcome to Lumi</h1>
+          <p className="mt-1 text-sm text-ink-muted">Student portal</p>
         </div>
 
+        {/* Pick-a-student picker (demo only) */}
         {DEMO_MODE && (
-          <div className="rounded-2xl p-3 mb-4 text-center" style={{ background: '#FFF7ED', border: '2px solid #FDBA74', boxShadow: '4px 4px 0px #FED7AA' }}>
-            <p className="text-xs font-bold uppercase tracking-wide text-amber-700">Demo - pre-filled</p>
-            <p className="text-sm font-mono text-amber-900 mt-0.5">{DEMO_CODE} · PIN {DEMO_PIN}</p>
+          <div className="card-padded space-y-3">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-bold uppercase tracking-wide text-ink-muted">Demo · pick a student</p>
+              <span className="text-xs font-mono text-ink-subtle">PIN 1234</span>
+            </div>
+            <ul className="space-y-2">
+              {DEMO_STUDENTS.map((s) => (
+                <li key={s.code}>
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => { setStudentCode(s.code); setPin(s.pin); doLogin(s.code, s.pin); }}
+                    className="group flex w-full items-center gap-3 rounded-lg border border-line bg-surface px-3 py-2.5 text-left transition-colors hover:border-lumi-300 hover:bg-lumi-50/40 disabled:opacity-50 disabled:pointer-events-none"
+                    aria-label={`Log in as ${s.firstName} ${s.lastName}`}
+                  >
+                    <span
+                      className="inline-flex h-10 w-10 flex-none items-center justify-center rounded-full bg-lumi-100 text-sm font-bold text-lumi-700"
+                      aria-hidden="true"
+                    >
+                      {initials(s)}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-baseline gap-2">
+                        <p className="truncate text-sm font-bold text-ink-primary">{s.firstName} {s.lastName}</p>
+                        <span className="font-mono text-[11px] text-ink-subtle">{s.code}</span>
+                      </div>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1">
+                        <span className="text-xs text-ink-muted">{s.grade}</span>
+                        {s.profiles.map((p) => (
+                          <span key={p} className={['badge', PROFILE_BADGE[p]].join(' ')}>
+                            {p}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    <ArrowRight
+                      className="h-4 w-4 flex-none text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-lumi-600"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="text-center text-xs text-ink-muted">Or type your code below</p>
           </div>
         )}
 
-        {/* Login card - claymorphism */}
-        <div className="rounded-2xl p-6" style={{ background: '#fff', boxShadow: '8px 8px 0px #FED7AA', border: '2px solid #FED7AA' }}>
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label className="block text-sm font-bold text-gray-700 mb-2">Your Student Code</label>
-              <input
-                type="text"
-                value={studentCode}
-                onChange={(e) => setStudentCode(e.target.value.toUpperCase())}
-                autoComplete="username"
-                className="w-full px-4 py-3 text-xl text-center rounded-xl font-mono focus:ring-2 focus:ring-lumi-400 outline-none"
-                style={{ border: '2px solid #FED7AA', background: '#FFFBF5' }}
-                placeholder="STU-001"
-                required
-                {...(error ? { 'aria-describedby': 'login-error' } : {})}
-              />
-            </div>
+        {/* Manual login */}
+        <form onSubmit={handleSubmit} className="card-padded space-y-5">
+          <div>
+            <label htmlFor="student-code" className="field-label">Your student code</label>
+            <input
+              id="student-code"
+              type="text"
+              value={studentCode}
+              onChange={(e) => setStudentCode(e.target.value.toUpperCase())}
+              autoComplete="username"
+              required
+              placeholder="STU-001"
+              className="input text-center font-mono text-lg"
+              aria-describedby={error ? 'login-error' : undefined}
+            />
+          </div>
 
-            <div>
-              <label className="block text-sm font-bold text-gray-700 mb-2">Your PIN</label>
-              {/* PIN dots */}
-              <div className="flex justify-center gap-3 mb-4" aria-hidden="true">
-                {[0, 1, 2, 3].map((i) => (
+          <div>
+            <span className="field-label">Your PIN</span>
+            <div className="mb-4 flex justify-center gap-2" aria-hidden="true">
+              {[0, 1, 2, 3].map((i) => {
+                const filled = !!pin[i];
+                return (
                   <div
                     key={i}
-                    className="w-12 h-14 rounded-xl flex items-center justify-center text-2xl font-bold transition-all"
-                    style={{
-                      border: `2px solid ${pin[i] ? '#FB923C' : '#FED7AA'}`,
-                      background: pin[i] ? '#FFF7ED' : '#FFFBF5',
-                      boxShadow: pin[i] ? '3px 3px 0px #FDBA74' : '3px 3px 0px #e5e7eb',
-                      color: '#F97316',
-                    }}
+                    className={[
+                      'flex h-12 w-12 items-center justify-center rounded-md border text-xl font-bold transition-colors',
+                      filled ? 'border-lumi-400 bg-lumi-50 text-lumi-700' : 'border-line bg-surface-subtle text-ink-subtle',
+                    ].join(' ')}
                   >
-                    {pin[i] ? '\u2022' : ''}
+                    {filled ? '•' : ''}
                   </div>
-                ))}
-              </div>
-              <span className="sr-only" aria-live="polite">{pin.length} of 4 digits entered</span>
-
-              {/* Numpad - claymorphism buttons */}
-              <div className="grid grid-cols-3 gap-2">
-                {['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'C'].map((digit) =>
-                  digit === '' ? (
-                    <div key="empty" />
-                  ) : digit === 'C' ? (
-                    <button key="clear" type="button" onClick={clearPin}
-                      className="clay-press h-14 rounded-xl text-lg font-bold"
-                      style={{ background: '#fee2e2', color: '#dc2626', border: '2px solid #fca5a5', ['--press-shadow-color' as any]: '#fca5a5', boxShadow: '3px 3px 0px #fca5a5' }}
-                    >
-                      Clear
-                    </button>
-                  ) : (
-                    <button key={digit} type="button" onClick={() => addToPin(digit)}
-                      className="clay-press h-14 rounded-xl text-xl font-bold"
-                      style={{ background: '#fff', color: '#1f2937', border: '2px solid #d1d5db', ['--press-shadow-color' as any]: '#e5e7eb', boxShadow: '3px 3px 0px #e5e7eb' }}
-                    >
-                      {digit}
-                    </button>
-                  ),
-                )}
-              </div>
+                );
+              })}
             </div>
+            <span className="sr-only" aria-live="polite">{pin.length} of 4 digits entered</span>
 
-            {error && (
-              <div id="login-error" role="alert" className="rounded-xl p-3 text-center text-sm font-medium" style={{ background: '#fee2e2', color: '#dc2626', border: '2px solid #fca5a5' }}>
-                {error}
-              </div>
-            )}
+            <div className="grid grid-cols-3 gap-2">
+              {['1','2','3','4','5','6','7','8','9'].map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => addToPin(d)}
+                  className="h-12 rounded-md border border-line bg-surface text-lg font-semibold text-ink-primary hover:bg-surface-muted active:bg-surface-muted transition-colors"
+                >
+                  {d}
+                </button>
+              ))}
+              <div aria-hidden="true" />
+              <button
+                type="button"
+                onClick={() => addToPin('0')}
+                className="h-12 rounded-md border border-line bg-surface text-lg font-semibold text-ink-primary hover:bg-surface-muted transition-colors"
+              >
+                0
+              </button>
+              <button
+                type="button"
+                onClick={backspace}
+                aria-label="Delete last digit"
+                className="inline-flex h-12 items-center justify-center rounded-md border border-line bg-surface text-ink-secondary hover:bg-danger-50 hover:text-danger-600 transition-colors"
+              >
+                <Delete className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
 
-            <button
-              type="submit"
-              disabled={loading || pin.length < 4}
-              aria-busy={loading}
-              className="clay-press-green w-full py-4 rounded-xl text-xl font-black text-white disabled:opacity-50"
-              style={{ background: '#F97316', boxShadow: '4px 4px 0px #EA580C', border: '2px solid #EA580C' }}
-            >
-              {loading ? 'Logging in...' : <span className="inline-flex items-center gap-2">Go! <Rocket size={20} /></span>}
-            </button>
-          </form>
-        </div>
+          {error && (
+            <p id="login-error" role="alert" className="text-center text-sm text-danger-600">{error}</p>
+          )}
+
+          <Button
+            type="submit"
+            size="lg"
+            fullWidth
+            loading={loading}
+            disabled={pin.length < 4 || !studentCode}
+          >
+            Continue
+          </Button>
+        </form>
       </div>
     </div>
   );

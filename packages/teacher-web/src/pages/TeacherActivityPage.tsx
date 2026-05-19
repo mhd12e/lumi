@@ -1,7 +1,25 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, GraduationCap, BookOpen, Sparkles } from 'lucide-react';
 import { api } from '../lib/api';
+import { Card } from '../components/ui/Card';
+import { Badge } from '../components/ui/Badge';
+import { Banner } from '../components/ui/Banner';
+import { CenteredSpinner } from '../components/ui/Spinner';
+
+function StatTile({ icon: Icon, label, value }: { icon: React.ComponentType<{ className?: string }>; label: string; value: number }) {
+  return (
+    <Card padded className="flex items-center gap-4">
+      <span className="inline-flex h-10 w-10 flex-none items-center justify-center rounded-lg bg-lumi-50 text-lumi-700" aria-hidden="true">
+        <Icon className="h-5 w-5" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-xs font-medium text-ink-muted">{label}</p>
+        <p className="mt-0.5 text-2xl font-semibold tabular-nums text-ink-primary">{value}</p>
+      </div>
+    </Card>
+  );
+}
 
 export function TeacherActivityPage() {
   const { id } = useParams<{ id: string }>();
@@ -10,48 +28,58 @@ export function TeacherActivityPage() {
 
   useEffect(() => { api.get(`/admin/activity/teachers/${id}`).then(setData).catch(() => {}).finally(() => setLoading(false)); }, [id]);
 
-  if (loading) return <div className="flex justify-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-lumi-500" role="status" aria-label="Loading" /></div>;
-  if (!data) return <div className="text-center text-red-500 py-12" role="alert">Teacher not found</div>;
+  if (loading) return <CenteredSpinner />;
+  if (!data) return <Banner tone="danger">Teacher not found.</Banner>;
 
   return (
     <div>
-      <Link to="/app/admin/teachers" className="inline-flex items-center gap-1 text-sm text-lumi-600 hover:underline">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to Teachers
+      <Link to="/app/admin/teachers" className="btn btn-sm btn-link px-0">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to teachers
       </Link>
-      <h2 className="text-2xl font-semibold text-gray-900 mt-2 mb-1">{data.teacher.name}</h2>
-      <p className="text-sm text-gray-500 mb-6">{data.teacher.email} &middot; {data.teacher.role}</p>
+      <h1 className="mb-1 mt-2 text-2xl font-semibold tracking-tight text-ink-primary">{data.teacher.name}</h1>
+      <p className="mb-6 text-sm text-ink-muted">{data.teacher.email} · {data.teacher.role}</p>
 
-      <div className="grid grid-cols-3 gap-4 mb-8">
-        <div className="bg-white rounded-xl shadow-sm border p-5"><p className="text-sm text-gray-500">Classes</p><p className="text-3xl font-bold text-gray-900 mt-1">{data.summary.totalClasses}</p></div>
-        <div className="bg-white rounded-xl shadow-sm border p-5"><p className="text-sm text-gray-500">Lessons</p><p className="text-3xl font-bold text-gray-900 mt-1">{data.summary.totalLessons}</p></div>
-        <div className="bg-white rounded-xl shadow-sm border p-5"><p className="text-sm text-gray-500">Adaptations</p><p className="text-3xl font-bold text-gray-900 mt-1">{data.summary.totalAdaptations}</p></div>
+      <div className="mb-8 grid gap-3 sm:grid-cols-3">
+        <StatTile icon={GraduationCap} label="Classes" value={data.summary.totalClasses} />
+        <StatTile icon={BookOpen} label="Lessons" value={data.summary.totalLessons} />
+        <StatTile icon={Sparkles} label="Adaptations" value={data.summary.totalAdaptations} />
       </div>
 
       {data.classes.length > 0 && (
-        <div className="bg-white rounded-xl shadow-sm border overflow-hidden mb-6">
-          <div className="px-5 py-4 border-b"><h3 className="font-medium text-gray-900">Classes</h3></div>
-          <div className="divide-y">
-            {data.classes.map((c: any) => (
-              <div key={c.id} className="px-5 py-3 flex justify-between">
-                <span>{c.name} &mdash; Grade {c.grade}, {c.subject}</span>
-                <span className="text-gray-400 text-sm">{c._count.students} students</span>
-              </div>
-            ))}
+        <div className="card mb-6 overflow-hidden">
+          <div className="border-b border-line px-5 py-4">
+            <h2 className="text-md font-semibold text-ink-primary">Classes</h2>
           </div>
+          <ul className="divide-y divide-line">
+            {data.classes.map((c: any) => (
+              <li key={c.id} className="flex items-center justify-between px-5 py-3">
+                <span className="text-sm text-ink-primary">{c.name} — Grade {c.grade}, {c.subject}</span>
+                <span className="text-sm text-ink-muted">{c._count.students} students</span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
       {data.lessons.length > 0 && (
-        <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
-          <div className="px-5 py-4 border-b"><h3 className="font-medium text-gray-900">Lessons</h3></div>
-          <div className="divide-y">
-            {data.lessons.map((l: any) => (
-              <div key={l.id} className="px-5 py-3 flex justify-between items-center">
-                <div><p className="font-medium text-gray-900">{l.title}</p><p className="text-xs text-gray-400">{new Date(l.createdAt).toLocaleDateString()}</p></div>
-                <div className="flex gap-2 items-center"><span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">{l.status}</span><span className="text-xs text-gray-400">{l._count.adaptations} adaptations</span></div>
-              </div>
-            ))}
+        <div className="card overflow-hidden">
+          <div className="border-b border-line px-5 py-4">
+            <h2 className="text-md font-semibold text-ink-primary">Lessons</h2>
           </div>
+          <ul className="divide-y divide-line">
+            {data.lessons.map((l: any) => (
+              <li key={l.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-ink-primary">{l.title}</p>
+                  <p className="text-xs text-ink-subtle">{new Date(l.createdAt).toLocaleDateString()}</p>
+                </div>
+                <div className="flex flex-none items-center gap-2">
+                  <Badge tone="neutral">{l.status}</Badge>
+                  <span className="text-xs text-ink-subtle">{l._count.adaptations} adaptations</span>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </div>

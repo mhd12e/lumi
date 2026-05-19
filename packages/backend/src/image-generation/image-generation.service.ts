@@ -5,8 +5,8 @@ export interface GeneratedImage {
   buffer: Buffer;
   base64: string;
   model: string;
-  quality: 'low';
-  size: '1024x1024';
+  quality: 'low' | 'medium' | 'high';
+  size: string;
   costUsd: number;
 }
 
@@ -17,12 +17,15 @@ export class ImageGenerationRejected extends Error {
   }
 }
 
-// Quality and pricing for gpt-image-2 / gpt-image-1 at LOW quality, 1024x1024.
-// gpt-image-2 low 1024x1024 ≈ $0.006/image. Faster and far less timeout-prone
-// than high quality, which is why we run at low while the network is flaky.
-const QUALITY = 'low' as const;
-const SIZE = '1024x1024' as const;
-const COST_USD_PER_IMAGE = 0.006;
+// gpt-image-2, medium quality, 1536x1024 (landscape).
+// Landscape suits inline educational infographics (water-cycle diagrams,
+// narrative scenes) better than square or portrait, and matches the lesson
+// viewer's horizontal flow. Medium quality is the right balance for a demo —
+// "high" is overkill for inline illustrations and triples the cost.
+// Pricing reference: $0.041 / image at this size+quality.
+const QUALITY = 'medium' as const;
+const SIZE = '1536x1024' as const;
+const COST_USD_PER_IMAGE = 0.041;
 
 @Injectable()
 export class ImageGenerationService implements OnModuleInit {
