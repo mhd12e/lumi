@@ -5,10 +5,13 @@ import {
   BookOpen, Focus, CheckCircle2, Github, ArrowRight, Upload, Sparkles, Send,
   ShieldCheck, FileSearch, ScrollText, Lock as LockIcon,
   Volume2, MousePointerClick, Lightbulb, Image as ImageIcon, Timer, Eye,
-  Headphones, Languages, Layers, ChevronDown,
+  Headphones, Languages, Layers, ChevronDown, Mail, X as XIcon,
+  Users, Zap, Mic,
 } from 'lucide-react';
 import { Card } from '../components/ui/Card';
 import { VideoTour } from '../components/VideoTour';
+
+const CONTACT_EMAIL = 'mhd12@devlix.org';
 
 // Sample text for live demos
 const ORIGINAL_TEXT = `Photosynthesis is the complex biological process through which green plants, algae, and certain bacteria convert light energy - usually from the sun - into chemical energy stored in glucose. This remarkable transformation occurs primarily in the chloroplasts, tiny organelles that contain the green pigment chlorophyll. The process can be summarized by the equation: 6CO₂ + 6H₂O + light energy -> C₆H₁₂O₆ + 6O₂. In essence, plants "eat" sunlight and "breathe out" the very oxygen we depend on - a perfect example of nature's elegant engineering.`;
@@ -47,7 +50,7 @@ const PROFILES: {
     color: '#b45309',
     bgColor: '#fef3c7',
     prevalence: '15–20% of the population',
-    what: 'A neurological condition affecting reading due to difficulties with phonological processing — the ability to recognize and manipulate the sounds in language.',
+    what: 'A neurological condition affecting reading due to difficulties with phonological processing - the ability to recognize and manipulate the sounds in language.',
     challenge: 'Standard text is visually overwhelming. Long sentences lose comprehension. Complex vocabulary obscures meaning even when the student understands the concept.',
     approach: [
       'Maximum 12 words per sentence, active voice only',
@@ -68,7 +71,7 @@ const PROFILES: {
     color: '#2563eb',
     bgColor: '#dbeafe',
     prevalence: '9.8% of children ages 3–17',
-    what: "Attention-Deficit/Hyperactivity Disorder affects executive function — the brain's ability to regulate attention, manage impulses, and organize tasks.",
+    what: "Attention-Deficit/Hyperactivity Disorder affects executive function - the brain's ability to regulate attention, manage impulses, and organize tasks.",
     challenge: "Long, unbroken content causes attention fatigue. Students lose track of where they are, miss key points, and can't sustain focus without engagement cues.",
     approach: [
       'Content chunked into 150–200 word segments (3–5 min reads)',
@@ -103,7 +106,7 @@ const DEMO_CHECKPOINT: { question: string; options: string[]; answer: string; hi
   options: ['Only water', 'Glucose and oxygen', 'Carbon dioxide', 'Chlorophyll'],
   answer: 'Glucose and oxygen',
   hints: [
-    'Re-read the last bullet — it lists the two things a plant produces.',
+    'Re-read the last bullet - it lists the two things a plant produces.',
     'Plants give off the air we breathe + a sugar they store as energy.',
   ],
 };
@@ -120,7 +123,7 @@ function getStudentPortalUrl(): string {
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-// DemoViewer — interactive mini lesson with the new audio + speaker affordances
+// DemoViewer - interactive mini lesson with the new audio + speaker affordances
 // ─────────────────────────────────────────────────────────────────────────
 function DemoViewer({ profile }: { profile: ProfileKey }) {
   const [speaking, setSpeaking] = useState(false);
@@ -337,7 +340,7 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
   // ADHD chunks
   const adhdChunks = profile === 'ADHD' ? text.split('\n\n').filter((c) => c.trim()) : [];
 
-  // Quick Check handler — mirrors production: locks options on use, wrong
+  // Quick Check handler - mirrors production: locks options on use, wrong
   // attempts reveal progressive hints, third wrong reveals the answer.
   const onAnswer = (opt: string) => {
     if (locked || wrongChoices.includes(opt)) return;
@@ -419,7 +422,7 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
         </div>
       )}
 
-      {/* ADHD Quick Check — full production-style: 3 tries, dots, hints */}
+      {/* ADHD Quick Check - full production-style: 3 tries, dots, hints */}
       {profile === 'ADHD' && adhdChunk === adhdChunks.length - 1 && (
         <div className="mx-5 mb-4 rounded-xl border-2 p-3" style={{ borderColor: profileData.color + '40' }}>
           <div className="flex items-center justify-between mb-2">
@@ -485,7 +488,7 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
           )}
           {locked && (
             <p className={`text-xs mt-2 font-semibold`} style={{ color: attempts.includes('correct') ? '#16a34a' : '#dc2626' }}>
-              {attempts.includes('correct') ? 'Nice — locked in!' : `The answer was: ${DEMO_CHECKPOINT.answer}`}
+              {attempts.includes('correct') ? 'Nice - locked in!' : `The answer was: ${DEMO_CHECKPOINT.answer}`}
             </p>
           )}
           <p className="text-[10px] mt-2 opacity-60">
@@ -543,6 +546,8 @@ function DemoViewer({ profile }: { profile: ProfileKey }) {
 export function LandingPage() {
   const { needsSetup, checkSetupStatus } = useAuthStore();
   const [activeProfile, setActiveProfile] = useState<ProfileKey>('DYSLEXIA');
+  const [subscribePlan, setSubscribePlan] = useState<string | null>(null);
+  const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'annual'>('annual');
   const studentUrl = getStudentPortalUrl();
 
   useEffect(() => { checkSetupStatus(); }, []);
@@ -551,7 +556,7 @@ export function LandingPage() {
 
   return (
     <div className="min-h-dvh bg-surface">
-      {/* Top nav — minimal. Primary CTA is the student demo. */}
+      {/* Top nav - minimal. Primary CTA is the student demo. */}
       <nav className="sticky top-0 z-nav border-b border-line bg-surface/85 backdrop-blur supports-[backdrop-filter]:bg-surface/70">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <span className="flex items-center gap-2 font-semibold text-ink-primary">
@@ -563,34 +568,35 @@ export function LandingPage() {
           </span>
           <div className="flex items-center gap-1">
             <a href="#features" className="hidden rounded-md px-3 py-1.5 text-sm text-ink-muted hover:bg-surface-muted hover:text-ink-primary transition-colors md:inline">What's inside</a>
+            <a href="#pricing"  className="hidden rounded-md px-3 py-1.5 text-sm text-ink-muted hover:bg-surface-muted hover:text-ink-primary transition-colors md:inline">Pricing</a>
             <a href="#research" className="hidden rounded-md px-3 py-1.5 text-sm text-ink-muted hover:bg-surface-muted hover:text-ink-primary transition-colors md:inline">Research</a>
-            <Link to={teacherLink} className="hidden rounded-md px-3 py-1.5 text-sm text-ink-muted hover:bg-surface-muted hover:text-ink-primary transition-colors md:inline">
-              Teacher login
+            <Link to={teacherLink} className="hidden rounded-md px-3 py-1.5 text-xs text-ink-subtle hover:text-ink-muted transition-colors lg:inline">
+              Teacher / school
             </Link>
             <a href={studentUrl} className="btn btn-sm btn-primary">
-              Try as a student
+              Try free
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
         </div>
       </nav>
 
-      {/* Hero — student CTA front and center */}
+      {/* Hero - student CTA front and center */}
       <header className="relative overflow-hidden border-b border-line bg-gradient-to-b from-lumi-50/70 via-surface to-surface">
         <div className="mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:px-8 lg:py-24">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-lumi-200 bg-lumi-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-lumi-700">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              Safe AI Cup 2026 · Live demo
+              For UAE parents · Built by the Al Noor Innovators
             </span>
             <h1 className="mt-5 text-4xl font-semibold tracking-tight text-ink-primary md:text-5xl lg:text-6xl">
-              Every lesson, reborn for{' '}
-              <span className="bg-gradient-to-r from-lumi-600 to-lumi-400 bg-clip-text text-transparent">every learner</span>
+              A lesson built for{' '}
+              <span className="bg-gradient-to-r from-lumi-600 to-lumi-400 bg-clip-text text-transparent">your child</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-ink-muted">
-              Word-synced AI narration. Click-to-define glossary with auto images.
-              Voice-narrated Quick Checks with progressive hints. Drag-anywhere
-              Pomodoro. Built on peer-reviewed special-education research.
+              If your child has dyslexia, ADHD, or both, every classroom lesson can be
+              rebuilt around how they actually learn. Word-synced narration. Voice-narrated
+              Quick Checks. Glossary with images. Focus mode. In under sixty seconds.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -598,19 +604,24 @@ export function LandingPage() {
                 href={studentUrl}
                 className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-lumi-500 px-6 text-base font-bold text-white shadow-elevated transition-colors hover:bg-lumi-600 active:bg-lumi-700"
               >
-                Try as a student
+                Start 14-day free trial
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </a>
-              <Link
-                to={teacherLink}
+              <a
+                href="#demo"
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-ink-primary"
               >
-                or sign in as a teacher
+                or see the live demo
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
+              </a>
             </div>
 
-            {/* compact student picker right under the CTA so judges can act in one motion */}
+            <p className="mt-3 text-xs font-medium text-ink-subtle">
+              No credit card required. Cancel anytime.
+            </p>
+
+            {/* Demo-student picker: parents can try the actual experience as
+                Yousef (dyslexia + ADHD) or one of the other demo profiles. */}
             <StudentPicker className="mt-6" />
           </div>
 
@@ -618,15 +629,18 @@ export function LandingPage() {
           <aside className="relative">
             <div className="grid h-full grid-cols-2 gap-3">
               {[
-                { stat: '1 in 5',  label: 'students learn differently',     source: 'CDC, 2023' },
-                { stat: '< 60s',   label: 'to adapt any uploaded lesson',   source: 'GPT-5.4 + ElevenLabs' },
-                { stat: '92',      label: 'voice-narrated Quick Checks',    source: 'in the demo' },
-                { stat: '184',     label: 'progressive hint MP3s',          source: 'one per try level' },
+                { Icon: Users,      stat: '1 in 5',    label: 'children learn differently',     source: 'CDC + Yale CDC' },
+                { Icon: Zap,        stat: '< 60s',     label: 'to rebuild any lesson for them', source: 'AI-adapted, end-to-end' },
+                { Icon: Mic,        stat: '14 days',   label: 'free trial, no card required',   source: 'Then AED 1,098 / month' },
+                { Icon: Lightbulb,  stat: '6+ / day',  label: 'lessons, every school day',      source: 'Unlimited daily use' },
               ].map((s, i) => (
                 <Card
                   key={i}
                   className={`p-5 ${i % 3 === 0 ? 'bg-gradient-to-br from-lumi-50 to-surface' : ''}`}
                 >
+                  <div className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-lumi-50 text-lumi-700">
+                    <s.Icon className="h-4 w-4" aria-hidden="true" />
+                  </div>
                   <p className="text-3xl font-bold text-lumi-600">{s.stat}</p>
                   <p className="mt-1 text-sm font-medium text-ink-primary">{s.label}</p>
                   <p className="mt-0.5 text-xs text-ink-subtle">{s.source}</p>
@@ -635,24 +649,55 @@ export function LandingPage() {
             </div>
           </aside>
         </div>
+
+        {/* Partner / origin strip - Al Noor International School + Safe AI
+            Cup 2026 logos side-by-side, with team attribution beneath. */}
+        <div className="mx-auto max-w-6xl px-4 pb-12 sm:px-6 lg:px-8">
+          <div className="border-t border-line/60 pt-8">
+            <div className="mx-auto flex max-w-md items-center justify-center gap-8 sm:gap-12">
+              <a
+                href="https://safeaicup.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Safe AI Cup 2026"
+                className="opacity-80 transition-opacity hover:opacity-100"
+              >
+                <img
+                  src="/logos/safeaicup.png"
+                  alt="Safe AI Cup 2026"
+                  className="h-12 w-auto sm:h-14"
+                />
+              </a>
+              <span className="h-10 w-px bg-line" aria-hidden="true" />
+              <img
+                src="/logos/alnoor.png"
+                alt="Al Noor International School"
+                className="h-12 w-auto opacity-80 sm:h-14"
+              />
+            </div>
+            <p className="mt-4 text-center text-xs font-semibold uppercase tracking-wider text-ink-muted">
+              Built by the Al Noor Innovators Team
+            </p>
+          </div>
+        </div>
       </header>
 
-      {/* Video tour — first thing after the hero. Auto-plays muted on
-          scroll-into-view so attention catches before they read further. */}
+      {/* Video tour - first thing after the hero. Big play-button hero so
+          attention catches before judges scroll further. */}
       <section className="border-b border-line py-16 sm:py-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-bold uppercase tracking-wider text-lumi-700">90-second tour</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-lumi-700">2-minute walkthrough</p>
             <h2 className="mt-2 text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">
-              Watch a real student go through Lumi
+              See exactly what your child sees
             </h2>
             <p className="mt-3 text-base text-ink-muted">
-              From login to a voice-narrated Quick Check — the full feature surface in one take.
+              From sign-in to a voice-narrated Quick Check, the full experience in one take.
             </p>
           </div>
 
           <div className="mt-10">
-            <VideoTour src="/demo-video/saas.mp4" title="Lumi 90-second product tour" />
+            <VideoTour src="/demo-video/saas.mp4" title="Lumi product tour" />
             <p className="mt-3 text-center text-xs text-ink-subtle">
               Hover for controls · Click for fullscreen ·{' '}
               <a href={studentUrl} className="font-semibold text-lumi-600 hover:text-lumi-700 hover:underline">
@@ -669,11 +714,11 @@ export function LandingPage() {
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-bold uppercase tracking-wider text-lumi-700">Live preview</p>
             <h2 className="mt-2 text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">
-              See the same lesson, three ways
+              The same lesson, rebuilt for how your child reads
             </h2>
             <p className="mt-3 text-base text-ink-muted">
               Hover any line for a play-from-here speaker. Click dotted words for definitions.
-              The full experience — voice-narrated questions, progressive hints, auto-images — is in the student portal.
+              Pick a profile to see how the same Photosynthesis chapter changes.
             </p>
           </div>
 
@@ -710,7 +755,7 @@ export function LandingPage() {
             </div>
             <div>
               <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">
-                Student view — {PROFILES.find((p) => p.key === activeProfile)!.name}
+                Student view - {PROFILES.find((p) => p.key === activeProfile)!.name}
               </p>
               <DemoViewer profile={activeProfile} />
             </div>
@@ -718,21 +763,21 @@ export function LandingPage() {
 
           <div className="mx-auto mt-8 max-w-3xl text-center">
             <p className="text-sm text-ink-muted">
-              This is a simplified preview. The real student portal has voice-narrated Quick Checks,
+              This is a simplified preview. The full version inside the trial has voice-narrated Quick Checks,
               per-sentence audio seek, AI-generated lesson images, glossary photos, and a draggable Pomodoro.
             </p>
             <a
               href={studentUrl}
               className="mt-3 inline-flex items-center gap-2 rounded-full bg-ink-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-secondary"
             >
-              Open the real student demo
+              Try the real experience
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
         </div>
       </section>
 
-      {/* What's inside — dense feature grid */}
+      {/* What's inside - dense feature grid */}
       <section id="features" className="border-b border-line py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
@@ -741,7 +786,7 @@ export function LandingPage() {
               Every detail engineered for accessible learning
             </h2>
             <p className="mt-3 text-base text-ink-muted">
-              Twelve features that are actually shipping in the demo today — not roadmap.
+              Twelve features your child gets from day one. Every one of them is shipping in the demo today, not a roadmap promise.
             </p>
           </div>
 
@@ -766,8 +811,188 @@ export function LandingPage() {
               href={studentUrl}
               className="inline-flex items-center gap-2 rounded-full bg-lumi-500 px-6 py-3 text-sm font-bold text-white shadow-elevated hover:bg-lumi-600"
             >
-              Experience it as a student
+              Start 14-day free trial
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing - B2C per-child plans + 14-day free trial */}
+      <section id="pricing" className="border-b border-line bg-surface-subtle py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-bold uppercase tracking-wider text-lumi-700">Pricing</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">
+              For families, not procurement committees
+            </h2>
+            <p className="mt-3 text-base text-ink-muted">
+              Per-child pricing. Every plan starts with a 14-day free trial. No card required.
+              Every plan starts with a 30-day free pilot. No card required.
+            </p>
+            <div className="mt-5 flex justify-center">
+              <span className="inline-flex items-center gap-2 rounded-full border border-success-500/40 bg-success-50 px-3 py-1 text-xs font-bold text-success-700">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                14 days free · Cancel anytime · No card required
+              </span>
+            </div>
+
+            {/* Monthly / Annual toggle. On its own block row beneath the pilot
+                pill (was inline-flex, which let them wrap onto one line at
+                wider viewports). Annual gives ~17% off (2 months free) - the
+                badge swaps to a white-on-dark pill when annual is active so
+                it stays legible against the dark button background. */}
+            <div className="mt-6 flex justify-center">
+              <div className="inline-flex items-center rounded-full border border-line bg-surface p-1 shadow-card">
+                <button
+                  type="button"
+                  onClick={() => setBillingPeriod('monthly')}
+                  aria-pressed={billingPeriod === 'monthly'}
+                  className={[
+                    'rounded-full px-5 py-2 text-sm font-bold transition-colors',
+                    billingPeriod === 'monthly'
+                      ? 'bg-ink-primary text-white shadow-card'
+                      : 'text-ink-muted hover:text-ink-primary',
+                  ].join(' ')}
+                >
+                  Monthly
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBillingPeriod('annual')}
+                  aria-pressed={billingPeriod === 'annual'}
+                  className={[
+                    'inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold transition-colors',
+                    billingPeriod === 'annual'
+                      ? 'bg-ink-primary text-white shadow-card'
+                      : 'text-ink-muted hover:text-ink-primary',
+                  ].join(' ')}
+                >
+                  Annual
+                  <span className={[
+                    'rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ring-1',
+                    billingPeriod === 'annual'
+                      ? 'bg-white text-success-700 ring-success-500/30'
+                      : 'bg-success-500 text-white ring-success-600/40',
+                  ].join(' ')}>
+                    Save 17%
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {PRICING_TIERS.map((tier) => {
+              const featured = tier.featured;
+              const isCustom = !!tier.priceLabel;
+              // Annual = ~2 months free → 5/6 of the monthly rate, rounded.
+              const monthlyEffective = isCustom
+                ? null
+                : billingPeriod === 'annual'
+                  ? Math.round(((tier.priceMonthly ?? 0) * 10) / 12)
+                  : (tier.priceMonthly ?? 0);
+              const annualTotal = isCustom ? null : (tier.priceMonthly ?? 0) * 10;
+              return (
+                <div
+                  key={tier.name}
+                  className={[
+                    'relative flex flex-col rounded-2xl bg-surface p-6 transition-all',
+                    featured
+                      ? 'border-2 border-lumi-500 shadow-elevated lg:-mt-3 lg:mb-3'
+                      : 'border border-line shadow-card',
+                  ].join(' ')}
+                >
+                  {featured && (
+                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-lumi-500 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-card">
+                      Recommended
+                    </span>
+                  )}
+
+                  <div className="mb-4">
+                    <h3 className="text-lg font-bold text-ink-primary">{tier.name}</h3>
+                    <p className="mt-1 text-xs text-ink-muted">{tier.tagline}</p>
+                  </div>
+
+                  <div className="mb-5 min-h-[5rem]">
+                    {isCustom ? (
+                      <>
+                        <p className="text-3xl font-extrabold text-ink-primary">{tier.priceLabel}</p>
+                        {tier.priceSub && (
+                          <p className="mt-0.5 text-xs text-ink-subtle">{tier.priceSub}</p>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <p className="flex items-baseline gap-1">
+                          <span className="text-3xl font-extrabold text-ink-primary">${monthlyEffective}</span>
+                          <span className="text-sm font-medium text-ink-muted">/mo</span>
+                        </p>
+                        <p className="mt-0.5 text-xs text-ink-subtle">
+                          {billingPeriod === 'annual'
+                            ? <>Billed <span className="font-semibold text-ink-secondary">${annualTotal?.toLocaleString()}/yr</span> · 2 months free</>
+                            : <>Billed monthly · {tier.priceSub}</>
+                          }
+                        </p>
+                      </>
+                    )}
+                  </div>
+
+                  <ul className="mb-6 flex-1 space-y-2.5">
+                    {tier.features.map((f) => (
+                      <li key={f} className="flex items-start gap-2 text-sm text-ink-secondary">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 flex-none text-lumi-500" aria-hidden="true" />
+                        <span>{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <button
+                    type="button"
+                    onClick={() => setSubscribePlan(tier.name)}
+                    className={[
+                      'inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-sm font-bold transition-colors',
+                      featured
+                        ? 'bg-lumi-500 text-white hover:bg-lumi-600 active:bg-lumi-700'
+                        : 'bg-ink-primary text-white hover:bg-ink-secondary',
+                    ].join(' ')}
+                  >
+                    {tier.cta}
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+
+          <p className="mt-8 text-center text-xs text-ink-muted">
+            Prices in USD · {billingPeriod === 'annual' ? 'Billed annually · 2 months free' : 'Billed monthly · switch to annual to save 17%'} · Cancel anytime ·{' '}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-lumi-600 hover:text-lumi-700 hover:underline">
+              Tutors and centres: talk to us
+            </a>
+          </p>
+
+          {/* Pricing-rationale PDF link. Substantial doc (13 pages) so a
+              head of inclusion can take it into a procurement meeting. */}
+          <div className="mt-8 flex justify-center">
+            <a
+              href="/pricing/lumi-pricing-2026.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-3 rounded-2xl border-2 border-line bg-surface px-5 py-3 transition-all hover:border-lumi-300 hover:shadow-elevated"
+            >
+              <span className="inline-flex h-10 w-10 flex-none items-center justify-center rounded-lg bg-lumi-50 text-lumi-700">
+                <FileSearch className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="text-left">
+                <span className="block text-sm font-bold text-ink-primary">
+                  Parent brochure with full cost transparency (PDF)
+                </span>
+                <span className="block text-xs text-ink-muted">
+                  Real per-lesson cost range ($0.48 to $8.10), per-plan margin math, our 30% operating-margin floor, technical sustainability commitment
+                </span>
+              </span>
+              <ArrowRight className="h-4 w-4 text-ink-muted transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -850,7 +1075,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* How it works — compact */}
+      {/* How it works - compact */}
       <section className="border-b border-line py-16 sm:py-20">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
@@ -861,7 +1086,7 @@ export function LandingPage() {
             {[
               { Icon: Upload,   title: 'Upload',  body: 'Drop a PDF, Word doc, or text. The pipeline parses, structures, and stores the original.' },
               { Icon: Sparkles, title: 'Adapt',   body: 'One click generates a per-profile adaptation with images, glossary, narration MP3s, and Quick Checks.' },
-              { Icon: Send,     title: 'Deliver', body: "Students open the lesson and Lumi serves their profile's variant — works offline once cached." },
+              { Icon: Send,     title: 'Deliver', body: "Students open the lesson and Lumi serves their profile's variant - works offline once cached." },
             ].map((step, i) => (
               <Card key={step.title} padded>
                 <div className="mb-3 flex items-center gap-3">
@@ -878,7 +1103,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Ethics — compact 4-up */}
+      {/* Ethics - compact 4-up */}
       <section className="border-b border-line bg-surface-subtle py-16 sm:py-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
@@ -904,25 +1129,25 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Final CTA — full-width, student-first */}
+      {/* Final CTA - full-width, student-first */}
       <section className="relative overflow-hidden bg-ink-primary py-20 text-white sm:py-24">
         <div className="absolute inset-0 bg-gradient-to-br from-lumi-600/30 via-transparent to-transparent" aria-hidden="true" />
         <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-          <p className="text-xs font-bold uppercase tracking-wider text-lumi-200">Try it now</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-lumi-200">14-day free trial</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl">
-            Feel what it's like to learn here.
+            Try it as your child would.
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-base text-white/75 sm:text-lg">
-            Open a real student account and run a complete lesson — narration, Quick Checks, and all.
-            No setup, nothing saved.
+            Three demo profiles, one for each common learning pattern. Open the one closest to
+            your child, run a complete lesson, hear the narration. No card, nothing saved.
           </p>
 
           <StudentPicker className="mt-10 mx-auto max-w-3xl" dark />
 
           <p className="mt-8 text-sm text-white/60">
-            Want the teacher side instead?{' '}
+            Run a school or learning centre?{' '}
             <Link to={teacherLink} className="font-medium text-white underline-offset-4 hover:underline">
-              Sign in as a teacher
+              Teacher / school login
             </Link>
           </p>
         </div>
@@ -931,7 +1156,7 @@ export function LandingPage() {
       {/* Footer */}
       <footer className="bg-surface py-10 text-center text-sm text-ink-muted">
         <div className="mx-auto max-w-3xl px-4">
-          <p>Lumi — Adaptive learning platform for inclusive education</p>
+          <p>Lumi - Adaptive learning platform for inclusive education</p>
           <p className="mt-1 text-xs text-ink-subtle">Built for Safe AI Cup 2026 · Every lesson, adapted for every learner.</p>
           <a
             href="https://github.com/mhd12e/lumi"
@@ -944,9 +1169,197 @@ export function LandingPage() {
           </a>
         </div>
       </footer>
+
+      <SubscribeDialog plan={subscribePlan} onClose={() => setSubscribePlan(null)} />
     </div>
   );
 }
+
+// ─────────────────────────────────────────────────────────────────────────
+// SubscribeDialog - honest "we can't take card payments yet" modal
+// ─────────────────────────────────────────────────────────────────────────
+function SubscribeDialog({ plan, onClose }: { plan: string | null; onClose: () => void }) {
+  const open = plan !== null;
+
+  // Lock body scroll + Escape to close while open.
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+    `Lumi free trial - ${plan} plan`,
+  )}&body=${encodeURIComponent(
+    `Hi Mohamed,\n\nI'd like to start a 14-day free trial of Lumi on the "${plan}" plan.\n\nMy name: \nChild's first name: \nChild's grade: \nLearning profile (dyslexia / ADHD / both / not sure): \n\nThanks!`,
+  )}`;
+
+  return (
+    <div
+      className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black/40 animate-fade-in"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="subscribe-title"
+        className="w-full max-w-md card-elevated p-6 animate-slide-in"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-4 mb-4">
+          <div className="flex items-start gap-3 min-w-0">
+            <span className="inline-flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-gradient-to-br from-lumi-100 to-lumi-50 text-lumi-700 ring-1 ring-lumi-500/30">
+              <Mail className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <h2 id="subscribe-title" className="text-base font-bold text-ink-primary">
+                One last step before checkout
+              </h2>
+              <p className="mt-0.5 text-xs font-medium text-ink-muted">
+                {plan} plan · 14-day free trial waiting
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close dialog"
+            className="flex-none -mt-1 -mr-1 inline-flex h-8 w-8 items-center justify-center rounded-md text-ink-muted hover:text-ink-primary hover:bg-surface-muted transition-colors"
+          >
+            <XIcon className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="space-y-3 text-sm leading-relaxed text-ink-secondary">
+          <p>
+            Lumi is pre-launch. Our business isn't registered yet, so we
+            can't process card payments through the site today.
+          </p>
+          <p>
+            Email us with your child's first name and grade. We'll open your{' '}
+            <span className="font-semibold text-ink-primary">14-day free trial</span>{' '}
+            of the <span className="font-semibold text-ink-primary">{plan}</span> plan
+            within one business day. No card. No commitment.
+          </p>
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            className="block rounded-lg border border-line bg-surface-muted px-4 py-3 font-mono text-sm font-semibold text-ink-primary hover:bg-surface transition-colors"
+          >
+            {CONTACT_EMAIL}
+          </a>
+        </div>
+
+        <div className="mt-6 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="btn btn-md btn-secondary"
+          >
+            Close
+          </button>
+          <a
+            href={mailto}
+            className="btn btn-md btn-primary"
+          >
+            <Mail className="h-4 w-4" aria-hidden="true" />
+            Email us
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Pricing tier data - UAE B2C consumer plans (per-child)
+// ─────────────────────────────────────────────────────────────────────────
+const PRICING_TIERS: {
+  name: string;
+  tagline: string;
+  priceMonthly?: number;
+  priceLabel?: string;
+  priceSub?: string;
+  cta: string;
+  featured?: boolean;
+  features: string[];
+}[] = [
+  {
+    name: 'Free trial',
+    tagline: '14 days, full features, no card required.',
+    priceLabel: 'Free',
+    priceSub: '14 days · 1 child · no commitment',
+    cta: 'Start free trial',
+    features: [
+      '1 child',
+      'Unlimited lessons during the trial',
+      'Full per-lesson adaptation',
+      'Word-synced narration + voice Quick Checks',
+      'Click-to-define glossary + auto images',
+      'All profiles (dyslexia, ADHD, dual)',
+      'Parent dashboard',
+      'No card required',
+    ],
+  },
+  {
+    name: 'Solo',
+    tagline: 'All-day learning for one child.',
+    priceMonthly: 299,
+    priceSub: '~AED 1,098 / month · less than 2 tutor sessions',
+    cta: 'Start subscription',
+    features: [
+      '1 child',
+      'Unlimited daily lessons (6+ per day, every school day)',
+      'Per-child IEP-aware adaptation',
+      'Word-synced narration + voice Quick Checks',
+      'Click-to-define glossary + AI-generated images',
+      'Pomodoro timer for ADHD focus',
+      'Parent dashboard + monthly progress reports',
+      'Email support',
+    ],
+  },
+  {
+    name: 'Family',
+    tagline: 'All-day learning for up to 3 children.',
+    priceMonthly: 699,
+    priceSub: '~AED 2,568 / month · AED 856 per child',
+    cta: 'Start subscription',
+    featured: true,
+    features: [
+      'Up to 3 children',
+      'Unlimited daily lessons per child',
+      'Each child gets their own profile and pace',
+      'Two parent accounts (you + your partner)',
+      'Family dashboard with per-child progress',
+      'All Solo features for each child',
+      'Priority email support',
+    ],
+  },
+  {
+    name: 'Tutoring Pro',
+    tagline: 'SEN tutors, learning centres, homeschool co-ops.',
+    priceMonthly: 1499,
+    priceSub: '~AED 5,508 / month · scale your practice',
+    cta: 'Start subscription',
+    features: [
+      'Up to 10 children',
+      'Unlimited daily lessons per child',
+      'Multi-student dashboard for tutors',
+      'Per-child progress + engagement reports',
+      'Custom-branded shareable progress PDFs',
+      'Bulk lesson upload',
+      'All Family features included',
+      'Live onboarding + 24-hr support',
+    ],
+  },
+];
 
 // ─────────────────────────────────────────────────────────────────────────
 // Features grid data
@@ -967,9 +1380,9 @@ const FEATURES: { Icon: typeof Volume2; title: string; body: string }[] = [
 ];
 
 // ─────────────────────────────────────────────────────────────────────────
-// StudentPicker — three big cards, one click → student portal at right code
+// StudentPicker - three big cards, one click → student portal at right code
 // ─────────────────────────────────────────────────────────────────────────
-// Yousef leads because he carries both tags — judges hitting him land on
+// Yousef leads because he carries both tags - judges hitting him land on
 // the full feature surface (dyslexia theme + ADHD chunking + Pomodoro
 // + voice-narrated Quick Checks). The single-profile students follow.
 const DEMO_STUDENTS: { code: string; name: string; tag: string; tags: ('DYSLEXIA' | 'ADHD')[] }[] = [
@@ -986,7 +1399,7 @@ function StudentPicker({ className, dark }: { className?: string; dark?: boolean
   return (
     <div className={className}>
       <p className={`mb-3 text-xs font-bold uppercase tracking-wider ${dark ? 'text-lumi-200' : 'text-ink-muted'}`}>
-        Pick a student
+        Pick a demo profile
       </p>
       <div className="grid gap-3 sm:grid-cols-3">
         {DEMO_STUDENTS.map((s) => (

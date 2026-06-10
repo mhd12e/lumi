@@ -26,6 +26,16 @@
     margin: 0;
     height: 100%;
   }
+  /* Smooth in-page scroll for anchor links (landing nav: #features,
+   * #research, #demo). prefers-reduced-motion overrides this below. */
+  html {
+    scroll-behavior: smooth;
+  }
+  /* Account for the sticky 56px landing nav so anchored sections aren't
+   * tucked under the bar after a jump. */
+  [id] {
+    scroll-margin-top: 4rem;
+  }
   body {
     font-family: theme('fontFamily.sans');
     color: theme('colors.ink.primary');
@@ -44,6 +54,7 @@
   h1, h2, h3, h4 { letter-spacing: -0.015em; }
   /* Reduced motion */
   @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
@@ -74,7 +85,8 @@
   .card {
     @apply bg-surface border border-line rounded-xl shadow-card;
   }
-  .card-padded { @apply card p-6; }
+  .card-padded   { @apply card p-6; }
+  .card-elevated { @apply card shadow-elevated; }
 
   /* Form controls */
   .input,

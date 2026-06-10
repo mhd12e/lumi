@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Github, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { Modal } from './ui/Modal';
 import { Button } from './ui/Button';
-
-const REPO_URL = 'https://github.com/mhd12e/lumi';
 
 export function DemoLockModal() {
   const [open, setOpen] = useState(false);
@@ -19,39 +17,20 @@ export function DemoLockModal() {
       open={open}
       onClose={() => setOpen(false)}
       title={
-        <span className="inline-flex items-center gap-2">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-warning-50 text-warning-600">
-            <Lock className="h-4 w-4" aria-hidden="true" />
+        <span className="inline-flex items-center gap-3">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-warning-100 to-warning-50 text-warning-700 ring-1 ring-warning-500/30">
+            <Lock className="h-5 w-5" aria-hidden="true" />
           </span>
-          Read-only demo
+          <span className="text-base font-bold">Read-only demo</span>
         </span>
       }
-      footer={
-        <>
-          <Button variant="secondary" onClick={() => setOpen(false)}>Got it</Button>
-          <a
-            href={REPO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-md btn-primary"
-          >
-            <Github className="h-4 w-4" aria-hidden="true" />
-            Open on GitHub
-          </a>
-        </>
-      }
+      footer={<Button onClick={() => setOpen(false)}>Got it</Button>}
     >
-      <div className="space-y-3 text-sm leading-relaxed">
-        <p>
-          This is the live Safe AI Cup demo, so creating, editing, and deleting are disabled.
-          Everything you can <em>see</em> is real — adapted lessons, AI-generated images,
-          narrated audio, engagement events.
-        </p>
-        <p>Want to run your own copy and try mutations end-to-end? One command:</p>
-        <pre className="rounded-md border border-line bg-surface-muted px-3 py-2 font-mono text-xs text-ink-secondary">
-          docker compose up -d
-        </pre>
-      </div>
+      <p className="text-sm leading-relaxed text-ink-secondary">
+        This is the live <span className="font-semibold text-ink-primary">Safe AI Cup</span>{' '}
+        demo, so creating, editing, and deleting are turned off. Everything you can browse -
+        lessons, students, AI-generated images, narrated audio - is real.
+      </p>
     </Modal>
   );
 }

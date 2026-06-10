@@ -121,7 +121,7 @@ export function VideoTour({ src, poster, title }: VideoTourProps) {
         className="block w-full cursor-pointer"
       />
 
-      {/* Dark overlay + centered play button — visible until first play, then
+      {/* Dark overlay + centered play button - visible until first play, then
        *  appears again whenever the video is paused mid-watch. Big, obvious,
        *  thumb-sized on mobile (touch-target ≥ 64px). */}
       <button
